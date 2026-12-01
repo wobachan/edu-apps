@@ -234,8 +234,8 @@ kbd{font-family:var(--font);background:var(--paper);border-radius:6px;padding:0 
 
   <div class="pad">
     <button id="bLeft" aria-label="ひだりへ">◀<small><ruby>左<rt>ひだり</rt></ruby></small></button>
-    <button id="bRot" class="rot" aria-label="さかさまに する（でっぱりを 上下に）"><span class="roticon" id="rotIcon">⇅</span><small>さかさま</small></button>
-    <button id="bFlip" class="rot" aria-label="ひっくりかえす（でっぱりを 左右に）"><span class="roticon" id="flipIcon">⇆</span><small>ひっくりかえす</small></button>
+    <button id="bRot" class="rot" aria-label="さかさまに する（でっぱりを 上下に）"><span class="roticon" id="rotIcon">⇅</span><small>⇅ さかさま</small></button>
+    <button id="bFlip" class="rot" aria-label="うらがえす（でっぱりを 左右に）"><span class="roticon" id="flipIcon">⇆</span><small>⇆ うらがえす</small></button>
     <button id="bRight" aria-label="みぎへ">▶<small><ruby>右<rt>みぎ</rt></ruby></small></button>
     <button id="bSwap" class="swap" aria-label="つぎの ブロックと とりかえる">⇄<small>とりかえ</small></button>
     <button id="bDrop" class="drop" aria-label="すとんと おとす">▼ すとん<small><ruby>一気<rt>いっき</rt></ruby>に おとす</small></button>
@@ -248,7 +248,7 @@ kbd{font-family:var(--font);background:var(--paper);border-radius:6px;padding:0 
     <label><input type="checkbox" id="hint" checked> ヒント(○ だいじょうぶ・× ぴったりに できなく なる)</label>
     <button class="ghostbtn" id="pauseBtn"><ruby>止<rt>と</rt></ruby>める</button>
   </div>
-  <div class="foot" id="keys"><b>キーボード</b><span><kbd>←</kbd><kbd>→</kbd> いどう</span><span><kbd>↑</kbd> さかさま</span><span><kbd>X</kbd> ひっくりかえす</span><span><kbd>C</kbd> とりかえ</span><span><kbd>↓</kbd> ゆっくり おろす</span><span><kbd>Space</kbd> すとん</span><span><kbd>P</kbd> <ruby>止<rt>と</rt></ruby>める</span><span><kbd>M</kbd> <ruby>音楽<rt>おんがく</rt></ruby></span></div>
+  <div class="foot" id="keys"><b>キーボード</b><span><kbd>←</kbd><kbd>→</kbd> いどう</span><span><kbd>↑</kbd> さかさま</span><span><kbd>X</kbd> うらがえす</span><span><kbd>C</kbd> とりかえ</span><span><kbd>↓</kbd> ゆっくり おろす</span><span><kbd>Space</kbd> すとん</span><span><kbd>P</kbd> <ruby>止<rt>と</rt></ruby>める</span><span><kbd>M</kbd> <ruby>音楽<rt>おんがく</rt></ruby></span></div>
   </aside></div>
 </main>
 
@@ -270,7 +270,7 @@ kbd{font-family:var(--font);background:var(--paper);border-radius:6px;padding:0 
         <figure><canvas class="ex" data-cap="10" data-p="4 6"></canvas><figcaption>4＋6</figcaption></figure>
         <figure><canvas class="ex" data-cap="8" data-p="8"></canvas><figcaption>8の はこに 8</figcaption></figure>
       </div>
-      <p>3・5・7・9の ブロックは でっぱりが あるよ。「さかさま」で でっぱりが <ruby>上<rt>うえ</rt></ruby>・<ruby>下<rt>した</rt></ruby>に、「ひっくりかえす」で <ruby>左<rt>ひだり</rt></ruby>・<ruby>右<rt>みぎ</rt></ruby>に うごくよ。ボタンの えが、おしたら なる むきだよ。でこと ぼこを <ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせよう。</p>
+      <p>3・5・7・9の ブロックは でっぱりが あるよ。「さかさま」で でっぱりが <ruby>上<rt>うえ</rt></ruby>・<ruby>下<rt>した</rt></ruby>に、「うらがえす」で <ruby>左<rt>ひだり</rt></ruby>・<ruby>右<rt>みぎ</rt></ruby>に うごくよ（<ruby>紙<rt>かみ</rt></ruby>を うらがえすと、<ruby>左<rt>ひだり</rt></ruby>と <ruby>右<rt>みぎ</rt></ruby>が はんたいに なるね）。ボタンの えが、おしたら なる むきだよ。でこと ぼこを <ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせよう。</p>
     </section>
     <section class="phrase how">
       <h3>✖ こんな <ruby>時<rt>とき</rt></ruby>は、その はこは もう ぴったりに できないよ</h3>
@@ -292,7 +292,7 @@ kbd{font-family:var(--font);background:var(--paper);border-radius:6px;padding:0 
         <tr><th>ボタン</th><th>キーボード</th><th>すること</th></tr>
         <tr><td>◀ <ruby>左<rt>ひだり</rt></ruby> ／ ▶ <ruby>右<rt>みぎ</rt></ruby></td><td>← →</td><td>となりの はこへ うごかす（はこを タッチしても いいよ）</td></tr>
         <tr><td>⇅ さかさま</td><td>↑</td><td>でっぱりを <ruby>上<rt>うえ</rt></ruby>・<ruby>下<rt>した</rt></ruby>に する</td></tr>
-        <tr><td>⇆ ひっくりかえす</td><td>X</td><td>でっぱりを <ruby>左<rt>ひだり</rt></ruby>・<ruby>右<rt>みぎ</rt></ruby>に する</td></tr>
+        <tr><td>⇆ うらがえす</td><td>X</td><td>でっぱりを <ruby>左<rt>ひだり</rt></ruby>・<ruby>右<rt>みぎ</rt></ruby>に する</td></tr>
         <tr><td>⇄ とりかえ</td><td>C</td><td>「つぎ」の ブロックと 1<ruby>回<rt>かい</rt></ruby>だけ とりかえる</td></tr>
         <tr><td>▼ すとん</td><td>Space</td><td><ruby>一気<rt>いっき</rt></ruby>に おとす（↓ は 1マスずつ）</td></tr>
         <tr><td><ruby>止<rt>と</rt></ruby>める</td><td>P</td><td><ruby>一<rt>ひと</rt></ruby><ruby>休<rt>やす</rt></ruby>み</td></tr>
@@ -455,7 +455,7 @@ function move(d){
 }
 function moveTo(s){ if(state!=='play') return; const d = Math.sign(s-cur.slot); while(cur.slot!==s){ const before=cur.slot; move(d); if(cur.slot===before) break; } }
 // でっぱりの ばしょ(bt: うえ か、bl: ひだり か)
-// さかさま(rot) = でっぱりを うえ⇔した、ひっくりかえす(flip) = でっぱりを ひだり⇔みぎ
+// さかさま(rot) = でっぱりを うえ⇔した、うらがえす(flip) = でっぱりを ひだり⇔みぎ
 const nextRot = (bt, bl, kind) => kind==='flip' ? [bt, !bl] : [!bt, bl];
 function turn(kind){
   if (state!=='play' || cur.n%2===0) { if(state==='play') tone(440,.05); return; }
@@ -463,7 +463,7 @@ function turn(kind){
   const cells = shape(cur.n,bt,bl);
   for (const dy of [0,-1,-2]){ const y=cur.y+dy; if (y>=0 && !hits(cur.slot,cells,y)){ cur.bt=bt; cur.bl=bl; cur.y=y; tone(660,.06); rotIcon(); return; } }
 }
-// さかさま・ひっくりかえすボタンの え: おしたら なる むき(でっぱりの ない ブロックの ときは うすく、きごう)
+// さかさま・うらがえすボタンの え: おしたら なる むき(でっぱりの ない ブロックの ときは うすく、きごう)
 function miniShape(bt, bl, col){
   const q = 11, cells = bt ? [[0, bl?0:1],[1,0],[1,1]] : [[0,0],[0,1],[1, bl?0:1]];
   return `<svg width="${2*q+2}" height="${2*q+2}" viewBox="0 0 ${2*q+2} ${2*q+2}">` +
