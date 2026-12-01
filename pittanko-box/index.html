@@ -44,6 +44,12 @@ h1 span{color:var(--wood-dark)}
 @keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
 .stage{position:relative;align-self:center;max-width:100%}
 #field{display:block;border-radius:18px;background:var(--paper);box-shadow:0 4px 0 rgba(39,52,79,.14);touch-action:manipulation}
+.tipbox{z-index:4;background:rgba(39,52,79,.35);cursor:pointer}
+.tipcard{background:#fff;border-radius:20px;padding:16px 20px 14px;box-shadow:0 8px 24px rgba(39,52,79,.25);animation:tipin .25s ease-out}
+@keyframes tipin{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+#tipArt{display:block;width:300px;height:140px;margin:0 auto}
+.overlay p.tipmain{max-width:none;margin:8px 0 4px;font-size:1.5rem;font-weight:900;color:var(--ink);line-height:1.4}
+.overlay p.tipsub{max-width:none;margin:0;font-size:.95rem;font-weight:700;color:var(--ink-soft)}
 .overlay{position:absolute;top:0;left:0;right:0;min-height:100%;box-sizing:border-box;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(251,253,255,.88);border-radius:18px;text-align:center;padding:16px}
 .overlay h2{margin:0;font-size:2rem;font-weight:900}
 .overlay p{margin:0;font-size:1.05rem;font-weight:700;color:var(--ink-soft);line-height:1.6;max-width:22em}
@@ -196,6 +202,13 @@ kbd{font-family:var(--font);background:var(--paper);border-radius:6px;padding:0 
         <button class="howbtn" id="howOpen">❓ あそびかた</button>
         <button class="songbtn" id="songOpen">🎵 ぴったんこボックスの <ruby>歌<rt>うた</rt></ruby></button>
         <div class="btnrow"><button class="ghostbtn recOpen">📜 きろく</button><button class="musicbtn bgmToggle">♪ <ruby>音楽<rt>おんがく</rt></ruby> ON</button></div>
+      </div>
+    </div>
+    <div class="overlay tipbox" id="tipBox" hidden>
+      <div class="tipcard">
+        <canvas id="tipArt"></canvas>
+        <p class="tipmain">1マスだけの ブロックは<br>おちて こないよ</p>
+        <p class="tipsub">おちて <ruby>来<rt>く</rt></ruby>るのは 2〜9この ブロックだよ</p>
       </div>
     </div>
     <div class="overlay" id="recBox" hidden>
@@ -720,7 +733,37 @@ function gameOver(){
   }, 2000);
 }
 
+// はじめて はじめる ときだけ(ページを ひらいて 1かいめ)「1マスだけの ブロックは おちて こない」を 2びょう みせる
+let tipShown = false, tipTimer = 0;
+function drawTip(){
+  const cv = $('tipArt'), dpr = window.devicePixelRatio||1, W = 300, H = 140;
+  cv.width = W*dpr; cv.height = H*dpr; const c = cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+  const s = 30, ff = getComputedStyle(document.body).fontFamily;
+  // ひだり: 1マスの ブロックに ×
+  cell(c, 26, 34, 44, COLORS.S); numLabel(c, '1', 48, 56, 34);
+  c.strokeStyle = 'rgba(224,58,58,.85)'; c.lineWidth = 5; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(14,22); c.lineTo(82,90); c.moveTo(82,22); c.lineTo(14,90); c.stroke();
+  c.fillStyle = '#E03A3A'; c.font = `900 17px ${ff}`; c.textAlign = 'center'; c.fillText('こない', 48, 125);
+  // しきり
+  c.strokeStyle = '#D5DCE8'; c.lineWidth = 2; c.setLineDash([5,5]); c.beginPath(); c.moveTo(104,10); c.lineTo(104,128); c.stroke(); c.setLineDash([]);
+  // みぎ: 2・3・4 の ブロックは おちて くる
+  const q = 24;
+  drawPiece(c, 2, true, true, 118, 98-q, q);
+  drawPiece(c, 3, true, true, 175, 98-2*q, q);
+  drawPiece(c, 4, true, true, 234, 98-2*q, q);
+  c.fillStyle = '#2E9E4F'; c.font = `900 17px ${ff}`; c.fillText('おちて くる', 200, 125);
+  c.strokeStyle = '#2E9E4F'; c.lineWidth = 4; c.beginPath(); c.arc(200, 22, 14, 0, Math.PI*2); c.stroke();
+}
 function start(){
+  if (!tipShown){
+    tipShown = true; drawTip(); $('startBox').hidden = true; $('overBox').hidden = true; $('tipBox').hidden = false;
+    state = 'tip'; tipTimer = setTimeout(endTip, 2000); return;
+  }
+  realStart();
+}
+function endTip(){ if (state!=='tip') return; clearTimeout(tipTimer); $('tipBox').hidden = true; realStart(); }
+$('tipBox').addEventListener('click', endTip);
+function realStart(){
   if (!audio){ try { audio = new (window.AudioContext||window.webkitAudioContext)(); } catch(e) {} }
   clearTimeout(overTimer); $('confetti').innerHTML = ''; bestAtStart = best; $('recBox').hidden = true;
   reset(); state='play'; $('startBox').hidden=true; $('overBox').hidden=true; $('homeBtn').hidden=false; $('pauseBtn').innerHTML=T_STOP; spawn();
@@ -1161,7 +1204,7 @@ function closeHow(){ $('howPage').hidden = true; }
 
 function loop(now){
   const dt = Math.min(100, now-last); last = now;
-  const nopad = state==='title' || state==='over' || state==='ending';
+  const nopad = state==='title' || state==='over' || state==='ending' || state==='tip';
   if (document.body.classList.contains('nopad') !== nopad) document.body.classList.toggle('nopad', nopad);
   if (state==='play' && cur){
     tickLevel(dt);
