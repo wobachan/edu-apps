@@ -70,6 +70,12 @@ ruby rt{font-size:.5em;font-weight:700}
 .pad .drop{grid-column:2/-1;background:var(--wood);color:#fff;box-shadow:0 5px 0 var(--wood-dark);font-size:1.5rem;flex-direction:row;justify-content:center;gap:10px;padding:14px}
 .pad .drop small{color:#FFE9D2}
 .pad .swap{background:#DCEBFF;font-size:1.3rem;flex-direction:column}
+.pad .rot{grid-column:span 2;background:#FFF3D6;flex-direction:row;justify-content:center;gap:10px}
+.pad .rot small{font-size:1rem;color:var(--ink);font-weight:900}
+.pad .rot.off{opacity:.45}
+.roticon{display:inline-flex;align-items:center;gap:4px}
+.roticon svg{display:block}
+.roticon b{font-size:.9rem;color:var(--ink-soft)}
 .pad .swap:disabled{opacity:.4;cursor:default}
 .pad .drop:active{box-shadow:0 2px 0 var(--wood-dark)}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -213,8 +219,7 @@ kbd{font-family:var(--font);background:var(--paper);border-radius:6px;padding:0 
 
   <div class="pad">
     <button id="bLeft" aria-label="ひだりへ">◀<small><ruby>左<rt>ひだり</rt></ruby></small></button>
-    <button id="bRot" aria-label="さかさまにする">↻<small>さかさま</small></button>
-    <button id="bFlip" aria-label="うらがえす">⇋<small>うらがえし</small></button>
+    <button id="bRot" class="rot" aria-label="でっぱりを まわす"><span class="roticon" id="rotIcon"></span><small>↻ まわす</small></button>
     <button id="bRight" aria-label="みぎへ">▶<small><ruby>右<rt>みぎ</rt></ruby></small></button>
     <button id="bSwap" class="swap" aria-label="つぎの ブロックと とりかえる">⇄<small>とりかえ</small></button>
     <button id="bDrop" class="drop" aria-label="すとんと おとす">▼ すとん<small><ruby>一気<rt>いっき</rt></ruby>に おとす</small></button>
@@ -227,7 +232,7 @@ kbd{font-family:var(--font);background:var(--paper);border-radius:6px;padding:0 
     <label><input type="checkbox" id="hint" checked> ヒント(○ だいじょうぶ・× ぴったりに できなく なる)</label>
     <button class="ghostbtn" id="pauseBtn"><ruby>止<rt>と</rt></ruby>める</button>
   </div>
-  <div class="foot" id="keys"><b>キーボード</b><span><kbd>←</kbd><kbd>→</kbd> いどう</span><span><kbd>↑</kbd> さかさま</span><span><kbd>X</kbd> うらがえし</span><span><kbd>C</kbd> とりかえ</span><span><kbd>↓</kbd> ゆっくり おろす</span><span><kbd>Space</kbd> すとん</span><span><kbd>P</kbd> <ruby>止<rt>と</rt></ruby>める</span><span><kbd>M</kbd> <ruby>音楽<rt>おんがく</rt></ruby></span></div>
+  <div class="foot" id="keys"><b>キーボード</b><span><kbd>←</kbd><kbd>→</kbd> いどう</span><span><kbd>↑</kbd> まわす</span><span><kbd>C</kbd> とりかえ</span><span><kbd>↓</kbd> ゆっくり おろす</span><span><kbd>Space</kbd> すとん</span><span><kbd>P</kbd> <ruby>止<rt>と</rt></ruby>める</span><span><kbd>M</kbd> <ruby>音楽<rt>おんがく</rt></ruby></span></div>
   </aside></div>
 </main>
 
@@ -249,7 +254,7 @@ kbd{font-family:var(--font);background:var(--paper);border-radius:6px;padding:0 
         <figure><canvas class="ex" data-cap="10" data-p="4 6"></canvas><figcaption>4＋6</figcaption></figure>
         <figure><canvas class="ex" data-cap="8" data-p="8"></canvas><figcaption>8の はこに 8</figcaption></figure>
       </div>
-      <p>3・5・7・9の ブロックは でっぱりが あるよ。「さかさま」「うらがえし」で むきを かえて、でこと ぼこを <ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせよう。</p>
+      <p>3・5・7・9の ブロックは でっぱりが あるよ。「↻ まわす」を おすと、でっぱりが <ruby>時計<rt>とけい</rt></ruby>まわりに うごくよ。でこと ぼこを <ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせよう。</p>
     </section>
     <section class="phrase how">
       <h3>✖ こんな <ruby>時<rt>とき</rt></ruby>は、その はこは もう ぴったりに できないよ</h3>
@@ -270,8 +275,7 @@ kbd{font-family:var(--font);background:var(--paper);border-radius:6px;padding:0 
       <table class="howtable">
         <tr><th>ボタン</th><th>キーボード</th><th>すること</th></tr>
         <tr><td>◀ <ruby>左<rt>ひだり</rt></ruby> ／ ▶ <ruby>右<rt>みぎ</rt></ruby></td><td>← →</td><td>となりの はこへ うごかす（はこを タッチしても いいよ）</td></tr>
-        <tr><td>↻ さかさま</td><td>↑</td><td>でっぱりを <ruby>上<rt>うえ</rt></ruby>・<ruby>下<rt>した</rt></ruby>に する</td></tr>
-        <tr><td>⇋ うらがえし</td><td>X</td><td>でっぱりを <ruby>左<rt>ひだり</rt></ruby>・<ruby>右<rt>みぎ</rt></ruby>に する</td></tr>
+        <tr><td>↻ まわす</td><td>↑</td><td>でっぱりが <ruby>左<rt>ひだり</rt></ruby><ruby>上<rt>うえ</rt></ruby> → <ruby>右<rt>みぎ</rt></ruby><ruby>上<rt>うえ</rt></ruby> → <ruby>右<rt>みぎ</rt></ruby><ruby>下<rt>した</rt></ruby> → <ruby>左<rt>ひだり</rt></ruby><ruby>下<rt>した</rt></ruby>と じゅんに うごく（ボタンの えで、いまの むきと つぎの むきが わかるよ）</td></tr>
         <tr><td>⇄ とりかえ</td><td>C</td><td>「つぎ」の ブロックと 1<ruby>回<rt>かい</rt></ruby>だけ とりかえる</td></tr>
         <tr><td>▼ すとん</td><td>Space</td><td><ruby>一気<rt>いっき</rt></ruby>に おとす（↓ は 1マスずつ）</td></tr>
         <tr><td><ruby>止<rt>と</rt></ruby>める</td><td>P</td><td><ruby>一<rt>ひと</rt></ruby><ruby>休<rt>やす</rt></ruby>み</td></tr>
@@ -421,6 +425,7 @@ function spawn(){
   cur = {n:nextN, bt:true, bl:true, slot: cur ? cur.slot : Math.floor(CAPS.length/2), y:0, wob:0, swapped:false};
   nextN = rnd(); drawNext();
   $('bSwap').disabled = false;
+  rotIcon();
   acc = 0;
 }
 const curCells = () => shape(cur.n,cur.bt,cur.bl);
@@ -432,16 +437,34 @@ function move(d){
   if (bottom < boxes[cur.slot].top && bottom < boxes[s].top && !hits(s,curCells(),cur.y)){ cur.slot = s; tone(520,.05); }
 }
 function moveTo(s){ if(state!=='play') return; const d = Math.sign(s-cur.slot); while(cur.slot!==s){ const before=cur.slot; move(d); if(cur.slot===before) break; } }
-function turn(kind){
+// でっぱりの ばしょ(bt: うえ か、bl: ひだり か)を とけいまわりに 1つずつ うごかす
+// ひだりうえ → みぎうえ → みぎした → ひだりした → ひだりうえ …
+const ROT_ORDER = [[true,true],[true,false],[false,false],[false,true]];
+const nextRot = (bt, bl) => ROT_ORDER[(ROT_ORDER.findIndex(([a,b]) => a===bt && b===bl) + 1) % 4];
+function turn(){
   if (state!=='play' || cur.n%2===0) { if(state==='play') tone(440,.05); return; }
-  const bt = kind==='rot' ? !cur.bt : cur.bt, bl = !cur.bl;
+  const [bt, bl] = nextRot(cur.bt, cur.bl);
   const cells = shape(cur.n,bt,bl);
-  for (const dy of [0,-1,-2]){ const y=cur.y+dy; if (y>=0 && !hits(cur.slot,cells,y)){ cur.bt=bt; cur.bl=bl; cur.y=y; tone(660,.06); return; } }
+  for (const dy of [0,-1,-2]){ const y=cur.y+dy; if (y>=0 && !hits(cur.slot,cells,y)){ cur.bt=bt; cur.bl=bl; cur.y=y; tone(660,.06); rotIcon(); return; } }
+}
+// まわすボタンの え: いまの むき → つぎの むき(でっぱりの ない ブロックの ときは うすく)
+function miniShape(bt, bl, col){
+  const q = 11, cells = bt ? [[0, bl?0:1],[1,0],[1,1]] : [[0,0],[0,1],[1, bl?0:1]];
+  return `<svg width="${2*q+2}" height="${2*q+2}" viewBox="0 0 ${2*q+2} ${2*q+2}">` +
+    cells.map(([r,k]) => `<rect x="${1+k*q}" y="${1+r*q}" width="${q-2}" height="${q-2}" rx="2.5" fill="${col}"/>`).join('') + `</svg>`;
+}
+function rotIcon(){
+  const el = $('rotIcon'); if (!el) return;
+  const odd = cur && cur.n % 2 === 1, col = cur ? COLORS[cur.n] : '#8C8F99';
+  $('bRot').classList.toggle('off', !odd);
+  if (!odd){ el.innerHTML = ''; return; }
+  const [nb, nl] = nextRot(cur.bt, cur.bl);
+  el.innerHTML = miniShape(cur.bt, cur.bl, col) + '<b>→</b>' + miniShape(nb, nl, col);
 }
 // とりかえ: いまの ブロックと「つぎ」を 1かいだけ いれかえる
 function swap(){
   if (state!=='play' || cur.swapped) { if(state==='play') tone(440,.05); return; }
-  const n = cur.n; cur.n = nextN; nextN = n; cur.bt = true; cur.bl = true; cur.swapped = true;
+  const n = cur.n; cur.n = nextN; nextN = n; cur.bt = true; cur.bl = true; cur.swapped = true; rotIcon();
   if (hits(cur.slot,curCells(),cur.y)) cur.y = 0;
   drawNext(); tone(780,.06); $('bSwap').disabled = true;
 }
@@ -1150,8 +1173,7 @@ function loop(now){
 const tap = (id,fn) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); fn(); });
 tap('bLeft', () => move(-1));
 tap('bRight', () => move(1));
-tap('bRot', () => turn('rot'));
-tap('bFlip', () => turn('flip'));
+tap('bRot', turn);
 tap('bDrop', drop);
 tap('bSwap', swap);
 $('startBtn').addEventListener('click', start);
@@ -1202,8 +1224,7 @@ document.addEventListener('keydown', e => {
   if (state!=='play') { if ((k===' '||k==='Enter') && (state==='title'||state==='over') && $('recBox').hidden && $('songPage').hidden && $('howPage').hidden){ e.preventDefault(); start(); } return; }
   if (k==='ArrowLeft'){ move(-1); e.preventDefault(); }
   else if (k==='ArrowRight'){ move(1); e.preventDefault(); }
-  else if (k==='ArrowUp'){ turn('rot'); e.preventDefault(); }
-  else if (k==='x'||k==='X'||k==='z'||k==='Z'){ turn('flip'); }
+  else if (k==='ArrowUp'||k==='x'||k==='X'||k==='z'||k==='Z'){ turn(); e.preventDefault(); }
   else if (k==='c'||k==='C'||k==='Shift'){ swap(); }
   else if (k==='ArrowDown'){ softDrop(); e.preventDefault(); }
   else if (k===' '){ drop(); e.preventDefault(); }
