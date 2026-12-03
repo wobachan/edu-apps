@@ -143,6 +143,37 @@ h1{
     margin-bottom:12px;                   /* 下余白 */
 }
 
+/* 正方形の動画のサムネ（YouTubeの黒い帯を隠す） */
+.sq-thumb{
+    position:relative;
+    height:180px;
+    border-radius:12px;
+    margin-bottom:12px;
+    overflow:hidden;
+}
+.sq-thumb i{                              /* うしろに同じ絵をぼかして敷く */
+    position:absolute;
+    inset:-20px;
+    background-position:center;
+    background-size:540px auto;
+    background-repeat:no-repeat;
+    filter:blur(14px) brightness(.85);
+}
+.sq-thumb span{                           /* まん中の正方形だけ見せる */
+    position:absolute;
+    left:50%; top:0;
+    width:180px; height:180px;
+    margin-left:-90px;
+    overflow:hidden;
+}
+.sq-thumb img{
+    height:180px;
+    width:320px;
+    margin-left:-70px;
+}
+.sq-thumb.w43 span{ width:240px; margin-left:-120px; }  /* 4:3の動画 */
+.sq-thumb.w43 img{ margin-left:-40px; }
+
 
 /*==================================================
 ⑨ 更新情報
@@ -634,9 +665,48 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
                 <h2><ruby>歴史<rt>れきし</rt></ruby><ruby>時代<rt>じだい</rt></ruby><ruby>覚<rt>おぼ</rt></ruby>え<ruby>歌<rt>うた</rt></ruby></h2>
 
                 <p><ruby>縄文<rt>じょうもん</rt></ruby>～<ruby>弥生<rt>やよい</rt></ruby>～<ruby>古墳<rt>こふん</rt></ruby>…　テクノ<ruby>調<rt>ちょう</rt></ruby>！</p>
-     
+
             </a>
-         
+
+
+        <a class="card" href="https://www.youtube.com/watch?v=PBLKfSg62GU">
+
+                <div class="sq-thumb"><i style="background-image:url('https://i.ytimg.com/vi/PBLKfSg62GU/mqdefault.jpg')"></i><span><img src="https://i.ytimg.com/vi/PBLKfSg62GU/mqdefault.jpg" alt="歴史人物（１）の動画"></span></div>
+
+                <div class="tag"><ruby>社会<rt>しゃかい</rt></ruby></div>
+
+                <h2><ruby>歴史<rt>れきし</rt></ruby><ruby>人物<rt>じんぶつ</rt></ruby>（１）<ruby>縄文<rt>じょうもん</rt></ruby>～<ruby>平安<rt>へいあん</rt></ruby></h2>
+
+                <p>「むらからくにへ　<ruby>都<rt>みやこ</rt></ruby>は<ruby>京<rt>きょう</rt></ruby>へ」</p>
+
+            </a>
+
+
+        <a class="card" href="https://www.youtube.com/playlist?list=PLNOLNwGeu8Dk">
+
+                <div class="sq-thumb"><i style="background-image:url('https://i.ytimg.com/vi/I_zCgbIStRw/mqdefault.jpg')"></i><span><img src="https://i.ytimg.com/vi/I_zCgbIStRw/mqdefault.jpg" alt="5W1Hソングの動画"></span></div>
+
+                <div class="tag"><ruby>英語<rt>えいご</rt></ruby></div>
+
+                <h2><ruby>英語<rt>えいご</rt></ruby>の<ruby>歌<rt>うた</rt></ruby></h2>
+
+                <p>5W1Hソングから　どんどん<ruby>増<rt>ふ</rt></ruby>えます</p>
+
+            </a>
+
+
+        <a class="card" href="https://www.youtube.com/playlist?list=PLKvA_eD_E5oI">
+
+                <div class="sq-thumb w43"><i style="background-image:url('https://i.ytimg.com/vi/ae-g1XE6-eQ/mqdefault.jpg')"></i><span><img src="https://i.ytimg.com/vi/ae-g1XE6-eQ/mqdefault.jpg" alt="２年生のかん字の歌の動画"></span></div>
+
+                <div class="tag"><ruby>国語<rt>こくご</rt></ruby></div>
+
+                <h2>２<ruby>年生<rt>ねんせい</rt></ruby>のかん<ruby>字<rt>じ</rt></ruby>の<ruby>歌<rt>うた</rt></ruby></h2>
+
+                <p>２<ruby>年生<rt>ねんせい</rt></ruby>で　ならう　かん<ruby>字<rt>じ</rt></ruby>を　<ruby>歌<rt>うた</rt></ruby>で　おぼえよう</p>
+
+            </a>
+
 </div>
 
     </section>
@@ -652,6 +722,17 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 <div class="news-list">
 
 <ul>
+
+<li>
+
+<span class="news-date">2026.12.03</span>
+
+<div class="news-detail">
+<div>🎥　「<ruby>歴史<rt>れきし</rt></ruby><ruby>人物<rt>じんぶつ</rt></ruby>（１）」「<ruby>英語<rt>えいご</rt></ruby>の<ruby>歌<rt>うた</rt></ruby>」「２<ruby>年生<rt>ねんせい</rt></ruby>のかん<ruby>字<rt>じ</rt></ruby>の<ruby>歌<rt>うた</rt></ruby>」の<ruby>動画<rt>どうが</rt></ruby>を<ruby>追加<rt>ついか</rt></ruby></div>
+</div>
+
+</li>
+
 
 <li>
 
