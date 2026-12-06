@@ -16,8 +16,8 @@
 
   /* ---------- きろく ---------- */
   function loadSave() {
-    try { return Object.assign({ cleared: {}, found: {} }, JSON.parse(localStorage.getItem(STORE) || '{}')); }
-    catch (e) { return { cleared: {}, found: {} }; }
+    try { return Object.assign({ cleared: {}, found: {}, silver: {}, hintSeen: {} }, JSON.parse(localStorage.getItem(STORE) || '{}')); }
+    catch (e) { return { cleared: {}, found: {}, silver: {}, hintSeen: {} }; }
   }
   let save = loadSave();
   const writeSave = () => { try { localStorage.setItem(STORE, JSON.stringify(save)); } catch (e) { /* 保存できなくても遊べる */ } };
@@ -46,20 +46,26 @@
   const rk = (id, copy = isCopyMode()) => (copy ? 'c:' + id : id);
   const pk = id => rk(id, !!S.copy); // 問題を 遊んでいる ときの きろくの 名前
   // クリアの しるし：かげ絵で クリア＝fit（王冠）、同じ形で クリア＝copy（ネックレス）。どちらの モードでも 両方 見せる
-  const clearCls = id => [save.cleared[rk(id, false)] ? 'fit' : '', save.cleared[rk(id, true)] ? 'copy' : ''].join(' ').trim();
+  // ヒントを 見て クリア＝銀（save.silver）。ヒントなしで クリアし直すと 金に 上がる
+  const isSilver = key => !!(save.silver && save.silver[key]);
+  const clearCls = id => [save.cleared[rk(id, false)] ? 'fit' + (isSilver(rk(id, false)) ? ' sv1' : '') : '',
+    save.cleared[rk(id, true)] ? 'copy' + (isSilver(rk(id, true)) ? ' sv2' : '') : ''].join(' ').trim();
 
   // ステージ クリアの バッジ：かげ絵で 全部＝金の メダル（王冠）、同じ形で 全部＝ネックレスの メダル
   const stageDone = (st, copy) => st.puzzles.every(p => save.cleared[rk(p.id, copy)]);
-  function badgeSVG(kind, no) {
+  // 全部 ヒントなしなら 金、1問でも 銀が あれば 銀
+  const stageMedal = (st, copy) => !stageDone(st, copy) ? '' : st.puzzles.some(p => isSilver(rk(p.id, copy))) ? 'silver' : 'gold';
+  function badgeSVG(kind, no, medal = 'gold') {
     // 正三角形を 2まい ずらして 重ねた バッジ（上向きと 下向き）
     const fit = kind === 'fit';
     const c = [24, 25], r = 21;
     const tri = (rot) => [0, 1, 2].map(k => { const a = (rot + k * 120 - 90) * Math.PI / 180; return `${(c[0] + r * Math.cos(a)).toFixed(1)},${(c[1] + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
-    const col = fit ? ['#FFC93C', '#FF9F1C', '#A86B00', '#7A4A00'] : ['#3A86FF', '#2EE6C5', '#1B4FA0', '#fff'];
+    const gold = medal !== 'silver';
+    const col = gold ? ['#FFC93C', '#FF9F1C', '#A86B00', '#7A4A00'] : ['#EEF1F5', '#B8BFCA', '#5F6774', '#2E333C'];
     let mark = '';
-    if (fit) mark = '<g transform="translate(18.6,12.5) scale(.45)"><path d="M2.5 6.5l5 4.5L12 3l4.5 8 5-4.5L19.5 16h-15z" fill="#FFF3C4" stroke="#7A4A00" stroke-width="1.8" stroke-linejoin="round"/><rect x="4.5" y="16.3" width="15" height="2.6" rx="1" fill="#FFF3C4" stroke="#7A4A00" stroke-width="1.6"/></g>';
+    if (fit) mark = `<g transform="translate(18.6,12.5) scale(.45)"><path d="M2.5 6.5l5 4.5L12 3l4.5 8 5-4.5L19.5 16h-15z" fill="${gold ? '#FFF3C4' : '#FFFFFF'}" stroke="${col[3]}" stroke-width="1.8" stroke-linejoin="round"/><rect x="4.5" y="16.3" width="15" height="2.6" rx="1" fill="${gold ? '#FFF3C4' : '#FFFFFF'}" stroke="${col[3]}" stroke-width="1.6"/></g>`;
     else {
-      const beads = ['#FF5470', '#FFD60A', '#FFFFFF', '#9B5DE5'];
+      const beads = gold ? ['#FF5470', '#3A86FF', '#FFFFFF', '#9B5DE5'] : ['#FFFFFF', '#7C8492', '#FFFFFF', '#4A515C'];
       for (let i = 0; i < 12; i++) { const a = Math.PI * 2 * i / 12; mark += `<circle cx="${(c[0] + 10.5 * Math.cos(a)).toFixed(1)}" cy="${(c[1] + 10.5 * Math.sin(a)).toFixed(1)}" r="1.6" fill="${beads[i % 4]}"/>`; }
     }
     return `<svg class="badge" viewBox="0 0 48 50" aria-hidden="true">` +
@@ -68,7 +74,7 @@
       mark + `<text x="24" y="${fit ? 32.5 : 30.5}" text-anchor="middle" font-size="${fit ? 12 : 14}" font-weight="900" fill="${col[3]}">${no}</text></svg>`;
   }
 
-  const badgesHTML = st => (stageDone(st, false) ? badgeSVG('fit', st.id) : '') + (stageDone(st, true) ? badgeSVG('copy', st.id) : '');
+  const badgesHTML = st => [false, true].map(c => { const m = stageMedal(st, c); return m ? badgeSVG(c ? 'copy' : 'fit', st.id, m) : ''; }).join('');
 
   /* ======================= 地図 ======================= */
   function miniSVG(polys, cls) {
@@ -187,7 +193,8 @@
       S.copy = { dx };
     }
     $('#play').classList.toggle('copymode', !!S.copy);
-    S.sel = null; S.hint = 0; S.done = false;
+    S.sel = null; S.done = false;
+    S.hint = save.hintSeen && save.hintSeen[pk(S.pz.id)] ? 1 : 0; // 見た ヒントは クリアするまで 覚えて おく（やり直しで 0に しない）
     svg.classList.remove('done');
     $('#map').classList.remove('on');
     $('#play').classList.add('on');
@@ -1097,12 +1104,17 @@
     const isNew = !list.includes(sig);
     if (isNew) list.push(sig);
     const realStage = !S.stage.tutorial && !S.free && S.si >= 0 && !!D.stages[S.si]; // S.stage は 写しなので D.stages で 見る
-    const wasDone = realStage && stageDone(D.stages[S.si], !!S.copy);
+    const wasMedal = realStage ? stageMedal(D.stages[S.si], !!S.copy) : '';
+    save.silver = save.silver || {}; save.hintSeen = save.hintSeen || {};
+    if (S.hint > 0) { if (!save.cleared[id]) save.silver[id] = true; } // もう 金なら 金の まま
+    else delete save.silver[id]; // ヒントなしで クリア → 金
+    delete save.hintSeen[id];
     save.cleared[id] = true;
     writeSave();
     renderChips();
     // この 問題で ステージを ぜんぶ クリアしたら バッジ
-    const gotBadge = realStage && !wasDone && stageDone(D.stages[S.si], !!S.copy);
+    const medal = realStage ? stageMedal(D.stages[S.si], !!S.copy) : '';
+    const gotBadge = realStage && !!medal && medal !== wasMedal; // はじめて ぜんぶ クリア、または 銀 → 金
     // ぜんぶの ステージを クリアしたら、バッジを ならべて 大きく
     const gotAll = gotBadge && D.stages.every(st => stageDone(st, !!S.copy));
     const kind = S.copy ? 'copy' : 'fit';
@@ -1111,8 +1123,8 @@
     if (gotAll) allClearMusic(1.0); // できたの 音の あとに
     else if (gotBadge) stageClearMusic(1.0);
     $('#cBadge').innerHTML = !gotBadge ? ''
-      : gotAll ? `<div class="allrow">${D.stages.map(st => badgeSVG(kind, st.id)).join('')}</div><div class="alltxt">${rb('{全|ぜん}ステージクリア')}<br>おめでとう！</div>`
-      : badgeSVG(kind, S.stage.id) + '<div>ステージクリア おめでとう！</div>';
+      : gotAll ? `<div class="allrow">${D.stages.map(st => badgeSVG(kind, st.id, stageMedal(st, !!S.copy))).join('')}</div><div class="alltxt">${rb('{全|ぜん}ステージクリア')}<br>おめでとう！</div>`
+      : badgeSVG(kind, S.stage.id, medal) + '<div>ステージクリア おめでとう！</div>';
     $('#cBadge').style.display = gotBadge ? '' : 'none';
     evaluate(false);
     sparkle();
@@ -1179,7 +1191,7 @@
     const sol = S.pz.solutions[0];
     if (!sol) return;
     sol.slice(0, S.hint).forEach(it => el('polygon', { points: pts(it.p), class: 'hintpoly' }, L.hint));
-    $('#bHint').disabled = S.hint >= sol.length;
+    $('#bHint').disabled = S.hint >= 1; // ヒントは 1問に 1回（1まいだけ）
   }
 
   function drawInspect() {
@@ -1239,7 +1251,12 @@
   $('#bCw').onclick = () => rotate(S.sel, 1);
   $('#bCcw').onclick = () => rotate(S.sel, -1);
   $('#bFlip').onclick = () => flip(S.sel);
-  $('#bHint').onclick = () => { if (!S.done) { S.hint++; drawHint(); } };
+  $('#bHint').onclick = () => {
+    if (S.done || S.hint >= 1) return;
+    S.hint = 1;
+    if (!S.free) { save.hintSeen = save.hintSeen || {}; save.hintSeen[pk(S.pz.id)] = true; writeSave(); }
+    drawHint();
+  };
   $('#bInspect').onclick = () => { S.inspect = !S.inspect; updateTools(); updateHelp(); drawInspect(); };
   $('#bReset').onclick = () => {
     if (S.free) { if (placedPieces().length && confirm('ならべた いたを ぜんぶ けしますか？')) openFree(S.free.set); return; }
@@ -1270,7 +1287,7 @@
     else showMap();
   };
   $('#resetSave').onclick = () => {
-    if (confirm('クリアの きろくを ぜんぶ けしますか？')) { save = { cleared: {}, found: {}, best: {}, tutorialDone: save.tutorialDone, works: save.works, freeSet: save.freeSet, mode: save.mode }; writeSave(); showMap(); }
+    if (confirm('クリアの きろくを ぜんぶ けしますか？')) { save = { cleared: {}, found: {}, silver: {}, hintSeen: {}, best: {}, tutorialDone: save.tutorialDone, works: save.works, freeSet: save.freeSet, mode: save.mode }; writeSave(); showMap(); }
   };
 
   /* ======================= れんしゅうの 指 =======================
