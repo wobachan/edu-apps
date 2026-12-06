@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>倍数・約数おたすけ表</title>
+<style>
+  :root{
+    --c2:#eceef1;--p2:#8a3fd0;      /* 2：ごくうっすら網掛け */
+    --c3:#2f7fd8;      /* 3：青の△ */
+    --c4:#e0302f;      /* 4：赤の□ */
+    --c5:#f2c200;      /* 5：黄色の○ */
+    --c6:#2fae62;      /* 6：緑の△ */
+    --c7:#f07f2a;      /* 7：オレンジの◇ */
+    --c8:#f27fb0;      /* 8：ピンクの□ */
+    --c9:#9dd23a;      /* 9：黄緑の△ */
+    --line:#333;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"UD デジタル 教科書体 N-B","UD Digi Kyokasho N-B","BIZ UDPGothic","Meiryo",sans-serif;background:#faf8f3;color:#222}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 16px;background:#fff;border-bottom:1px solid #ddd}
+  h1{font-size:22px;margin:0;letter-spacing:.05em}
+  /* 題名：1字ずつ印の色、まわりに△□○ */
+  h1.ttl{position:relative;font-size:30px;font-weight:900;letter-spacing:.02em;padding:4px 30px 0 30px;line-height:1.25;white-space:nowrap}
+  .ttl .ch{display:inline-block;color:var(--tc);
+    text-shadow:2px 2px 0 #fff,-2px 2px 0 #fff,2px -2px 0 #fff,-2px -2px 0 #fff,3px 4px 0 rgba(0,0,0,.18)}
+  .ttl .ch:nth-child(odd){transform:rotate(-4deg) translateY(1px)}
+  .ttl .ch:nth-child(even){transform:rotate(3deg) translateY(-2px)}
+  .ttl .ch.dot{color:#888;transform:none}
+  .ttl .ch.small{font-size:.82em}
+  .ttl rt{color:#666;font-size:.4em;font-weight:bold;text-shadow:none}
+  .ttl .deco{position:absolute;width:18px;height:18px}
+  .ttl .deco svg{width:100%;height:100%}
+  .ttl .deco svg *{stroke-width:3}
+  .ttl .d1{left:2px;top:4px;transform:rotate(-12deg)}
+  .ttl .d2{left:10px;bottom:-2px;width:13px;height:13px}
+  .ttl .d3{right:4px;top:2px;transform:rotate(10deg)}
+  .ttl .d4{right:0;bottom:0;width:14px;height:14px;transform:rotate(18deg)}
+  rt{font-size:.5em}
+  .tabs{display:flex;gap:6px}
+  .tabs button{font:inherit;font-size:16px;padding:6px 14px;border:2px solid #bbb;border-radius:20px;background:#fff;cursor:pointer}
+  .tabs button.on{border-color:#2b5d9b;background:#2b5d9b;color:#fff}
+  .tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-left:auto}
+  .tools button{white-space:nowrap;font:inherit;font-size:15px;padding:6px 12px;border:1px solid #aaa;border-radius:8px;background:#fff;cursor:pointer}
+  .tools button:hover{background:#f0f0f0}
+  main{max-width:780px;margin:0 auto;padding:12px 12px 30px}
+
+  /* 印（SVG） */
+  svg.sh{display:block;overflow:visible}
+  svg.sh *{fill:none;stroke-width:2.6;stroke-linejoin:round}
+  .k3 svg *{stroke:var(--c3)} .k4 svg *{stroke:var(--c4)} .k5 svg *{stroke:var(--c5)}
+  .k6 svg *{stroke:var(--c6)} .k7 svg *{stroke:var(--c7)} .k8 svg *{stroke:var(--c8)} .k9 svg *{stroke:var(--c9)}
+
+  /* 凡例 */
+  .legend{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:10px}
+  .lg{font:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 5px;border:2px solid #ccc;border-radius:10px;background:#fff;cursor:pointer;font-size:14px}
+  .lg .lt{white-space:nowrap;font-size:clamp(11px,2.4vw,14px)}
+  .lg.off{opacity:.3}
+  .lg.pen{border-color:#2b5d9b;box-shadow:0 0 0 3px #bcd3f0}
+  .sw{position:relative;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold}
+  .sw svg{position:absolute;inset:3px;width:36px;height:36px}
+  .sw.tri span{position:relative;top:4px}
+  .sw.k2{background:var(--c2);width:36px;height:36px;margin:3px;border:1px solid #ccc}
+  .hint{min-height:28px;margin:0 0 8px;font-size:18px;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px}
+  .hint b{font-size:22px}
+  .hint{flex-wrap:wrap;min-height:62px;align-content:center;gap:0 6px}
+  .hint .yaku{white-space:normal}
+  .hint .sw{width:34px;height:34px;font-size:16px}
+  .hint .sw svg{inset:2px;width:30px;height:30px}
+  .hint .sw.k2{width:30px;height:30px;margin:2px}
+  /* 2の印：黒い短めの下線 */
+  /* 2の印：黒い短い横棒（青い△の左） */
+  .sw.k2 .bar2{position:absolute;left:3px;top:6px;width:9px;height:3px;background:var(--p2);border-radius:2px}
+
+  /* 表 */
+  .grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);background:#fff;user-select:none}
+  .cell{position:relative;aspect-ratio:1/1.12;border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .cell .n{position:relative;z-index:2;font-size:clamp(14px,4.2vw,34px);font-weight:bold;line-height:1}
+  .cell.m2{background:var(--c2)}
+  .cell.sel{outline:3px solid #2b5d9b;outline-offset:-3px;z-index:3}
+  .cell.fixed{cursor:default}
+
+  /* 自分の数（1行目）の大きい印 */
+  .own{position:absolute;z-index:1;left:50%;top:50%;width:76%;aspect-ratio:1;transform:translate(-50%,-50%)}
+  .own svg{width:100%;height:100%}
+  .own svg *{stroke-width:1.9}
+  .cell.ownTri .n{top:.12em}
+
+  /* 小さい印 */
+  .mk{position:absolute;width:21%;aspect-ratio:1;z-index:1}
+  .mk svg{width:100%;height:100%}
+  .mk.k3{top:4%;left:22%}  .mk.k6{top:4%;left:48%} .mk.k9{top:4%;right:3%}
+  .mk.k2{top:14%;left:4%;width:14%;aspect-ratio:auto;height:max(2.5px,.42vw);background:var(--p2);border-radius:2px}
+  .mk.k2.miss{background:repeating-linear-gradient(90deg,var(--p2) 0 3px,transparent 3px 5px)}
+  .k2{--gc:var(--p2)}
+  .mk.k4{bottom:4%;left:2%} .mk.k8{bottom:4%;left:22%}
+  .mk.k5{bottom:4%;right:22%} .mk.k7{bottom:4%;right:2%}
+  /* 答え合わせ */
+  .mk.miss{opacity:.6}
+  .mk.miss svg *{stroke-dasharray:2.4 2}
+  .cell.miss2{background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(0,0,0,.18) 5px 6px)}
+  .x{position:absolute;inset:0;z-index:4;pointer-events:none;color:#e0262a;font-size:clamp(20px,5vw,40px);display:flex;align-items:center;justify-content:center;opacity:.8;font-weight:bold}
+  /* 光らせる：えらんだ倍数の印が、自分の色で大きくなったり小さくなったりして光る */
+  #bYaku.on{background:#fff4c2;border-color:#e0b000;font-weight:bold}
+  .kbai{color:#d42a1e;font-weight:900}
+  .kyak{color:#1f5fd0;font-weight:900}
+  .cell.pick{outline:3px solid #2b5d9b;outline-offset:-3px;z-index:3}
+  #bGlow.on{background:#fff4c2;border-color:#e0b000;font-weight:bold}
+  .lg.gsel{border-color:#e0b000;background:#fff6c8;box-shadow:0 0 0 3px #ffe36b}
+  /* 公約数見つけ：共通する倍数の囲みも自分の色で大小しながら光る */
+  .lg.ylit{position:relative;z-index:2;animation:pulseLg .9s ease-in-out infinite alternate}
+  @keyframes pulseLg{
+    from{transform:scale(1);box-shadow:0 0 0 3px #ffe36b,0 0 2px 1px var(--gc)}
+    to{transform:scale(1.08);box-shadow:0 0 0 3px #ffe36b,0 0 10px 4px var(--gc),0 0 18px 6px var(--gc)}}
+  .k3{--gc:var(--c3)} .k4{--gc:var(--c4)} .k5{--gc:var(--c5)} .k6{--gc:var(--c6)}
+  .k7{--gc:var(--c7)} .k8{--gc:var(--c8)} .k9{--gc:var(--c9)}
+  .grid.glowing .mk,.grid.glowing .own{opacity:.25}
+  .grid.glowing .mk.glow,.grid.glowing .own.glow{opacity:1;animation:pulse .9s ease-in-out infinite alternate}
+  .grid.glowing .own.glow{animation-name:pulseOwn}
+  .mk.glow svg *{stroke-width:3.2}
+  @keyframes pulse{
+    from{transform:scale(.9);filter:drop-shadow(0 0 1px var(--gc))}
+    to{transform:scale(1.45);filter:drop-shadow(0 0 3px var(--gc)) drop-shadow(0 0 8px var(--gc)) drop-shadow(0 0 12px var(--gc))}}
+  @keyframes pulseOwn{
+    from{transform:translate(-50%,-50%) scale(.95);filter:drop-shadow(0 0 1px var(--gc))}
+    to{transform:translate(-50%,-50%) scale(1.08);filter:drop-shadow(0 0 4px var(--gc)) drop-shadow(0 0 9px var(--gc))}}
+  /* 2は網掛けが光る */
+  .cell.g2{animation:pulse2 .9s ease-in-out infinite alternate}
+  @keyframes pulse2{from{background:#eceef1;box-shadow:inset 0 0 0 #8a94a3}to{background:#dfe3e8;box-shadow:inset 0 0 14px #8a94a3}}
+  /* えらんだ倍数すべての公倍数：ます自体が大小しながら光る */
+  .cell.gall{z-index:5;animation:pulseCell .9s ease-in-out infinite alternate}
+  @keyframes pulseCell{
+    from{transform:scale(1);background:#fffbe6;box-shadow:0 0 0 2px #ffd400,0 0 6px 2px #ffd400}
+    to{transform:scale(1.12);background:#fff3a8;box-shadow:0 0 0 3px #ffb800,0 0 18px 6px #ffc400}}
+  .score{text-align:center;font-size:22px;font-weight:bold;margin-top:10px;min-height:30px}
+
+  @media print{
+    @page{size:A4 portrait;margin:12mm}
+    header .tabs,header .tools,.hint,.score{display:none}
+    header{border:none;justify-content:center}
+    body{background:#fff}
+    main{max-width:none;padding:0}
+    .cell.sel{outline:none}
+    .lg{border-color:#999}
+    .cell,.cell.m2,.sw.k2{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 class="ttl" aria-label="倍数・約数おたすけ表">
+    <span class="deco d1 k3"><svg class="sh" viewBox="0 0 20 20"><polygon points="10,1.5 19,17.5 1,17.5"/></svg></span>
+    <span class="deco d2 k5"><svg class="sh" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg></span>
+    <span class="ch" style="--tc:#d42a1e"><ruby>倍<rt>ばい</rt></ruby></span><span class="ch" style="--tc:#d42a1e"><ruby>数<rt>すう</rt></ruby></span><span class="ch dot">・</span><span class="ch" style="--tc:#1f5fd0"><ruby>約<rt>やく</rt></ruby></span><span class="ch" style="--tc:#1f5fd0"><ruby>数<rt>すう</rt></ruby></span><span class="ch small" style="--tc:#e8609c">お</span><span class="ch small" style="--tc:#f07f2a">た</span><span class="ch small" style="--tc:#d9a800">す</span><span class="ch small" style="--tc:#2fae62">け</span><span class="ch" style="--tc:#8a3fd0"><ruby>表<rt>ひょう</rt></ruby></span>
+    <span class="deco d3 k4"><svg class="sh" viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="15" height="15"/></svg></span>
+    <span class="deco d4 k6"><svg class="sh" viewBox="0 0 20 20"><polygon points="10,1.5 19,17.5 1,17.5"/></svg></span>
+  </h1>
+  <div class="tabs">
+    <button id="tab1" class="on">１ <ruby>完成<rt>かんせい</rt></ruby>したもの</button>
+    <button id="tab2">２ <ruby>自分<rt>じぶん</rt></ruby>で<ruby>印<rt>しるし</rt></ruby>を<ruby>付<rt>つ</rt></ruby>ける</button>
+  </div>
+  <div class="tools">
+    <button id="bGlow">✨ 光らせる（<b class="kbai">公倍数</b>見つけ）</button>
+    <button id="bYaku">✨ 光らせる（<b class="kyak">公約数</b>見つけ）</button>
+    <button id="bCheck">答え合わせ</button>
+    <button id="bClear">ぜんぶ消す</button>
+    <button id="bPdf">PDF（<ruby>印刷<rt>いんさつ</rt></ruby><ruby>用<rt>よう</rt></ruby>）にする</button>
+    <button id="bJpg">JPEG（<ruby>画像<rt>がぞう</rt></ruby>）にする</button>
+  </div>
+</header>
+<main>
+  <div class="legend" id="legend"></div>
+  <p class="hint" id="hint"></p>
+  <div class="grid" id="grid"></div>
+  <div class="score" id="score"></div>
+</main>
+
+<script>
+const KS=[2,3,4,5,6,7,8,9];
+// 形：3・6・9＝△、4・8＝□、5＝○、7＝◇
+const SHAPE={3:'tri',6:'tri',9:'tri',4:'sq',8:'sq',5:'ci',7:'dia'};
+const STORE='baisu-otasuke-v2';
+let mode=1;               // 1=かんせい 2=じぶんで
+let visible=new Set(KS);  // かんせいで見せる印
+let pen=2;                // じぶんでの ペン
+let sel=null;             // えらんだ数
+let checking=false;
+let glow=false;            // 光らせる（公倍数見つけ）
+const P2='#8a3fd0';
+let yakuOn=false;          // 光らせる（公約数見つけ）
+let picks=[];              // 公約数見つけで えらんだ数
+let glowKs=[];            // 光らせる倍数（凡例でえらぶ）
+let user=load();          // {n:[k,...]}
+
+function load(){try{return JSON.parse(localStorage.getItem(STORE))||{}}catch(e){return {}}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(user))}catch(e){}}
+const isFixed=n=>n<=10;                 // 1行目は最初から印あり
+const correct=(n,k)=>n%k===0&&n!==k;    // 自分の数は大きい印にする
+function marksOf(n){
+  if(mode===1||isFixed(n)) return KS.filter(k=>correct(n,k));
+  return user[n]||[];
+}
+
+function svg(k){
+  const s=SHAPE[k];
+  const body=s==='tri'?'<polygon points="10,1.5 19,17.5 1,17.5"/>'
+            :s==='sq'?'<rect x="2.5" y="2.5" width="15" height="15"/>'
+            :s==='dia'?'<polygon points="10,0.8 19.2,10 10,19.2 0.8,10"/>'
+            :'<circle cx="10" cy="10" r="8"/>';
+  return `<svg class="sh" viewBox="0 0 20 20">${body}</svg>`;
+}
+function swatch(k){
+  if(k===2) return `<span class="sw k2"><span class="bar2"></span><span>2</span></span>`;
+  return `<span class="sw k${k} ${SHAPE[k]}">${svg(k)}<span>${k}</span></span>`;
+}
+
+function drawLegend(){
+  const el=document.getElementById('legend');
+  el.innerHTML=KS.map(k=>{
+    const cls=yakuOn?(yakuKs().includes(k)?'gsel ylit k'+k:''):glow?(glowKs.includes(k)?'gsel':''):mode===1?(visible.has(k)?'':'off'):(pen===k?'pen':'');
+    return `<button class="lg ${cls}" data-k="${k}">${swatch(k)}<span class="lt">${k}の倍数</span></button>`;
+  }).join('');
+  el.querySelectorAll('.lg').forEach(b=>b.onclick=()=>{
+    const k=+b.dataset.k;
+    if(yakuOn) return;
+    if(glow){const i=glowKs.indexOf(k);i>=0?glowKs.splice(i,1):glowKs.push(k)}
+    else if(mode===1){visible.has(k)?visible.delete(k):visible.add(k)}
+    else{pen=k}
+    drawLegend();drawGrid();
+  });
+}
+
+// その ますに k の印（自分の数の大きい印もふくむ）が見えているか
+function cellHas(n,k){
+  const show=mode===1?(visible.has(k)||(glow&&glowKs.includes(k))):true;
+  return show&&(n===k||marksOf(n).includes(k));
+}
+// 光り方：0=なし 1=どれかの倍数（黄） 2=えらんだ全部の倍数＝公倍数（赤）
+function glowLevel(n){
+  if(!glowKs.length) return 0;
+  const c=glowKs.filter(k=>cellHas(n,k)).length;
+  if(glowKs.length>=2&&c===glowKs.length) return 2;
+  return c?1:0;
+}
+// えらんだ数すべてに見えている印（公約数）
+function yakuKs(){
+  if(!yakuOn||!picks.length) return [];
+  return KS.filter(k=>picks.every(p=>cellHas(p,k)));
+}
+function drawGrid(){
+  const g=document.getElementById('grid');
+  const show=k=>mode===1?(visible.has(k)||(glow&&glowKs.includes(k))):true;
+  g.classList.toggle('glowing',(glow&&glowKs.length>0)||(yakuOn&&picks.length>0));
+  const yk=yakuKs();
+  let h='';
+  for(let n=1;n<=100;n++){
+    const ms=marksOf(n);
+    let cls='cell', inner='', x=false;
+    if(ms.includes(2)&&show(2)) cls+=' m2';
+    if(n===2&&show(2)) cls+=' m2';
+    if(mode===2&&isFixed(n)) cls+=' fixed';
+    if(sel===n) cls+=' sel';
+    if(glow&&glowKs.includes(2)&&cellHas(n,2)) cls+=' g2';
+    if(glow&&glowLevel(n)===2) cls+=' gall';
+    const pk=yakuOn&&picks.includes(n);
+    if(pk){cls+=' pick';if(yk.includes(2)) cls+=' g2'}
+    const gl=k=>(glow&&glowKs.includes(k))||(pk&&yk.includes(k))?' glow':'';
+    if((ms.includes(2)||n===2)&&show(2)) inner+=`<span class="mk k2${gl(2)}"></span>`;
+    for(const k of [3,4,5,6,7,8,9]){
+      if(ms.includes(k)&&show(k)) inner+=`<span class="mk k${k}${gl(k)}">${svg(k)}</span>`;
+    }
+    if(mode===2&&checking&&!isFixed(n)){
+      for(const k of KS){
+        const has=ms.includes(k), ok=correct(n,k);
+        if(ok&&!has){
+          if(k===2){cls+=' miss2';inner+=`<span class="mk k2 miss"></span>`}
+          else inner+=`<span class="mk k${k} miss">${svg(k)}</span>`;
+        }
+        if(!ok&&has) x=true;
+      }
+    }
+    // 自分の数（3〜9）の大きい印
+    if(n>=3&&n<=9&&show(n)){
+      inner+=`<span class="own k${n}${gl(n)}">${svg(n)}</span>`;
+      if(SHAPE[n]==='tri') cls+=' ownTri';
+    }
+    h+=`<div class="${cls}" data-n="${n}"><span class="n">${n}</span>${inner}${x?'<span class="x">×</span>':''}</div>`;
+  }
+  g.innerHTML=h;
+  g.querySelectorAll('.cell').forEach(c=>c.onclick=()=>tap(+c.dataset.n));
+  drawHint();
+}
+
+function tap(n){
+  if(yakuOn){
+    const i=picks.indexOf(n);
+    if(i>=0)picks.splice(i,1);else picks.push(n);
+    drawLegend();drawGrid();return;
+  }
+  if(glow) return;
+  if(mode===1){sel=(sel===n)?null:n;drawGrid();return}
+  if(isFixed(n)) return;
+  const a=user[n]||[];
+  const i=a.indexOf(pen);
+  if(i>=0)a.splice(i,1);else a.push(pen);
+  if(a.length)user[n]=a;else delete user[n];
+  save();
+  if(checking){checking=false;document.getElementById('score').textContent=''}
+  drawGrid();
+}
+
+function drawHint(){
+  const el=document.getElementById('hint');
+  if(yakuOn){
+    if(!picks.length){el.innerHTML='✨ 数を 押す';return}
+    if(mode===2){el.innerHTML='';return}
+    const ks=[1,...KS.filter(k=>picks.every(p=>p%k===0))];   // 1〜9の範囲
+    el.innerHTML=picks.length===1
+      ?`<span>（<b>${picks[0]}</b>の約数は、${ks.map(k=>`<b>${k}</b>`).join('・')}）</span>`
+      :`<span>${picks.map(p=>`<b>${p}</b>`).join(' と ')} の<b class="kyak">公約数</b>は、</span><span class="yaku">${ks.map(k=>`<b style="color:#1f5fd0">${k}</b>`).join('・')}</span>`;
+    return;
+  }
+  if(glow){
+    if(!glowKs.length){el.innerHTML='✨ 上の倍数を えらぶ';return}
+    if(glowKs.length<2||mode===2){el.innerHTML='';return}
+    const cms=[];for(let n=1;n<=100;n++) if(glowKs.every(k=>n%k===0)) cms.push(n);
+    const ks=glowKs.slice().sort((a,b)=>a-b);
+    el.innerHTML=`<span>${ks.map(k=>`<b>${k}</b>`).join(' と ')} の<b class="kbai">公倍数</b>は、</span><span class="yaku">${cms.length?cms.map(n=>`<b style="color:#d42a1e">${n}</b>`).join('・'):'100までにない'}</span>`;
+    return;
+  }
+  if(mode===1){
+    if(!sel){el.innerHTML='';return}
+    const ks=[1,...KS.filter(k=>sel%k===0)];   // 1〜9のうち、わりきれる数
+    el.innerHTML=`<span><b>${sel}</b> は ${ks.map(k=>`<b>${k}</b>`).join('・')} でわりきれる。</span><span class="yaku">（${sel}の約数は、${ks.join('・')}）</span>`;
+  }else{
+    el.innerHTML=`${swatch(pen)} を つける`;
+  }
+}
+
+function check(){
+  let ok=0,total=0,wrong=0;
+  for(let n=11;n<=100;n++){
+    const a=user[n]||[];
+    for(const k of KS){
+      if(correct(n,k)){total++;if(a.includes(k))ok++}
+      else if(a.includes(k))wrong++;
+    }
+  }
+  checking=true;
+  document.getElementById('score').textContent=`${ok} / ${total}`+(wrong?`　×${wrong}`:'')+(ok===total&&!wrong?'　かんぺき！':'');
+  drawGrid();
+}
+
+function setMode(m){
+  mode=m;sel=null;checking=false;glowKs=[];picks=[];
+  document.getElementById('tab1').classList.toggle('on',m===1);
+  document.getElementById('tab2').classList.toggle('on',m===2);
+  document.getElementById('bCheck').style.display=m===2?'':'none';
+  document.getElementById('bClear').style.display=m===2?'':'none';
+  document.getElementById('score').textContent='';
+  drawLegend();drawGrid();
+}
+document.getElementById('tab1').onclick=()=>setMode(1);
+document.getElementById('tab2').onclick=()=>setMode(2);
+document.getElementById('bCheck').onclick=check;
+function setGlowButtons(){
+  document.getElementById('bGlow').classList.toggle('on',glow);
+  document.getElementById('bYaku').classList.toggle('on',yakuOn);
+}
+document.getElementById('bYaku').onclick=()=>{
+  yakuOn=!yakuOn;glow=false;glowKs=[];picks=[];sel=null;
+  if(yakuOn&&checking){checking=false;document.getElementById('score').textContent=''}
+  setGlowButtons();drawLegend();drawGrid();
+};
+document.getElementById('bGlow').onclick=()=>{
+  glow=!glow;yakuOn=false;picks=[];glowKs=[];sel=null;
+  if(glow&&checking){checking=false;document.getElementById('score').textContent=''}
+  setGlowButtons();drawLegend();drawGrid();
+};
+document.getElementById('bClear').onclick=()=>{
+  if(!confirm('つけた印を ぜんぶ消しますか？'))return;
+  user={};save();checking=false;document.getElementById('score').textContent='';drawGrid();
+};
+/* ===== 画像・PDFに書き出す（A4たて・200dpi） ===== */
+const FF='"UD デジタル 教科書体 N-B","UD Digi Kyokasho N-B","BIZ UDPGothic","Meiryo",sans-serif';
+const COL={2:'#eceef1',3:'#2f7fd8',4:'#e0302f',5:'#f2c200',6:'#2fae62',7:'#f07f2a',8:'#f27fb0',9:'#9dd23a'};
+function shapePath(x,k,px,py,size){
+  const u=size/20, s=SHAPE[k];
+  x.beginPath();
+  if(s==='tri'){x.moveTo(px+10*u,py+1.5*u);x.lineTo(px+19*u,py+17.5*u);x.lineTo(px+1*u,py+17.5*u);x.closePath()}
+  else if(s==='sq'){x.rect(px+2.5*u,py+2.5*u,15*u,15*u)}
+  else if(s==='dia'){x.moveTo(px+10*u,py+.8*u);x.lineTo(px+19.2*u,py+10*u);x.lineTo(px+10*u,py+19.2*u);x.lineTo(px+.8*u,py+10*u);x.closePath()}
+  else{x.arc(px+10*u,py+10*u,8*u,0,Math.PI*2)}
+}
+function drawShape(x,k,px,py,size,lw){
+  shapePath(x,k,px,py,size);
+  x.strokeStyle=COL[k];x.lineWidth=lw*size/20;x.lineJoin='round';x.stroke();
+}
+function drawSwatch(x,k,cx,cy,size){
+  if(k===2){
+    x.fillStyle=COL[2];x.fillRect(cx-size/2,cy-size/2,size,size);
+    x.strokeStyle='#bbb';x.lineWidth=2;x.strokeRect(cx-size/2,cy-size/2,size,size);
+  }else drawShape(x,k,cx-size/2,cy-size/2,size,2.4);
+  x.fillStyle='#222';x.font=`bold ${size*.48}px ${FF}`;x.textAlign='center';x.textBaseline='middle';
+  x.fillText(k,cx,cy+(SHAPE[k]==='tri'?size*.12:0));
+  if(k===2){x.fillStyle=P2;x.fillRect(cx-size*.42,cy-size*.36,size*.22,Math.max(3,size*.05))}
+}
+// 書き出し用の題名：1字ずつ印の色、まわりに△□○
+const TTL=[['倍','#d42a1e',1],['数','#d42a1e',1],['・','#888',1],['約','#1f5fd0',1],['数','#1f5fd0',1],
+  ['お','#e8609c',.82],['た','#f07f2a',.82],['す','#d9a800',.82],['け','#2fae62',.82],['表','#8a3fd0',1]];
+function drawTitle(x,left,cy,W){
+  const fs=74;
+  x.textBaseline='middle';x.textAlign='center';
+  const ws=TTL.map(([c,,sc])=>{x.font=`900 ${fs*sc}px ${FF}`;return x.measureText(c).width+4});
+  const tw=ws.reduce((a,b)=>a+b,0);
+  let px=left===null?(W-tw)/2:left;
+  const x0=px;
+  TTL.forEach(([c,col,sc],i)=>{
+    const w=ws[i], ccx=px+w/2, rot=c==='・'?0:(i%2===0?-4:3)*Math.PI/180, dy=c==='・'?0:(i%2===0?2:-3);
+    x.save();x.translate(ccx,cy+dy+(sc<1?6:0));x.rotate(rot);
+    x.font=`900 ${fs*sc}px ${FF}`;
+    x.fillStyle='rgba(0,0,0,.18)';x.fillText(c,5,6);
+    x.lineWidth=8;x.strokeStyle='#fff';x.lineJoin='round';x.strokeText(c,0,0);
+    x.fillStyle=col;x.fillText(c,0,0);
+    x.restore();
+    px+=w;
+  });
+  drawShape(x,3,x0-62,cy-50,44,3);
+  drawShape(x,5,x0-40,cy+14,30,3);
+  drawShape(x,4,px+16,cy-52,40,3);
+  drawShape(x,6,px+26,cy+8,34,3);
+}
+function renderCanvas(){
+  const W=1654,H=2339,M=100;
+  const c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const show=k=>mode===1?visible.has(k):true;
+  // 題名
+  x.fillStyle='#222';x.textBaseline='middle';
+  drawTitle(x,mode===2?M+40:null,160,W);
+  if(mode===2){
+    x.font=`40px ${FF}`;x.textAlign='right';
+    x.fillText('年　　組　名前',W-M-380,170);
+    x.strokeStyle='#555';x.lineWidth=2;x.beginPath();x.moveTo(W-M-370,200);x.lineTo(W-M,200);x.stroke();
+  }
+  // 凡例
+  const gap=16, lw=(W-2*M-7*gap)/8, lh=160, ly=270;
+  KS.forEach((k,i)=>{
+    const lx=M+i*(lw+gap);
+    x.globalAlpha=(mode===1&&!visible.has(k))?.3:1;
+    x.strokeStyle='#bbb';x.lineWidth=3;
+    x.beginPath();x.roundRect?x.roundRect(lx,ly,lw,lh,18):x.rect(lx,ly,lw,lh);x.stroke();
+    drawSwatch(x,k,lx+lw/2,ly+62,80);
+    x.fillStyle='#222';x.font=`30px ${FF}`;x.textAlign='center';x.textBaseline='middle';
+    x.fillText(`${k}の倍数`,lx+lw/2,ly+130);
+    x.globalAlpha=1;
+  });
+  // 表
+  const gx=M, gy=480, cw=(W-2*M)/10, ch=cw*1.12, fs=cw*.44;
+  for(let n=1;n<=100;n++){
+    const r=Math.floor((n-1)/10), col=(n-1)%10, px=gx+col*cw, py=gy+r*ch;
+    const ms=marksOf(n);
+    if((ms.includes(2)||n===2)&&show(2)){x.fillStyle=COL[2];x.fillRect(px,py,cw,ch)}
+    const sz=cw*.21, top=py+ch*.04, bot=py+ch-ch*.04-sz;
+    if((ms.includes(2)||n===2)&&show(2)){x.fillStyle=P2;x.fillRect(px+cw*.04,top+sz*.575-cw*.012,cw*.14,cw*.024)}
+    const pos={3:[px+cw*.22,top],6:[px+cw*.48,top],9:[px+cw-cw*.03-sz,top],
+               4:[px+cw*.02,bot],8:[px+cw*.22,bot],5:[px+cw-cw*.22-sz,bot],7:[px+cw-cw*.02-sz,bot]};
+    for(const k of [3,4,5,6,7,8,9]) if(ms.includes(k)&&show(k)) drawShape(x,k,pos[k][0],pos[k][1],sz,2.6);
+    let dy=0;
+    if(n>=3&&n<=9&&show(n)){
+      const os=cw*.76;drawShape(x,n,px+(cw-os)/2,py+(ch-os)/2,os,1.9);
+      if(SHAPE[n]==='tri') dy=fs*.14;
+    }
+    x.fillStyle='#222';x.font=`bold ${fs}px ${FF}`;x.textAlign='center';x.textBaseline='middle';
+    x.fillText(n,px+cw/2,py+ch/2+dy);
+  }
+  x.strokeStyle='#333';x.lineWidth=3;
+  for(let i=0;i<=10;i++){
+    x.beginPath();x.moveTo(gx+i*cw,gy);x.lineTo(gx+i*cw,gy+10*ch);x.stroke();
+    x.beginPath();x.moveTo(gx,gy+i*ch);x.lineTo(gx+10*cw,gy+i*ch);x.stroke();
+  }
+  x.lineWidth=5;x.strokeRect(gx,gy,10*cw,10*ch);
+  return c;
+}
+function fileBase(){return '倍数約数おたすけ表_'+(mode===1?'完成したもの':'自分で印を付ける')}
+function download(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+function canvasJpeg(c){return new Promise(res=>c.toBlob(res,'image/jpeg',.92))}
+// JPEGを1枚はりつけたA4のPDFを組み立てる（ライブラリなし）
+async function makePdf(jpgBlob,w,h){
+  const img=new Uint8Array(await jpgBlob.arrayBuffer());
+  const enc=new TextEncoder(), parts=[], offs=[];
+  let len=0;
+  const put=d=>{const b=typeof d==='string'?enc.encode(d):d;parts.push(b);len+=b.length};
+  const obj=(i,body)=>{offs[i]=len;put(`${i} 0 obj\n`);body();put('\nendobj\n')};
+  const PW=595.28, PH=841.89;
+  const content=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+  put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>put('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+  obj(3,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`));
+  obj(4,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`);put(img);put('\nendstream')});
+  obj(5,()=>put(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+  const xref=len;
+  let t='xref\n0 6\n0000000000 65535 f \n';
+  for(let i=1;i<=5;i++) t+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  put(t+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function exportAs(kind){
+  if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+  const c=renderCanvas(), jpg=await canvasJpeg(c);
+  if(kind==='jpg') download(jpg,fileBase()+'.jpg');
+  else download(await makePdf(jpg,c.width,c.height),fileBase()+'.pdf');
+}
+document.getElementById('bJpg').onclick=()=>exportAs('jpg');
+document.getElementById('bPdf').onclick=()=>exportAs('pdf');
+
+setMode(1);
+</script>
+</body>
+</html>
