@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>三角パズル　タイムアタック</title>
+<style>
+:root{
+  --bg:#08090C; --card:#14161C; --card2:#1B1E26; --line:#2A2E39; --ink:#F3F4F7; --ink2:#9499A8; --ink3:#5E6372;
+  --accent:#FF4D6D; --gold:#FFC93C; --ok:#2EE6C5; --board:#0F1116; --tray:#171A21; --sil:#323849;
+  --grad:linear-gradient(120deg,#FF4D6D 0%,#FF9F1C 30%,#FFD60A 48%,#2EE6C5 68%,#3A86FF 84%,#9B5DE5 100%);
+  --shadow:0 18px 40px rgba(0,0,0,.55);
+  --font:"BIZ UDPGothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:var(--font); color:var(--ink); background:var(--bg);
+  background-image:radial-gradient(ellipse at 10% 0%,rgba(155,93,229,.16),transparent 45%),
+                   radial-gradient(ellipse at 95% 100%,rgba(46,230,197,.12),transparent 45%),
+                   radial-gradient(ellipse at 80% 10%,rgba(255,77,109,.10),transparent 40%);
+  -webkit-tap-highlight-color:transparent; overflow:hidden;
+}
+ruby rt{font-size:.5em;letter-spacing:0;font-weight:500;opacity:.8}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.screen{position:fixed;inset:0;display:none}
+.screen.on{display:flex}
+
+/* ---------- ステージをえらぶ ---------- */
+#map{flex-direction:column;align-items:center;overflow:auto;padding:34px 18px 40px}
+.brand{text-align:center;margin:6px 0 30px}
+.brand .eyebrow{font-size:11px;letter-spacing:.45em;color:var(--ink2);font-weight:700}
+.brand h1{font-size:clamp(30px,5.4vw,52px);margin:8px 0 6px;letter-spacing:.06em;line-height:1.5;font-weight:900;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand h1 .watch{display:inline-block;width:1.1em;height:1.24em;vertical-align:-.2em;margin-left:.2em;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.brand h1 .watch .hand{transform-origin:32px 42px;animation:tick 4s steps(8) infinite}
+@keyframes tick{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.brand h1 .watch .hand{animation:none}}
+.brand h1 rt{color:var(--ink2);-webkit-text-fill-color:var(--ink2)}
+.brand p{margin:0;color:var(--ink2);font-size:14px;letter-spacing:.08em}
+.route{position:relative;width:min(1080px,100%);display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media (min-width:760px){.route{grid-template-columns:repeat(3,1fr)}}
+.stagecard{
+  position:relative;text-align:left;border:1px solid var(--line);background:linear-gradient(160deg,var(--card2),var(--card));border-radius:22px;
+  padding:16px 16px 14px;box-shadow:var(--shadow);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+  display:flex;flex-direction:column;gap:8px;min-height:250px;overflow:hidden
+}
+.stagecard::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad);opacity:.85}
+.stagecard:hover{transform:translateY(-4px);border-color:#454B5C;box-shadow:0 22px 50px rgba(0,0,0,.7)}
+/* バッジは「STAGE n」の 行の 右に（絵に 重ならない） */
+.stagecard .notop{display:flex;align-items:center;justify-content:space-between;min-height:36px;margin:-6px 0 -4px}
+.stagecard .badges{display:flex;gap:2px;pointer-events:none}
+.stagecard .badges .badge{width:34px;height:36px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.cbadge{margin:6px 0 4px;font-size:20px;font-weight:900;color:var(--gold);letter-spacing:.06em}
+.cbadge .badge{width:88px;height:92px;display:block;margin:0 auto 4px;animation:badgein .7s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 4px 10px rgba(255,201,60,.45))}
+.cbadge.all .allrow{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin-bottom:6px}
+.cbadge.all .allrow .badge{width:44px;height:46px;margin:0;animation-duration:.6s}
+.cbadge.all .allrow .badge:nth-child(2){animation-delay:.1s}.cbadge.all .allrow .badge:nth-child(3){animation-delay:.2s}.cbadge.all .allrow .badge:nth-child(4){animation-delay:.3s}.cbadge.all .allrow .badge:nth-child(5){animation-delay:.4s}.cbadge.all .allrow .badge:nth-child(6){animation-delay:.5s}.cbadge.all .allrow .badge:nth-child(7){animation-delay:.6s}
+.cbadge.all .alltxt{font-size:34px;line-height:1.5;background:linear-gradient(90deg,#FF4D6D,#FFC93C,#2EE6C5,#3A86FF,#9B5DE5);-webkit-background-clip:text;background-clip:text;color:transparent;animation:badgein .8s .7s cubic-bezier(.2,1.4,.4,1) both}
+.cbadge.all .alltxt rt{color:var(--gold)}
+@keyframes badgein{from{transform:scale(.2) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+.stagecard .no{font-size:11px;letter-spacing:.3em;color:var(--ink3);font-weight:800}
+.stagecard h2{margin:0;font-size:19px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+@media (max-width:480px){.route{grid-template-columns:1fr}} /* スマホは 1れつ（題名や バッジが きれない） */
+.stagecard .no{white-space:nowrap}
+.stagecard p{margin:0;font-size:13px;color:var(--ink2);line-height:1.7}
+.stagecard svg{width:100%;height:104px;margin:4px 0;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.dots{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin-top:auto}
+.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink3)}
+/* かげ絵で クリア＝王冠、同じ形で クリア＝まわりに ネックレス */
+.dots i.fit,.dots i.copy{width:22px;height:22px;border:none;border-radius:0;background-repeat:no-repeat;background-position:center}
+.dots i.fit{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M2.5 6.5l5 4.5L12 3l4.5 8 5-4.5L19.5 16h-15z' fill='%23FFC93C' stroke='%23A86B00' stroke-width='1.3' stroke-linejoin='round'/%3E%3Crect x='4.5' y='16.3' width='15' height='2.6' rx='1' fill='%23FFC93C' stroke='%23A86B00' stroke-width='1.1'/%3E%3Ccircle cx='12' cy='3' r='1.6' fill='%23FF5470'/%3E%3Ccircle cx='2.5' cy='6.5' r='1.4' fill='%233A86FF'/%3E%3Ccircle cx='21.5' cy='6.5' r='1.4' fill='%232EE6C5'/%3E%3C/svg%3E");background-size:16px 13px;filter:drop-shadow(0 0 4px rgba(255,201,60,.6))}
+.dots i.copy{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='15.5' fill='none' stroke='%23C9CCD6' stroke-width='.8'/%3E%3Ccircle cx='20.00' cy='4.50' r='2.7' fill='%23FF5470' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='26.73' cy='6.03' r='2.7' fill='%23FFD60A' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='32.12' cy='10.34' r='2.7' fill='%233A86FF' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='35.11' cy='16.55' r='2.7' fill='%232EE6C5' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='35.11' cy='23.45' r='2.7' fill='%239B5DE5' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='32.12' cy='29.66' r='2.7' fill='%23FF5470' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='26.73' cy='33.97' r='2.7' fill='%23FFD60A' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='20.00' cy='35.50' r='2.7' fill='%233A86FF' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='13.27' cy='33.97' r='2.7' fill='%232EE6C5' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='7.88' cy='29.66' r='2.7' fill='%239B5DE5' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='4.89' cy='23.45' r='2.7' fill='%23FF5470' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='4.89' cy='16.55' r='2.7' fill='%23FFD60A' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='7.88' cy='10.34' r='2.7' fill='%233A86FF' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='13.27' cy='6.03' r='2.7' fill='%232EE6C5' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3C/svg%3E");background-size:22px 22px}
+.dots i.fit.copy{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M2.5 6.5l5 4.5L12 3l4.5 8 5-4.5L19.5 16h-15z' fill='%23FFC93C' stroke='%23A86B00' stroke-width='1.3' stroke-linejoin='round'/%3E%3Crect x='4.5' y='16.3' width='15' height='2.6' rx='1' fill='%23FFC93C' stroke='%23A86B00' stroke-width='1.1'/%3E%3Ccircle cx='12' cy='3' r='1.6' fill='%23FF5470'/%3E%3Ccircle cx='2.5' cy='6.5' r='1.4' fill='%233A86FF'/%3E%3Ccircle cx='21.5' cy='6.5' r='1.4' fill='%232EE6C5'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='15.5' fill='none' stroke='%23C9CCD6' stroke-width='.8'/%3E%3Ccircle cx='20.00' cy='4.50' r='2.7' fill='%23FF5470' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='26.73' cy='6.03' r='2.7' fill='%23FFD60A' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='32.12' cy='10.34' r='2.7' fill='%233A86FF' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='35.11' cy='16.55' r='2.7' fill='%232EE6C5' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='35.11' cy='23.45' r='2.7' fill='%239B5DE5' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='32.12' cy='29.66' r='2.7' fill='%23FF5470' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='26.73' cy='33.97' r='2.7' fill='%23FFD60A' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='20.00' cy='35.50' r='2.7' fill='%233A86FF' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='13.27' cy='33.97' r='2.7' fill='%232EE6C5' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='7.88' cy='29.66' r='2.7' fill='%239B5DE5' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='4.89' cy='23.45' r='2.7' fill='%23FF5470' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='4.89' cy='16.55' r='2.7' fill='%23FFD60A' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='7.88' cy='10.34' r='2.7' fill='%233A86FF' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='13.27' cy='6.03' r='2.7' fill='%232EE6C5' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3C/svg%3E");background-size:12px 10px,22px 22px}
+.map-foot{margin-top:26px;font-size:12px;color:var(--ink3);text-align:center;line-height:1.8}
+.maptop{display:flex;gap:12px;justify-content:center;margin:-14px 0 26px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 20px;font-size:16px;font-weight:800;transition:border-color .15s,transform .15s}
+.pill:hover{border-color:#454B5C;transform:translateY(-2px)}
+.pill svg{width:20px;height:20px}
+.linkbtn{background:none;border:none;text-decoration:underline;color:var(--ink3);font-size:12px}
+
+/* ---------- あそぶ画面 ---------- */
+#play{flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 14px;flex-wrap:wrap}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700}
+.iconbtn:hover{border-color:#454B5C}
+.stagelabel{font-size:11px;letter-spacing:.3em;color:var(--ink3);font-weight:800}
+.chips{display:flex;gap:14px 7px;margin-left:auto;flex-wrap:wrap;padding-top:8px}
+.chip{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:13px;color:var(--ink2)}
+.chip{position:relative}
+.chip.fit,.chip.copy{border-color:var(--gold);color:var(--gold)}
+.chip.fit::after{content:"";position:absolute;left:50%;top:-10px;width:18px;height:15px;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M2.5 6.5l5 4.5L12 3l4.5 8 5-4.5L19.5 16h-15z' fill='%23FFC93C' stroke='%23A86B00' stroke-width='1.3' stroke-linejoin='round'/%3E%3Crect x='4.5' y='16.3' width='15' height='2.6' rx='1' fill='%23FFC93C' stroke='%23A86B00' stroke-width='1.1'/%3E%3Ccircle cx='12' cy='3' r='1.6' fill='%23FF5470'/%3E%3Ccircle cx='2.5' cy='6.5' r='1.4' fill='%233A86FF'/%3E%3Ccircle cx='21.5' cy='6.5' r='1.4' fill='%232EE6C5'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none} 
+.chip.cur{outline:2px solid var(--gold);outline-offset:2px;color:var(--ink)}
+.chip.cur.fit,.chip.cur.copy{color:var(--gold)}
+.chip.copy::before{content:"";position:absolute;inset:-6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='15.5' fill='none' stroke='%23C9CCD6' stroke-width='.8'/%3E%3Ccircle cx='20.00' cy='4.50' r='2.7' fill='%23FF5470' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='26.73' cy='6.03' r='2.7' fill='%23FFD60A' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='32.12' cy='10.34' r='2.7' fill='%233A86FF' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='35.11' cy='16.55' r='2.7' fill='%232EE6C5' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='35.11' cy='23.45' r='2.7' fill='%239B5DE5' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='32.12' cy='29.66' r='2.7' fill='%23FF5470' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='26.73' cy='33.97' r='2.7' fill='%23FFD60A' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='20.00' cy='35.50' r='2.7' fill='%233A86FF' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='13.27' cy='33.97' r='2.7' fill='%232EE6C5' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='7.88' cy='29.66' r='2.7' fill='%239B5DE5' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='4.89' cy='23.45' r='2.7' fill='%23FF5470' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='4.89' cy='16.55' r='2.7' fill='%23FFD60A' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='7.88' cy='10.34' r='2.7' fill='%233A86FF' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3Ccircle cx='13.27' cy='6.03' r='2.7' fill='%232EE6C5' stroke='%23fff' stroke-opacity='.5' stroke-width='.6'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+.prompt{display:flex;align-items:flex-end;gap:16px;padding:0 18px 8px;flex-wrap:wrap}
+.prompt h2{margin:0;font-size:clamp(20px,3vw,26px);line-height:1.5}
+.prompt p{margin:0;color:var(--ink2);font-size:14px;line-height:1.7}
+.meterbox{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink2)}
+.meter{width:140px;height:8px;border-radius:99px;background:#232733;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2EE6C5,#3A86FF);transition:width .25s ease}
+.found{font-size:12px;color:var(--ink2)}
+.timer{display:flex;align-items:center;gap:8px;color:var(--ink);margin-left:auto}
+.timer svg{width:22px;height:22px}
+.timer b{font-size:28px;min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+.tbar{width:160px;height:10px;border-radius:99px;background:#232733;overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:var(--grad);background-size:160px 100%}
+.timer.low{color:var(--accent)}
+.timer.low .tbar i{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.timer.low b{animation:beat 1s ease-in-out infinite;text-shadow:0 0 14px rgba(255,77,109,.7)}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.timer.off{display:none}
+.timer.off+.meterbox{margin-left:auto}
+#boardwrap{flex:1;min-height:0;margin:0 14px;position:relative;border-radius:24px;background:var(--board);border:1px solid var(--line);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.04);overflow:hidden}
+#board{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#boardwrap.shake{animation:shake .45s cubic-bezier(.3,.1,.3,1)}
+@keyframes shake{0%,100%{transform:none}15%{transform:translate(-10px,4px) rotate(-1deg)}35%{transform:translate(9px,-5px) rotate(1deg)}55%{transform:translate(-6px,3px)}75%{transform:translate(4px,-2px)}}
+.tools{display:flex;gap:8px;justify-content:center;align-items:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom));flex-wrap:wrap}
+.tool{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;min-height:46px;transition:border-color .15s,background .15s}
+.tool:hover:not(:disabled){border-color:#454B5C;background:var(--card2)}
+.tool svg{width:20px;height:20px;flex:none}
+.lb{white-space:nowrap;line-height:1} /* アイコンつきボタンの 字：ルビが あっても 下を そろえる */
+.lb ruby{line-height:1}
+.tool:disabled{opacity:.3;cursor:default}
+.tool.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+.help{font-size:12px;color:var(--ink3);text-align:center;padding:8px 14px 0;line-height:1.6}
+
+/* ピース */
+.piece{cursor:grab}
+.piece polygon{stroke:var(--board);stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.pgrid line{stroke:rgba(0,0,0,.22);stroke-width:1;vector-effect:non-scaling-stroke}
+.piece.anim{transition:transform .16s cubic-bezier(.2,.8,.3,1)}
+.piece.sel polygon{stroke:#fff;stroke-width:3}
+.piece.sel{filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}
+.piece.drag{cursor:grabbing;filter:drop-shadow(0 10px 14px rgba(0,0,0,.7))}
+.piece.clash polygon{stroke:#fff;stroke-width:3;stroke-dasharray:5 4}
+.piece.burst{transition:transform 1.4s cubic-bezier(.2,.6,.3,1)} /* 時間切れ：少しだけ ばらばらに（消さない） */
+.target{fill:var(--sil)}
+.target-line{fill:none;stroke:#4A5168;stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.done .target-line{stroke:var(--gold);stroke-width:5;animation:glow 1.2s ease-out;filter:drop-shadow(0 0 8px rgba(255,201,60,.8))}
+@keyframes glow{0%{stroke-width:14;opacity:.2}100%{stroke-width:5;opacity:1}}
+.gridline{stroke:#1C1F27;stroke-width:1;vector-effect:non-scaling-stroke}
+.tray{fill:var(--tray)}
+.traylabel{font-size:.24px;fill:var(--ink3);letter-spacing:.03px;font-family:var(--font);font-weight:700}
+.ghost{fill:rgba(255,255,255,.05);stroke:#fff;stroke-width:2;stroke-dasharray:6 5;vector-effect:non-scaling-stroke;opacity:.7}
+.snapdot{fill:var(--gold)}
+.ring{fill:none;stroke:var(--gold);stroke-width:2;vector-effect:non-scaling-stroke;animation:ring .45s ease-out forwards}
+@keyframes ring{from{opacity:1}to{opacity:0;transform:scale(2.2)}}
+.hintpoly{fill:rgba(255,201,60,.10);stroke:var(--gold);stroke-width:2;stroke-dasharray:7 5;vector-effect:non-scaling-stroke}
+.mark{fill:none;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
+.tick{stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
+.spark{fill:var(--gold)}
+.circle{fill:none;stroke:#C9CEDA;stroke-width:2.5;vector-effect:non-scaling-stroke}
+.circle.faint{stroke:#3A4050;stroke-dasharray:6 5}
+.center{fill:#C9CEDA}
+.target-line.hide{stroke:none}
+.done .target-line.hide{stroke:var(--gold)}
+.boom{fill:none;stroke:var(--accent);vector-effect:non-scaling-stroke;stroke-width:6}
+.boomtxt{font-family:var(--font);font-weight:900;fill:#fff;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:var(--accent);stroke-width:8px;vector-effect:non-scaling-stroke}
+
+/* ---------- 遊び方 ---------- */
+#howto{flex-direction:column;align-items:center;overflow:auto;padding:22px 18px 40px}
+#howto .head{width:min(1000px,100%);display:flex;align-items:center;gap:14px;margin-bottom:18px}
+#howto .head h2{margin:0;font-size:26px;font-weight:900;letter-spacing:.08em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.6}
+#howto .head h2 rt{-webkit-text-fill-color:var(--ink2)}
+.howgrid{width:min(1000px,100%);display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.how{position:relative;border:1px solid var(--line);background:linear-gradient(160deg,var(--card2),var(--card));border-radius:22px;padding:14px 16px 16px;box-shadow:var(--shadow);overflow:hidden}
+.how::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad);opacity:.85}
+.how .n{position:absolute;top:12px;left:14px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center}
+.how svg{width:100%;height:150px;display:block}
+.how p{margin:6px 0 0;text-align:center;font-size:18px;font-weight:800;line-height:1.7}
+.how p small{display:block;font-size:13px;color:var(--ink2);font-weight:700}
+.howgo{margin-top:24px}
+.how .t{font-family:var(--font);font-weight:900;fill:var(--ink)}
+
+/* れんしゅうの 指 */
+#hand{position:fixed;left:0;top:0;width:40px;height:48px;pointer-events:none;z-index:20;display:none;transform-origin:20px 0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+#hand.on{display:block}
+#hand svg{width:40px;height:48px;display:block}
+#handLabel{position:absolute;top:52px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--gold);color:#111;font-weight:900;font-size:14px;border-radius:99px;padding:3px 12px;line-height:1.5}
+#handLabel rt{opacity:.75}
+#hand.up #handLabel{top:-34px}
+
+/* モード */
+.moderow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:-10px 0 22px}
+.modesw{display:flex;border:1px solid var(--line);border-radius:99px;background:var(--card);padding:4px;gap:4px}
+.modesw button{display:flex;align-items:center;gap:8px;border:none;background:none;border-radius:99px;padding:8px 16px;font-size:15px;font-weight:800;color:var(--ink2);line-height:1.6}
+.modesw button svg{height:18px;width:auto}
+.freebtn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:12px 18px;font-size:15px;font-weight:800;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,214,10,.15)}
+.freebtn:hover{border-color:#454B5C;background:var(--card2)}
+.freebtn svg{height:18px;width:auto}
+.modesw button.on{background:var(--ink);color:var(--bg)}
+.modetag{display:inline-block;margin-left:8px;padding:0 8px;border-radius:99px;background:#3A86FF;color:#fff;letter-spacing:.05em;font-size:11px}
+.modetag rt{color:#fff}
+.copymode .meterbox .meter,.copymode .meterbox>span:not(.found){display:none}
+
+/* 自由に 作る */
+.freeboard{fill:rgba(255,255,255,.025);stroke:var(--line);stroke-width:1.5;stroke-dasharray:6 6;vector-effect:non-scaling-stroke}
+.chip.setchip{width:auto;height:40px;border-radius:99px;padding:0 12px 7px;font-size:13px;line-height:1;display:inline-flex;align-items:flex-end;white-space:nowrap} /* ルビの ある字も ない字も 下を そろえる */
+.chip.setchip.cur{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.freeplay .meterbox{display:none}
+.freecard::before{background:linear-gradient(90deg,#FFD60A,#FF4D6D,#9B5DE5)}
+.dots.works{font-size:13px;color:var(--gold);font-weight:700}
+#toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-10px);background:var(--gold);color:#111;font-weight:900;border-radius:99px;padding:6px 18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:3}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast rt{opacity:.75}
+#works .card{width:min(760px,94vw);max-height:86vh;overflow:auto;text-align:left}
+#works h3{text-align:center}
+.worksgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}
+.work{position:relative}
+.work .wopen{width:100%;aspect-ratio:4/3;border:1px solid var(--line);background:var(--board);border-radius:14px;padding:8px}
+.work .wopen:hover{border-color:#454B5C}
+.work svg{width:100%;height:100%;display:block}
+.work .wdel{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:14px;line-height:1;color:var(--ink2)}
+#works .wdl{display:flex;flex-direction:column;gap:4px;margin-top:5px}
+#works .wdl button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 4px;font-size:12px;font-weight:700}
+#works .wdl button:hover{border-color:#454B5C;background:var(--card2)}
+#worksEmpty{text-align:center;color:var(--ink2);margin:20px 0}
+
+/* できた */
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:10}
+.modal.on{display:flex}
+.modal .card{position:relative;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:26px;padding:30px 28px 22px;width:min(440px,92vw);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.8);animation:pop .35s cubic-bezier(.2,1.3,.4,1);overflow:hidden}
+.modal .card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--grad)}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.modal h3{margin:0 0 4px;font-size:36px;letter-spacing:.1em;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.modal .time{font-size:24px;font-weight:900;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.modal .time small{font-size:13px;color:var(--gold);font-weight:700;margin-left:8px}
+.modal .sub{color:var(--ink2);font-size:14px;line-height:1.8;margin:6px 0 12px}
+.modal .newsol{display:inline-block;background:rgba(255,201,60,.14);color:var(--gold);border:1px solid rgba(255,201,60,.4);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;margin-bottom:6px}
+.modal .row{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.btn{border-radius:14px;padding:12px 18px;font-size:15px;font-weight:700;border:1px solid var(--line);background:var(--card2)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.compare{width:100%;max-height:150px;margin:4px 0 2px}
+.cmpnum{display:flex;justify-content:space-around;font-weight:700;font-size:15px;color:var(--ink2)}
+.cmpnum:empty{display:none}
+@media (max-width:520px){
+  .tools{gap:6px;padding-top:8px}
+  .tool{padding:8px 10px;font-size:12px;min-height:42px;gap:4px}
+  .tool svg{width:18px;height:18px}
+  .sep{display:none}
+  .chips{margin-left:0}
+  .meterbox{margin-left:0}
+  .timer{margin-left:0}
+  .tbar{width:90px}
+}
+</style>
+</head>
+<body>
+
+<!-- 地図 -->
+<section id="map" class="screen on">
+  <div class="brand">
+    <div class="eyebrow">TRIANGLE PUZZLE TIME ATTACK</div>
+    <h1><ruby>三角<rt>さんかく</rt></ruby>パズル　タイムアタック<svg class="watch" viewBox="0 0 64 72" aria-hidden="true">
+      <defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#9B5DE5"/><stop offset=".35" stop-color="#3A86FF"/><stop offset=".65" stop-color="#2EE6C5"/><stop offset="1" stop-color="#FFD60A"/></linearGradient></defs>
+      <rect x="25" y="2" width="14" height="7" rx="2.5" fill="url(#wg)"/>
+      <rect x="29" y="8" width="6" height="7" fill="url(#wg)"/>
+      <rect x="49" y="14" width="10" height="6" rx="2.5" fill="url(#wg)" transform="rotate(45 54 17)"/>
+      <circle cx="32" cy="42" r="26" fill="#14161C" stroke="url(#wg)" stroke-width="5"/>
+      <g stroke="#5E6372" stroke-width="2.4" stroke-linecap="round">
+        <path d="M32 21v4M32 59v4M11 42h4M49 42h4"/>
+      </g>
+      <path d="M32 42 L32 22 A20 20 0 0 1 49.3 32 Z" fill="#FF4D6D" opacity=".85"/>
+      <g class="hand"><path d="M32 42V22" stroke="#F3F4F7" stroke-width="3.2" stroke-linecap="round"/></g>
+      <circle cx="32" cy="42" r="3.6" fill="#F3F4F7"/>
+    </svg></h1>
+    <p><ruby>回<rt>まわ</rt></ruby>して、うら<ruby>返<rt>がえ</rt></ruby>して、ぴったり はめよう。</p>
+  </div>
+  <div class="maptop">
+    <button class="pill" id="bHowto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.7-.8 1.2V14M12 17.5v.01"/></svg><span class="lb"><ruby>遊<rt>あそ</rt></ruby>び<ruby>方<rt>かた</rt></ruby></span></button>
+    <button class="pill" id="bTutorial"><svg viewBox="0 0 40 48"><path d="M15 6a5 5 0 0 1 10 0v15l7 1.5c3 .7 5 3.4 4.6 6.4L35 40a8 8 0 0 1-8 7H17a8 8 0 0 1-6.6-3.5L4.4 34a3.8 3.8 0 0 1 5.9-4.7L15 33z" fill="#fff" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/></svg><span class="lb"><ruby>練習<rt>れんしゅう</rt></ruby></span></button>
+  </div>
+  <div class="moderow">
+    <div class="modesw" id="modeSw">
+      <button data-mode="fit"><svg viewBox="0 0 32 24"><path d="M4 20L16 4l12 16z" fill="#323849"/><path d="M4 20L16 4v16z" fill="#FF4D6D"/></svg><span class="lb">かげ<ruby>絵<rt>え</rt></ruby> あてはめ</span></button>
+      <button data-mode="copy"><svg viewBox="0 0 40 24"><path d="M2 20l8-14 8 14z" fill="#323849"/><path d="M22 20l8-14 8 14z" fill="#3A86FF"/></svg><span class="lb"><ruby>同<rt>おな</rt></ruby>じ <ruby>形<rt>かたち</rt></ruby>を つくる</span></button>
+    </div>
+    <button class="freebtn" id="bFree"><svg viewBox="0 0 32 24"><polygon points="4,20 12,12 12,20" fill="#FFD60A"/><polygon points="12,12 20,4 20,12" fill="#FF4D6D"/><rect x="13" y="13" width="7" height="7" fill="#2EE6C5"/><polygon points="20,20 28,12 28,20" fill="#9B5DE5"/></svg><span class="lb"><ruby>自由<rt>じゆう</rt></ruby>に <ruby>作<rt>つく</rt></ruby>る</span></button>
+  </div>
+  <div class="route" id="route"></div>
+  <div class="map-foot">
+    <button class="linkbtn" id="resetSave"><ruby>記録<rt>きろく</rt></ruby>を <ruby>消<rt>け</rt></ruby>す</button>
+  </div>
+</section>
+
+<!-- あそぶ -->
+<section id="play" class="screen">
+  <div class="bar">
+    <button class="iconbtn" id="toMap">← ステージ</button>
+    <div>
+      <div class="stagelabel" id="stageNo">STAGE 1</div>
+      <div id="stageTitle" style="font-weight:700"></div>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="prompt">
+    <div>
+      <h2 id="pTitle"></h2>
+      <p id="pDesc"></p>
+    </div>
+    <div class="timer" id="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><b id="tNum">0</b><div class="tbar"><i id="tBar"></i></div></div>
+    <div class="meterbox">
+      <span class="found" id="found"></span>
+      <span>うまった</span><div class="meter"><i id="meter"></i></div>
+    </div>
+  </div>
+  <div id="boardwrap">
+    <svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="パズルの ばん">
+      <g id="gTray"></g><g id="gGrid"></g><g id="gTarget"></g><g id="gHint"></g><g id="gPieces"></g><g id="gOver"></g>
+    </svg>
+    <div id="toast"></div>
+  </div>
+  <div class="help" id="help"></div>
+  <div class="tools">
+    <button class="tool" id="bCcw" title="左に 回す（E）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6"/><path d="M5.5 15a7.5 7.5 0 1 0 1.8-7.8L4 10"/></svg><span class="lb"><ruby>左<rt>ひだり</rt></ruby>へ</span></button>
+    <button class="tool" id="bCw" title="右に 回す（R）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6"/><path d="M18.5 15a7.5 7.5 0 1 1-1.8-7.8L20 10"/></svg><span class="lb"><ruby>右<rt>みぎ</rt></ruby>へ</span></button>
+    <button class="tool" id="bFlip" title="うら返す（F）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2 3"/><path d="M9 7L3 17h6z"/><path d="M15 7l6 10h-6z" fill="currentColor" fill-opacity=".25"/></svg><span class="lb">うら<ruby>返<rt>がえ</rt></ruby>す</span></button>
+    <span class="sep"></span>
+    <button class="tool" id="bHint" title="ヒント（H）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="lb">ヒント</span></button>
+    <button class="tool" id="bInspect" title="角と 辺を 調べる（S）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M4 14h6v6"/></svg><span class="lb"><ruby>調<rt>しら</rt></ruby>べる</span></button>
+    <button class="tool" id="bDel" title="消す（Delete）" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span class="lb"><ruby>消<rt>け</rt></ruby>す</span></button>
+    <button class="tool" id="bSave" title="作品てんに 残す" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h3l1.6-2.5h5.8L16.5 7h3A1.5 1.5 0 0 1 21 8.5v10A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5z"/><circle cx="12" cy="13.2" r="3.6"/></svg><span class="lb"><ruby>作品<rt>さくひん</rt></ruby>てんに <ruby>残<rt>のこ</rt></ruby>す</span></button>
+    <button class="tool" id="bWorks" title="作品てんを 見る" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span class="lb"><ruby>作品<rt>さくひん</rt></ruby>てん</span></button>
+    <button class="tool" id="bReset" title="やり直し"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="lb">やり<ruby>直<rt>なお</rt></ruby>し</span></button>
+  </div>
+</section>
+
+
+<!-- 遊び方 -->
+<section id="howto" class="screen">
+  <div class="head">
+    <button class="iconbtn" id="howtoBack">← もどる</button>
+    <h2><ruby>遊<rt>あそ</rt></ruby>び<ruby>方<rt>かた</rt></ruby></h2>
+  </div>
+  <div class="howgrid">
+    <div class="how"><span class="n">1</span>
+      <svg viewBox="0 0 220 130">
+        <polygon points="130,30 200,30 130,100" fill="#323849"/>
+        <polygon points="20,60 70,60 20,110" fill="#FF4D6D" stroke="#0F1116" stroke-width="2"/>
+        <path d="M60 52 Q100 20 132 38" fill="none" stroke="#FFC93C" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>
+        <path d="M124 30l10 8-12 4" fill="none" stroke="#FFC93C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <g transform="translate(26,74) scale(.8)"><path d="M15 6a5 5 0 0 1 10 0v15l7 1.5c3 .7 5 3.4 4.6 6.4L35 40a8 8 0 0 1-8 7H17a8 8 0 0 1-6.6-3.5L4.4 34a3.8 3.8 0 0 1 5.9-4.7L15 33z" fill="#fff" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/></g>
+      </svg>
+      <p>ドラッグで <ruby>動<rt>うご</rt></ruby>かす</p>
+    </div>
+    <div class="how"><span class="n">2</span>
+      <svg viewBox="0 0 220 130">
+        <polygon points="30,40 90,40 30,100" fill="#3A86FF" stroke="#0F1116" stroke-width="2"/>
+        <path d="M100 70h22" stroke="#9499A8" stroke-width="3" stroke-linecap="round"/><path d="M116 63l8 7-8 7" fill="none" stroke="#9499A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <polygon points="200,40 200,100 140,40" fill="#3A86FF" stroke="#0F1116" stroke-width="2"/>
+        <path d="M152 112 A40 40 0 0 0 206 112" fill="none" stroke="#FFC93C" stroke-width="3" stroke-linecap="round"/>
+        <path d="M198 104l8 8-10 4" fill="none" stroke="#FFC93C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <g transform="translate(40,56) scale(.8)"><path d="M15 6a5 5 0 0 1 10 0v15l7 1.5c3 .7 5 3.4 4.6 6.4L35 40a8 8 0 0 1-8 7H17a8 8 0 0 1-6.6-3.5L4.4 34a3.8 3.8 0 0 1 5.9-4.7L15 33z" fill="#fff" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/></g>
+      </svg>
+      <p>タップで <ruby>回<rt>まわ</rt></ruby>す<small><ruby>左<rt>ひだり</rt></ruby>へ・<ruby>右<rt>みぎ</rt></ruby>へ ボタンでも</small></p>
+    </div>
+    <div class="how"><span class="n">3</span>
+      <svg viewBox="0 0 220 130">
+        <path d="M110 14v104" stroke="#9499A8" stroke-width="2" stroke-dasharray="4 5"/>
+        <polygon points="20,95 96,95 96,55 58,55" fill="#2EE6C5" stroke="#0F1116" stroke-width="2"/>
+        <polygon points="200,95 124,95 124,55 162,55" fill="#2EE6C5" fill-opacity=".55" stroke="#2EE6C5" stroke-width="2"/>
+        <path d="M70 36 Q110 10 150 36" fill="none" stroke="#FFC93C" stroke-width="3" stroke-linecap="round"/>
+        <path d="M141 28l10 8-12 3" fill="none" stroke="#FFC93C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p>うら<ruby>返<rt>がえ</rt></ruby>す<small>うら<ruby>返<rt>がえ</rt></ruby>す ボタン</small></p>
+    </div>
+    <div class="how"><span class="n">4</span>
+      <svg viewBox="0 0 220 130">
+        <rect x="18" y="35" width="64" height="64" fill="#323849"/>
+        <path d="M94 67h22" stroke="#9499A8" stroke-width="3" stroke-linecap="round"/><path d="M110 60l8 7-8 7" fill="none" stroke="#9499A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <polygon points="132,35 196,35 132,99" fill="#FFD60A" stroke="#0F1116" stroke-width="2"/>
+        <polygon points="196,35 196,99 132,99" fill="#9B5DE5" stroke="#0F1116" stroke-width="2"/>
+        <rect x="132" y="35" width="64" height="64" fill="none" stroke="#FFC93C" stroke-width="2.5"/>
+        <text class="t" x="164" y="122" font-size="15" text-anchor="middle" fill="#FFC93C">できた！</text>
+      </svg>
+      <p>かげを ぴったり うめる<small>かげ<ruby>絵<rt>え</rt></ruby> あてはめ</small></p>
+    </div>
+    <div class="how"><span class="n">5</span>
+      <svg viewBox="0 0 220 130">
+        <polygon points="18,40 50,40 74,66 50,92 18,92 42,66" fill="#323849"/>
+        <path d="M92 60h22M92 72h22" stroke="#9499A8" stroke-width="3" stroke-linecap="round"/>
+        <rect x="124" y="26" width="84" height="80" rx="8" fill="none" stroke="#2A2E39" stroke-width="2" stroke-dasharray="6 5"/>
+        <polygon points="136,40 162,40 162,66" fill="#FF4D6D" stroke="#0F1116" stroke-width="2"/>
+        <polygon points="162,40 186,66 162,66" fill="#FFD60A" stroke="#0F1116" stroke-width="2"/>
+        <polygon points="136,92 162,66 162,92" fill="#3A86FF" stroke="#0F1116" stroke-width="2"/>
+        <polygon points="162,92 162,66 186,66" fill="#2EE6C5" stroke="#0F1116" stroke-width="2"/>
+      </svg>
+      <p><ruby>同<rt>おな</rt></ruby>じ <ruby>形<rt>かたち</rt></ruby>を つくる<small>かげを <ruby>見<rt>み</rt></ruby>ながら、<ruby>右<rt>みぎ</rt></ruby>に <ruby>同<rt>おな</rt></ruby>じ <ruby>向<rt>む</rt></ruby>きで</small></p>
+    </div>
+    <div class="how"><span class="n">6</span>
+      <svg viewBox="0 0 220 130">
+        <circle cx="44" cy="62" r="26" fill="none" stroke="#F3F4F7" stroke-width="3.5"/>
+        <path d="M44 48v14l9 9M36 30h16" fill="none" stroke="#F3F4F7" stroke-width="3.5" stroke-linecap="round"/>
+        <text class="t" x="44" y="112" font-size="16" text-anchor="middle">0</text>
+        <path d="M80 62h18" stroke="#9499A8" stroke-width="3" stroke-linecap="round"/><path d="M92 55l8 7-8 7" fill="none" stroke="#9499A8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <polygon points="128,34 146,28 140,46" fill="#FFD60A"/>
+        <polygon points="176,28 194,38 178,46" fill="#3A86FF"/>
+        <polygon points="180,86 196,96 178,104" fill="#2EE6C5"/>
+        <polygon points="128,90 144,86 140,104" fill="#9B5DE5"/>
+        <text class="t" x="160" y="68" font-size="20" text-anchor="middle" fill="#fff" stroke="#FF4D6D" stroke-width="5" paint-order="stroke">TIME UP</text>
+      </svg>
+      <p><ruby>時間<rt>じかん</rt></ruby>が 0 で TIME UP<small>のこり 30・20・10<ruby>秒<rt>びょう</rt></ruby>で <ruby>声<rt>こえ</rt></ruby></small></p>
+    </div>
+    <div class="how"><span class="n">7</span>
+      <svg viewBox="0 0 220 130">
+        <rect x="18" y="38" width="86" height="54" rx="14" fill="#1B1E26" stroke="#2A2E39" stroke-width="2"/>
+        <g transform="translate(46,50) scale(1.25)" fill="none" stroke="#FFC93C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></g>
+        <rect x="116" y="38" width="86" height="54" rx="14" fill="#1B1E26" stroke="#2A2E39" stroke-width="2"/>
+        <g transform="translate(144,50) scale(1.25)" fill="none" stroke="#2EE6C5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M4 14h6v6"/></g>
+        <text class="t" x="61" y="116" font-size="14" text-anchor="middle" fill="#9499A8">ヒント</text>
+        <text class="t" x="159" y="116" font-size="14" text-anchor="middle" fill="#9499A8">しらべる</text>
+      </svg>
+      <p>こまったら</p>
+    </div>
+    <div class="how"><span class="n">8</span>
+      <svg viewBox="0 0 220 130">
+        <rect x="150" y="14" width="56" height="102" rx="10" fill="#171A21" stroke="#2A2E39" stroke-width="2"/>
+        <text class="t" x="157" y="30" font-size="10" fill="#5E6372">おきば</text>
+        <polygon points="164,52 192,52 164,80" fill="#FFD60A" stroke="#0F1116" stroke-width="2"/>
+        <path d="M150 66 Q120 40 96 52" fill="none" stroke="#FFC93C" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>
+        <path d="M104 44l-9 8 11 4" fill="none" stroke="#FFC93C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <polygon points="20,98 50,68 50,98" fill="#FF4D6D" stroke="#0F1116" stroke-width="2"/>
+        <polygon points="50,68 80,98 50,98" fill="#3A86FF" stroke="#0F1116" stroke-width="2"/>
+        <polygon points="50,68 80,68 80,98" fill="#2EE6C5" stroke="#0F1116" stroke-width="2"/>
+        <polygon points="80,68 110,98 80,98" fill="#9B5DE5" stroke="#0F1116" stroke-width="2"/>
+        <polygon points="35,68 50,53 50,68" fill="#FF9F1C" stroke="#0F1116" stroke-width="2"/>
+        <g transform="translate(110,102) scale(.9)" fill="none" stroke="#FFC93C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h3l1.6-2.5h5.8L16.5 7h3A1.5 1.5 0 0 1 21 8.5v10A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5z"/><circle cx="12" cy="13.2" r="3.6"/></g>
+      </svg>
+      <p><ruby>自由<rt>じゆう</rt></ruby>に <ruby>作<rt>つく</rt></ruby>る<small>おきばから いくつでも <ruby>出<rt>だ</rt></ruby>せる・もどすと <ruby>消<rt>き</rt></ruby>える<br>「<ruby>作品<rt>さくひん</rt></ruby>てんに <ruby>残<rt>のこ</rt></ruby>す」で <ruby>作品<rt>さくひん</rt></ruby>に</small></p>
+    </div>
+    <div class="how"><span class="n">9</span>
+      <svg viewBox="0 0 220 130">
+        <g transform="translate(14,30) scale(2.1)"><path d="M2.5 6.5l5 4.5L12 3l4.5 8 5-4.5L19.5 16h-15z" fill="#FFC93C" stroke="#A86B00" stroke-width="1.3" stroke-linejoin="round"/><rect x="4.5" y="16.3" width="15" height="2.6" rx="1" fill="#FFC93C" stroke="#A86B00" stroke-width="1.1"/><circle cx="12" cy="3" r="1.6" fill="#FF5470"/><circle cx="2.5" cy="6.5" r="1.4" fill="#3A86FF"/><circle cx="21.5" cy="6.5" r="1.4" fill="#2EE6C5"/></g>
+        <circle cx="110" cy="58" r="26" fill="none" stroke="#C9CCD6" stroke-width="1"/><circle cx="110.0" cy="32.0" r="4.4" fill="#FF5470"/><circle cx="121.3" cy="34.6" r="4.4" fill="#FFD60A"/><circle cx="130.3" cy="41.8" r="4.4" fill="#3A86FF"/><circle cx="135.3" cy="52.2" r="4.4" fill="#2EE6C5"/><circle cx="135.3" cy="63.8" r="4.4" fill="#9B5DE5"/><circle cx="130.3" cy="74.2" r="4.4" fill="#FF5470"/><circle cx="121.3" cy="81.4" r="4.4" fill="#FFD60A"/><circle cx="110.0" cy="84.0" r="4.4" fill="#3A86FF"/><circle cx="98.7" cy="81.4" r="4.4" fill="#2EE6C5"/><circle cx="89.7" cy="74.2" r="4.4" fill="#9B5DE5"/><circle cx="84.7" cy="63.8" r="4.4" fill="#FF5470"/><circle cx="84.7" cy="52.2" r="4.4" fill="#FFD60A"/><circle cx="89.7" cy="41.8" r="4.4" fill="#3A86FF"/><circle cx="98.7" cy="34.6" r="4.4" fill="#2EE6C5"/>
+        <circle cx="184" cy="58" r="26" fill="none" stroke="#C9CCD6" stroke-width="1"/><circle cx="184.0" cy="32.0" r="4.4" fill="#FF5470"/><circle cx="195.3" cy="34.6" r="4.4" fill="#FFD60A"/><circle cx="204.3" cy="41.8" r="4.4" fill="#3A86FF"/><circle cx="209.3" cy="52.2" r="4.4" fill="#2EE6C5"/><circle cx="209.3" cy="63.8" r="4.4" fill="#9B5DE5"/><circle cx="204.3" cy="74.2" r="4.4" fill="#FF5470"/><circle cx="195.3" cy="81.4" r="4.4" fill="#FFD60A"/><circle cx="184.0" cy="84.0" r="4.4" fill="#3A86FF"/><circle cx="172.7" cy="81.4" r="4.4" fill="#2EE6C5"/><circle cx="163.7" cy="74.2" r="4.4" fill="#9B5DE5"/><circle cx="158.7" cy="63.8" r="4.4" fill="#FF5470"/><circle cx="158.7" cy="52.2" r="4.4" fill="#FFD60A"/><circle cx="163.7" cy="41.8" r="4.4" fill="#3A86FF"/><circle cx="172.7" cy="34.6" r="4.4" fill="#2EE6C5"/><g transform="translate(172,48) scale(1.0)"><path d="M2.5 6.5l5 4.5L12 3l4.5 8 5-4.5L19.5 16h-15z" fill="#FFC93C" stroke="#A86B00" stroke-width="1.3" stroke-linejoin="round"/><rect x="4.5" y="16.3" width="15" height="2.6" rx="1" fill="#FFC93C" stroke="#A86B00" stroke-width="1.1"/><circle cx="12" cy="3" r="1.6" fill="#FF5470"/><circle cx="2.5" cy="6.5" r="1.4" fill="#3A86FF"/><circle cx="21.5" cy="6.5" r="1.4" fill="#2EE6C5"/></g>
+        <text class="t" x="36" y="114" font-size="11" text-anchor="middle" fill="#9499A8">かげえ</text>
+        <text class="t" x="110" y="114" font-size="11" text-anchor="middle" fill="#9499A8">おなじ かたち</text>
+        <text class="t" x="186" y="114" font-size="11" text-anchor="middle" fill="#9499A8">りょうほう</text>
+      </svg>
+      <p>クリアの しるし<small>かげ<ruby>絵<rt>え</rt></ruby> あてはめ → <ruby>王冠<rt>おうかん</rt></ruby>・<ruby>同<rt>おな</rt></ruby>じ <ruby>形<rt>かたち</rt></ruby>を つくる → ネックレス<br>ステージを ぜんぶ クリア → バッジ</small></p>
+    </div>
+  </div>
+  <button class="btn primary howgo" id="howtoTry"><ruby>練習<rt>れんしゅう</rt></ruby>する →</button>
+</section>
+
+<!-- れんしゅうの 指 -->
+<div id="hand"><svg viewBox="0 0 40 48"><path d="M15 6a5 5 0 0 1 10 0v15l7 1.5c3 .7 5 3.4 4.6 6.4L35 40a8 8 0 0 1-8 7H17a8 8 0 0 1-6.6-3.5L4.4 34a3.8 3.8 0 0 1 5.9-4.7L15 33z" fill="#fff" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/></svg><span id="handLabel"></span></div>
+<!-- 作品 -->
+<div class="modal" id="works">
+  <div class="card">
+    <h3><ruby>作品<rt>さくひん</rt></ruby>てん</h3>
+    <p id="worksEmpty">まだ ありません</p>
+    <div class="worksgrid" id="worksGrid"></div>
+    <div class="row"><button class="btn primary" id="worksClose">とじる</button></div>
+  </div>
+</div>
+
+<!-- できた -->
+<div class="modal" id="clear">
+  <div class="card">
+    <div class="newsol" id="cNew"><ruby>新<rt>あたら</rt></ruby>しい ならべ<ruby>方<rt>かた</rt></ruby>！</div>
+    <h3 id="cTitle">できた！</h3>
+    <div class="cbadge" id="cBadge" style="display:none"></div>
+    <div class="time" id="cTime"></div>
+    <div id="cCompare"></div>
+    <div class="sub" id="cNote"></div>
+    <div class="row">
+      <button class="btn" id="cAgain"><ruby>別<rt>べつ</rt></ruby>の ならべ<ruby>方<rt>かた</rt></ruby>を さがす</button>
+      <button class="btn primary" id="cNext"><ruby>次<rt>つぎ</rt></ruby>へ →</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/engine.js?v=20261206zzz3"></script>
+<script src="js/puzzles.js?v=20261206zzz3"></script>
+<script src="js/app.js?v=20261206zzz3"></script>
+</body>
+</html>
