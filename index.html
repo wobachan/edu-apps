@@ -115,6 +115,23 @@ h1{
     text-decoration:none;                 /* リンク下線なし */
     color:#222;                           /* 文字色 */
     transition:.2s;                       /* アニメーション */
+    position:relative;                    /* NEW!マークの基準 */
+}
+
+/* NEW!マーク（data-new の日から3週間だけ、下のスクリプトで付ける） */
+.new-badge{
+    position:absolute;
+    top:10px; left:10px;
+    z-index:2;
+    background:#e53935;
+    color:#fff;
+    font-weight:900;
+    font-size:14px;
+    letter-spacing:.03em;
+    padding:4px 10px;
+    border-radius:8px;
+    box-shadow:0 2px 4px rgba(0,0,0,.25);
+    transform:rotate(-6deg);
 }
 
 .card:hover{
@@ -479,7 +496,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
 
         <!-- 倍数・約数おたすけ表 -->
-            <a class="card" href="baisu-otasuke/">
+            <a class="card" data-new="2026-12-06" href="baisu-otasuke/">
 
                 <img src="baisu-otasuke.png" class="game-image">
 
@@ -544,7 +561,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             </a>
 
         <!-- 三角パズル　タイムアタック -->
-            <a class="card" href="sankaku-puzzle/">
+            <a class="card" data-new="2026-12-06" href="sankaku-puzzle/">
 
                 <img src="sankaku-puzzle.png" class="game-image">
 
@@ -696,7 +713,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             </a>
 
 
-        <a class="card" href="https://www.youtube.com/watch?v=PBLKfSg62GU">
+        <a class="card" data-new="2026-12-03" href="https://www.youtube.com/watch?v=PBLKfSg62GU">
 
                 <div class="sq-thumb"><i style="background-image:url('https://i.ytimg.com/vi/PBLKfSg62GU/mqdefault.jpg')"></i><span><img src="https://i.ytimg.com/vi/PBLKfSg62GU/mqdefault.jpg" alt="歴史人物（１）の動画"></span></div>
 
@@ -709,7 +726,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             </a>
 
 
-        <a class="card" href="https://www.youtube.com/playlist?list=PLNOLNwGeu8Dk">
+        <a class="card" data-new="2026-12-03" href="https://www.youtube.com/playlist?list=PLNOLNwGeu8Dk">
 
                 <div class="sq-thumb"><i style="background-image:url('https://i.ytimg.com/vi/I_zCgbIStRw/mqdefault.jpg')"></i><span><img src="https://i.ytimg.com/vi/I_zCgbIStRw/mqdefault.jpg" alt="5W1Hソングの動画"></span></div>
 
@@ -722,7 +739,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             </a>
 
 
-        <a class="card" href="https://www.youtube.com/playlist?list=PLKvA_eD_E5oI">
+        <a class="card" data-new="2026-12-03" href="https://www.youtube.com/playlist?list=PLKvA_eD_E5oI">
 
                 <div class="sq-thumb w43"><i style="background-image:url('https://i.ytimg.com/vi/ae-g1XE6-eQ/mqdefault.jpg')"></i><span><img src="https://i.ytimg.com/vi/ae-g1XE6-eQ/mqdefault.jpg" alt="２年生のかん字の歌の動画"></span></div>
 
@@ -1058,6 +1075,23 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
     
 </div>
+
+<script>
+/* data-new="公開日" のカードに、公開日から3週間（21日）だけ NEW! を付ける */
+(function(){
+    var today=new Date(); today.setHours(0,0,0,0);
+    document.querySelectorAll('.card[data-new]').forEach(function(card){
+        var p=card.getAttribute('data-new').split('-');
+        var d=new Date(+p[0],+p[1]-1,+p[2]);
+        var days=Math.round((today-d)/86400000);
+        if(days>=0 && days<=21){
+            var b=document.createElement('span');
+            b.className='new-badge'; b.textContent='NEW!';
+            card.appendChild(b);
+        }
+    });
+})();
+</script>
 
 </body>
 
