@@ -379,7 +379,7 @@ window.ZUKEI_DATA = {
         },
         // 30°を 6つ：30°・60°の 6まいの 30°の角を 1点に 集めて 180°（一直線）。正三角形 3つぶんの 台形に なる
         {
-          id: '2-6', title: '30°を 6つ', desc: '6まい',
+          id: '2-6', title: '{台形|だいけい}（2）', desc: '6まい',
           opt: { rotStep: 30 },
           target: [G([[-2, 0], [2, 0], [1, R3], [-1, R3]])],
           solutions: [[
@@ -420,7 +420,7 @@ window.ZUKEI_DATA = {
       rotStep: 60, gridSnap: 1, lattice: 'tri', grid: false, shuffle: true, flip: false, cover: '3-5',
       puzzles: [
         triPuzzle({ id: '3-1', title: 'ひし{形|がた}', desc: '2まい', target: [[0, 0], [1, 0], [1, 1], [0, 1]] }),
-        triPuzzle({ id: '3-2', title: '{台形|だいけい}（2）', desc: '3まい', target: [[1, 0], [2, 0], [2, 1], [0, 1]] }),
+        triPuzzle({ id: '3-2', title: '{台形|だいけい}（3）', desc: '3まい', target: [[1, 0], [2, 0], [2, 1], [0, 1]] }),
         triPuzzle({ id: '3-3', title: '{平行四辺形|へいこうしへんけい}（1）', desc: '4まい', target: [[0, 0], [2, 0], [2, 1], [0, 1]] }),
         triPuzzle({ id: '3-4', title: '{大|おお}きな {正三角形|せいさんかくけい}', desc: '4まい', target: [[2, 0], [2, 2], [0, 2]] }),
         triPuzzle({ id: '3-5', title: '{正六角形|せいろっかくけい}', desc: '6まい', target: HX }),
@@ -779,7 +779,7 @@ window.ZUKEI_DATA = {
           ]],
         },
         {
-          id: '6-5', title: '{台形|だいけい}（3）', desc: '7まい',
+          id: '6-5', title: '{台形|だいけい}（4）', desc: '7まい',
           gridSnap: 1,
           target: [[[6, 2], [4, 0], [2, 0], [0, 2]]],
           solutions: [[
@@ -793,7 +793,7 @@ window.ZUKEI_DATA = {
           ]],
         },
         {
-          id: '6-6', title: '{台形|だいけい}（4）', desc: '7まい',
+          id: '6-6', title: '{台形|だいけい}（5）', desc: '7まい',
           scale: Math.SQRT1_2, gridSnap: 1, // 下の 座標を 1/√2 倍する（45°の わく）
           target: [[[0, 4], [6, 4], [6, 0], [4, 0]]],
           solutions: [[
@@ -807,7 +807,7 @@ window.ZUKEI_DATA = {
           ]],
         },
         {
-          id: '6-7', title: '{台形|だいけい}（5）', desc: '7まい',
+          id: '6-7', title: '{台形|だいけい}（6）', desc: '7まい',
           gridSnap: 1,
           target: [[[5, 2], [5, 0], [2, 0], [0, 2]]],
           solutions: [[
