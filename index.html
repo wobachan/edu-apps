@@ -366,12 +366,13 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
     background:#fff; color:#222; border:0; border-radius:30px;
     font-size:18px; font-weight:900; padding:8px 18px; cursor:pointer;
 }
-.yt-cover{                                  /* 止めたとき・見終わったときに、おすすめ動画をかくす */
+.yt-cover{                                  /* 止めたとき・見終わったときに、プレーヤーの代わりに置く画面 */
     position:absolute; inset:0; z-index:2;
     background:#111;
     display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px;
 }
 .yt-cover.show{ display:flex; }
+.yt-box.hide-player iframe{ visibility:hidden; }   /* プレーヤーに重ねず、プレーヤーそのものを見えなくする */
 .yt-cover button{
     font-size:22px; font-weight:900; border:0; border-radius:40px;
     padding:14px 32px; cursor:pointer; min-width:220px;
@@ -1145,7 +1146,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
 <script>
 /* data-yt-video / data-yt-list のカードは、YouTube に跳ばずにこのページの中で再生する。
-   止めたときと見終わったときは、おすすめ動画が見えないように自分の画面でおおう。 */
+   止めたときと見終わったときは、プレーヤーを見えなくして、代わりに自分の画面を置く（プレーヤーの上には重ねない）。 */
 (function(){
     var modal=document.getElementById('ytModal'),
         cover=document.getElementById('ytCover'),
@@ -1165,10 +1166,15 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         if(pending){ var p=pending; pending=null; start(p); }
     };
 
+    function setCover(on){
+        cover.classList.toggle('show',on);
+        modal.querySelector('.yt-box').classList.toggle('hide-player',on);
+    }
+
     function showCover(isEnd){
         ended=isEnd;
         mainBtn.textContent=isEnd ? '↻ もう一度見る' : '▶ つづきを見る';
-        cover.classList.add('show');
+        setCover(true);
     }
 
     function start(card){
@@ -1181,7 +1187,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             events:{
                 onReady:function(e){ e.target.playVideo(); },
                 onStateChange:function(e){
-                    if(e.data===YT.PlayerState.PLAYING){ cover.classList.remove('show'); }
+                    if(e.data===YT.PlayerState.PLAYING){ setCover(false); }
                     else if(e.data===YT.PlayerState.PAUSED){ showCover(false); }
                     else if(e.data===YT.PlayerState.ENDED){
                         var list=player.getPlaylist&&player.getPlaylist();
@@ -1195,7 +1201,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
     function open(card){
         if(apiState===3) return false;            /* 読みこめないときは YouTube へ */
-        cover.classList.remove('show');
+        setCover(false);
         modal.classList.add('open');
         modal.setAttribute('aria-hidden','false');
         document.body.style.overflow='hidden';
@@ -1212,7 +1218,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         var box=modal.querySelector('.yt-box');            /* 次のために再生の場所を作り直す */
         var old=document.getElementById('ytPlayer'); if(old) old.remove();
         var d=document.createElement('div'); d.id='ytPlayer'; box.insertBefore(d, cover);
-        cover.classList.remove('show');
+        setCover(false);
     }
 
     document.querySelectorAll('.card[data-yt-video], .card[data-yt-list]').forEach(function(card){
@@ -1226,7 +1232,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
     });
     mainBtn.addEventListener('click',function(){
         if(!player) return;
-        cover.classList.remove('show');
+        setCover(false);
         if(ended){
             var list=player.getPlaylist&&player.getPlaylist();
             if(list && list.length) player.playVideoAt(0); else { player.seekTo(0,true); player.playVideo(); }
