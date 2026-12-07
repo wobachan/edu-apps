@@ -201,7 +201,7 @@
     $('#stageNo').innerHTML = S.stage.tutorial ? 'TUTORIAL' : `STAGE ${S.stage.id}` + (S.copy ? `<span class="modetag">${rb('{同|おな}じ {形|かたち}')}</span>` : '');
     $('#stageTitle').innerHTML = rb(S.stage.title);
     $('#pTitle').innerHTML = rb(S.stage.tutorial ? S.pz.title : `${S.pz.id}　${S.pz.title}`);
-    $('#pDesc').innerHTML = rb(S.pz.desc);
+    $('#pDesc').innerHTML = ''; // 問題の 説明は 出さない（答えの 手がかりに なるため）
     renderChips();
     updateTools();
     const meter = $('#meter');
