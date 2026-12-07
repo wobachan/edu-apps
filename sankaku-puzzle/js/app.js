@@ -814,7 +814,7 @@
     try { cutSound(); } catch (err) { /* 音が 出なくても よい */ }
     S.sel = null;
     drawPieces();
-    evaluate(false);
+    evaluate(true); // 切っただけで できる 問題（三角形 2つに）も ある
     drawHint();
     return true;
   }
@@ -1184,6 +1184,10 @@
   function goalJudge(polys) {
     const n = polys.length, overlaps = [];
     const out = polys.filter((q, i) => !S.pieces[i].inTray);
+    if (S.pz.goal === 'twoTri') { // 切って 三角形 2まいに なれば できた（動かさなくて よい）
+      const complete = n === 2 && polys.every(q => E.cleanPoly(q).length === 3);
+      return { complete, coverage: complete ? 1 : 0, overlaps, inside: polys.map(() => true) };
+    }
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (E.interArea(polys[i], polys[j]) > 1e-6) overlaps.push([i, j]);
     let complete = false;
     if (out.length === n && !overlaps.length) {
