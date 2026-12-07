@@ -155,6 +155,12 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .snapdot{fill:var(--gold)}
 .ring{fill:none;stroke:var(--gold);stroke-width:2;vector-effect:non-scaling-stroke;animation:ring .45s ease-out forwards}
 @keyframes ring{from{opacity:1}to{opacity:0;transform:scale(2.2)}}
+.cutdot{fill:#fff;stroke:#171A21;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}
+.cutdot.on{fill:var(--gold);stroke:#fff}
+.cuthit{fill:transparent;cursor:pointer}
+.cutline{stroke:var(--gold);stroke-width:3;stroke-dasharray:6 5;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.hintcut{stroke:var(--gold);stroke-width:3.5;stroke-dasharray:8 6;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none;filter:drop-shadow(0 0 3px rgba(255,201,60,.8))}
+#play.cutting .piece{cursor:default}
 .hintpoly{fill:rgba(255,201,60,.10);stroke:var(--gold);stroke-width:2;stroke-dasharray:7 5;vector-effect:non-scaling-stroke}
 .mark{fill:none;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
 .tick{stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
@@ -317,7 +323,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   </div>
   <div id="boardwrap">
     <svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="パズルの ばん">
-      <g id="gTray"></g><g id="gGrid"></g><g id="gTarget"></g><g id="gHint"></g><g id="gPieces"></g><g id="gOver"></g>
+      <g id="gTray"></g><g id="gGrid"></g><g id="gTarget"></g><g id="gHint"></g><g id="gPieces"></g><g id="gOver"></g><g id="gCutHint"></g><g id="gCut"></g>
     </svg>
     <div id="toast"></div>
   </div>
@@ -326,6 +332,8 @@ button{font-family:inherit;color:inherit;cursor:pointer}
     <button class="tool" id="bCcw" title="左に 回す（E）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6"/><path d="M5.5 15a7.5 7.5 0 1 0 1.8-7.8L4 10"/></svg><span class="lb"><ruby>左<rt>ひだり</rt></ruby>へ</span></button>
     <button class="tool" id="bCw" title="右に 回す（R）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6"/><path d="M18.5 15a7.5 7.5 0 1 1-1.8-7.8L20 10"/></svg><span class="lb"><ruby>右<rt>みぎ</rt></ruby>へ</span></button>
     <button class="tool" id="bFlip" title="うら返す（F）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2 3"/><path d="M9 7L3 17h6z"/><path d="M15 7l6 10h-6z" fill="currentColor" fill-opacity=".25"/></svg><span class="lb">うら<ruby>返<rt>がえ</rt></ruby>す</span></button>
+    <button class="tool" id="bCut" title="切る（C）" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg><span class="lb"><ruby>切<rt>き</rt></ruby>る</span></button>
+    <button class="tool" id="bUncut" title="切る前に もどす" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="lb">もどす</span></button>
     <span class="sep"></span>
     <button class="tool" id="bHint" title="ヒント（H）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="lb">ヒント</span></button>
     <button class="tool" id="bInspect" title="角と 辺を 調べる（S）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M4 14h6v6"/></svg><span class="lb"><ruby>調<rt>しら</rt></ruby>べる</span></button>
@@ -482,8 +490,8 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   </div>
 </div>
 
-<script src="js/engine.js?v=20261206h2"></script>
-<script src="js/puzzles.js?v=20261206h2"></script>
-<script src="js/app.js?v=20261206h2"></script>
+<script src="js/engine.js?v=20261207c1"></script>
+<script src="js/puzzles.js?v=20261207c1"></script>
+<script src="js/app.js?v=20261207c1"></script>
 </body>
 </html>

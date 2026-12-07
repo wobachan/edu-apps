@@ -323,10 +323,63 @@
     });
   }
 
+  /* ---------- 切る（STAGE 7） ----------
+     格子の 点 a・b を 結ぶ 直線で、凸の 多角形を 2つに 切る。切れないとき（辺の 上など）は null */
+  const r6 = v => Math.round(v * 1e6) / 1e6;
+  function cleanPoly(poly) {
+    let q = poly.map(([x, y]) => [r6(x), r6(y)]);
+    q = q.filter((v, i) => dist2(v, q[(i + 1) % q.length]) > 1e-10);
+    let changed = true;
+    while (changed && q.length > 3) { // 一直線に ならんだ 頂点を 消す
+      changed = false;
+      for (let i = 0; i < q.length; i++) {
+        const a = q[(i + q.length - 1) % q.length], b = q[i], c = q[(i + 1) % q.length];
+        if (Math.abs(side(a, c, b)) < 1e-9) { q.splice(i, 1); changed = true; break; }
+      }
+    }
+    return q;
+  }
+  function halfPlane(poly, a, b, sign) {
+    const sd = q => sign * side(a, b, q), out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const c = poly[i], n = poly[(i + 1) % poly.length], dc = sd(c), dn = sd(n);
+      if (dc >= -1e-9) out.push(c);
+      if ((dc > 1e-9 && dn < -1e-9) || (dc < -1e-9 && dn > 1e-9)) {
+        const t = dc / (dc - dn);
+        out.push([c[0] + (n[0] - c[0]) * t, c[1] + (n[1] - c[1]) * t]);
+      }
+    }
+    return out;
+  }
+  function cutPolygon(poly, a, b) {
+    if (dist2(a, b) < 1e-10) return null;
+    const p1 = cleanPoly(halfPlane(poly, a, b, 1)), p2 = cleanPoly(halfPlane(poly, a, b, -1));
+    if (p1.length < 3 || p2.length < 3 || area(p1) < 1e-3 || area(p2) < 1e-3) return null;
+    return [p1, p2];
+  }
+  // 多角形の 辺の 上に ある 格子の 点（ます目 g ごと）
+  function latticeOnBoundary(poly, g = 1) {
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      const dx = (b[0] - a[0]) / g, dy = (b[1] - a[1]) / g;
+      const ix = Math.round(dx), iy = Math.round(dy);
+      const gcd = (m, n) => (n ? gcd(n, m % n) : m);
+      const n = Math.abs(ix - dx) < 1e-6 && Math.abs(iy - dy) < 1e-6 ? gcd(Math.abs(ix), Math.abs(iy)) : 1;
+      for (let t = 0; t < n; t++) out.push([r6(a[0] + (b[0] - a[0]) * t / n), r6(a[1] + (b[1] - a[1]) * t / n)]);
+    }
+    return out;
+  }
+  // 点が 多角形の 中か 辺の 上に あるか
+  function pointInOrOn(p, poly) {
+    const P = orient(poly);
+    return P.every((a, i) => side(a, P[(i + 1) % P.length], p) >= -1e-7) || P.every((a, i) => side(a, P[(i + 1) % P.length], p) <= 1e-7);
+  }
+
   return {
     EPS, ROT, NROT, ROT_DEG, TRI_H, nearestTri, signedArea, area, orient, centroid, bbox, transform, makeLocal,
     clipConvex, interArea, triangulate, judge, findSnap, samePolygon,
     placementFromPolygon, preparePieceTypes, preparePuzzle, signature, validatePuzzle,
-    corners, edgeLengths,
+    corners, edgeLengths, cutPolygon, latticeOnBoundary, pointInOrOn, cleanPoly,
   };
 });

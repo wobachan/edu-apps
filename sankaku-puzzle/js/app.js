@@ -12,7 +12,7 @@
   const STORE = 'sankaku-puzzle-v1';
   const $ = s => document.querySelector(s);
   const svg = $('#board');
-  const L = { tray: $('#gTray'), grid: $('#gGrid'), target: $('#gTarget'), hint: $('#gHint'), pieces: $('#gPieces'), over: $('#gOver') };
+  const L = { tray: $('#gTray'), grid: $('#gGrid'), target: $('#gTarget'), hint: $('#gHint'), pieces: $('#gPieces'), over: $('#gOver'), cutHint: $('#gCutHint'), cut: $('#gCut') };
 
   /* ---------- きろく ---------- */
   function loadSave() {
@@ -142,8 +142,7 @@
       b.innerHTML = `<div class="notop"><div class="no">STAGE ${st.id}</div><div class="badges">${badgesHTML(st)}</div></div><h2>${rb(st.title)}</h2>${art}` + // せつめい文は 出さない
         `<div class="dots">${st.puzzles.map(p => `<i class="${clearCls(p.id)}"></i>`).join('')}</div>`;
       b.onclick = () => {
-        // はじめての ときは、先に れんしゅう（おわったら この ステージへ）
-        if (!save.tutorialDone) { pendingStage = si; openPuzzle(-1, 0); return; }
+        // れんしゅうは「練習」ボタンを えらんだ ときだけ（はじめてでも 自動では 出さない）
         openStage(si);
       };
       route.appendChild(b);
@@ -592,6 +591,19 @@
     n.connect(fl); fl.connect(g); g.connect(ac.destination);
     n.start(t);
   }
+  // 切る 音：みじかい「チョキ」
+  function cutSound() {
+    if (!ac || ac.state !== 'running') return;
+    [0, 0.07].forEach((dt, n) => {
+      const t = ac.currentTime + 0.005 + dt;
+      const len = Math.floor(ac.sampleRate * 0.035), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+      const src = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+      src.buffer = buf; fl.type = 'highpass'; fl.frequency.value = n ? 2600 : 3400; g.gain.value = 0.3;
+      src.connect(fl); fl.connect(g); g.connect(ac.destination);
+      src.start(t);
+    });
+  }
   // 時間切れの 音：やわらかい 下がる 2音（ばくはつの 音は 使わない）
   function boomSound() {
     if (!ac || ac.state !== 'running') return;
@@ -627,6 +639,7 @@
 
   // 時間切れ：TIME UP の 文字。板が 少しだけ ばらばらに なって、はじめから
   function boom() {
+    if (S.cutMode) setCutMode(false);
     S.booming = true;
     hush();
     boomSound();
@@ -730,9 +743,97 @@
     });
   }
 
+  /* ======================= 切る（STAGE 7） =======================
+     ピースの 辺の 上の 格子の 点を 2つ えらぶと、その 2点を 結ぶ 直線で 切れる。
+     切った ピースの 形は「もとの 形の 座標」で もつ（ヒントの 線を 重ねるため）。 */
+  let cutSeq = 0;
+  function addCutType(verts) {
+    const id = 'cut' + (++cutSeq);
+    TYPES[id] = { id, name: '', verts, local: E.makeLocal(verts), area: E.area(verts), dyn: true };
+    return id;
+  }
+  // もとの 形の 座標 → 画面の 座標
+  const origToWorld = (p, pts) => { const c = E.centroid(TYPES[p.type].verts); return E.transform(pts.map(([x, y]) => [x - c[0], y - c[1]]), p.k, p.flip, p.x, p.y); };
+  function setCutMode(on) {
+    S.cutMode = !!on && !!S.pz.cut && !S.done;
+    S.cutSel = null;
+    $('#play').classList.toggle('cutting', S.cutMode);
+    if (S.cutMode) select(null);
+    drawCutDots();
+    updateTools(); updateHelp();
+  }
+  function drawCutDots() {
+    clear(L.cut);
+    if (!S.cutMode) return;
+    const g = gridStep() || 1;
+    const list = S.cutSel ? [S.cutSel.p] : S.pieces;
+    for (const p of list) {
+      const pts = E.latticeOnBoundary(TYPES[p.type].verts, g), w = origToWorld(p, pts);
+      pts.forEach((o, j) => {
+        const on = S.cutSel && E.samePolygon([o], [S.cutSel.o]);
+        el('circle', { cx: w[j][0], cy: w[j][1], r: 0.34, class: 'cuthit', 'data-i': p.i, 'data-j': j }, L.cut);
+        el('circle', { cx: w[j][0], cy: w[j][1], r: on ? 0.17 : 0.12, class: 'cutdot' + (on ? ' on' : ''), 'data-i': p.i, 'data-j': j }, L.cut);
+      });
+    }
+  }
+  function onCutTap(e) {
+    const t = e.target.closest && e.target.closest('[data-j]');
+    if (!t) { if (S.cutSel) { S.cutSel = null; drawCutDots(); } return; }
+    const p = S.pieces.find(q => q.i === +t.dataset.i);
+    if (!p) return;
+    const o = E.latticeOnBoundary(TYPES[p.type].verts, gridStep() || 1)[+t.dataset.j];
+    if (!S.cutSel) { S.cutSel = { p, o }; drawCutDots(); return; }
+    if (S.cutSel.p !== p) return;
+    if (E.samePolygon([o], [S.cutSel.o])) { S.cutSel = null; drawCutDots(); return; }
+    if (!doCut(p, S.cutSel.o, o)) { S.cutSel = { p, o }; drawCutDots(); return; } // 辺の 上どうしは 切れない：その 点から えらびなおし
+    setCutMode(false);
+  }
+  function snapshotPieces() { return S.pieces.map(q => ({ i: q.i, type: q.type, k: q.k, flip: q.flip, x: q.x, y: q.y, deg: q.deg, sx: q.sx, color: q.color, inTray: q.inTray })); }
+  function doCut(p, a, b) {
+    const parts = E.cutPolygon(TYPES[p.type].verts, a, b);
+    if (!parts) return false;
+    S.cutHist.push(snapshotPieces());
+    const co = E.centroid(TYPES[p.type].verts);
+    // 切った 線の むき（画面の 座標）：2まいを 少し はなして、切れた ことが 見えるように
+    const [wa, wb] = origToWorld(p, [a, b]);
+    let nx = -(wb[1] - wa[1]), ny = wb[0] - wa[0];
+    const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+    const pose = { k: p.k, flip: p.flip, x: p.x, y: p.y }; // p を 書きかえる 前の 位置
+    const made = parts.map((verts, n) => {
+      const cn = E.centroid(verts);
+      const w = E.transform([[cn[0] - co[0], cn[1] - co[1]]], pose.k, pose.flip, pose.x, pose.y)[0];
+      const q = n === 0 ? p : { i: S.nextI++, k: p.k, flip: p.flip, deg: p.deg, sx: p.sx, inTray: p.inTray,
+        color: PALETTE[(S.pieces.length) % PALETTE.length] };
+      Object.assign(q, { type: addCutType(verts), x: w[0], y: w[1] });
+      const s = Math.sign((w[0] - wa[0]) * nx + (w[1] - wa[1]) * ny) || (n ? -1 : 1);
+      q.x += nx * 0.12 * s; q.y += ny * 0.12 * s;
+      return q;
+    });
+    S.pieces.push(made[1]);
+    try { cutSound(); } catch (err) { /* 音が 出なくても よい */ }
+    S.sel = null;
+    drawPieces();
+    evaluate(false);
+    drawHint();
+    return true;
+  }
+  function uncut() {
+    if (!S.cutHist || !S.cutHist.length || S.done) return;
+    S.pieces = S.cutHist.pop();
+    S.sel = null; S.cutSel = null;
+    drawPieces(); evaluate(false); drawHint(); drawCutDots(); updateTools();
+  }
+
   function buildPieces() {
     const pz = S.pz, rs = S.stage.rotStep / E.ROT_DEG, N = E.NROT;
     const pal = S.stage.colors || PALETTE;
+    S.cutMode = false; S.cutSel = null; S.cutHist = []; clear(L.cut); $('#play').classList.remove('cutting');
+    if (pz.cut) { // 切る 問題：もとの 形を 1まいで 出す（じぶんで 切る）
+      const type = addCutType(pz.whole), c = E.centroid(pz.whole);
+      S.pieces = [{ i: 0, type, k: 0, flip: false, x: c[0], y: c[1], deg: 0, sx: 1, color: pal[0], inTray: true }];
+      S.nextI = 1; S.group = true;
+      return;
+    }
     S.pieces = pz.pieces.map((type, i) => {
       let k = 0;
       if (S.stage.shuffle) k = (Math.floor(Math.random() * (N / rs)) * rs) % N;
@@ -975,6 +1076,7 @@
   let drag = null;
   svg.addEventListener('pointerdown', e => {
     if (drag) return; // 2本目の指は使わない
+    if (S.cutMode) { e.preventDefault(); onCutTap(e); return; }
     const g = e.target.closest && e.target.closest('.piece');
     if (S.booming) return;
     if (!g || S.done) { if (!g) select(null); return; }
@@ -1072,6 +1174,7 @@
     S.pieces.forEach((p, i) => p.g && p.g.classList.toggle('clash', clash.has(i)));
     const found = (save.found[pk(S.pz.id)] || []).length;
     $('#found').innerHTML = found && !S.pz.unique ? rb('{見|み}つけた ならべ{方|かた} ') + found : '';
+    if (S.pz.cut && S.hint) drawHint();
     if (r.complete && canFinish && !S.done) finish(polys);
   }
 
@@ -1091,6 +1194,7 @@
 
   function finish(polys) {
     S.done = true;
+    if (S.cutMode) setCutMode(false);
     hush();
     fanfare();
     const timed = S.timer.on, sec = Math.max(1, Math.round(S.timer.limit - S.timer.left));
@@ -1099,7 +1203,7 @@
     const id = pk(S.pz.id);
     // 同じ形モードは 作った 場所が 毎回 ちがうので、見本の 位置に もどしてから くらべる
     const off = S.copy && S.result.offset ? S.result.offset : [0, 0];
-    const sig = E.signature(S.pieces.map((p, i) => ({ t: p.type, p: polys[i].map(([x, y]) => [x - off[0], y - off[1]]) })));
+    const sig = E.signature(S.pieces.map((p, i) => ({ t: TYPES[p.type].dyn ? 'cut' : p.type, p: polys[i].map(([x, y]) => [x - off[0], y - off[1]]) })));
     const list = save.found[id] || (save.found[id] = []);
     const isNew = !list.includes(sig);
     if (isNew) list.push(sig);
@@ -1188,6 +1292,16 @@
   /* ======================= ヒント・しらべる ======================= */
   function drawHint() {
     clear(L.hint);
+    if (L.cutHint) clear(L.cutHint);
+    if (S.pz && S.pz.cut) {
+      if (S.hint < 1 || !S.pz.cuts || !S.pz.cuts.length) { $('#bHint').disabled = S.hint >= 1; return; }
+      const [a, b] = S.pz.cuts[0];
+      // まだ 切っていない ピース（a・b が 中か 辺の 上）に 線を 重ねる
+      const p = S.pieces.find(q => E.pointInOrOn(a, TYPES[q.type].verts) && E.pointInOrOn(b, TYPES[q.type].verts) && E.cutPolygon(TYPES[q.type].verts, a, b));
+      if (p) { const [wa, wb] = origToWorld(p, [a, b]); el('line', { x1: wa[0], y1: wa[1], x2: wb[0], y2: wb[1], class: 'hintcut' }, L.cutHint); }
+      $('#bHint').disabled = true;
+      return;
+    }
     const sol = S.pz.solutions[0];
     if (!sol) return;
     sol.slice(0, S.hint).forEach(it => el('polygon', { points: pts(it.p), class: 'hintpoly' }, L.hint));
@@ -1233,6 +1347,14 @@
     $('#bInspect').classList.toggle('on', S.inspect);
     const fr = !!S.free;
     $('#bHint').style.display = fr ? 'none' : '';
+    const cut = !fr && S.pz && !!S.pz.cut;
+    $('#bCut').style.display = cut ? '' : 'none';
+    $('#bUncut').style.display = cut ? '' : 'none';
+    if (cut) {
+      $('#bCut').classList.toggle('on', !!S.cutMode);
+      $('#bCut').disabled = !!S.done;
+      $('#bUncut').disabled = !!S.done || !(S.cutHist && S.cutHist.length);
+    }
     $('#bSave').style.display = fr ? '' : 'none';
     $('#bWorks').style.display = fr ? '' : 'none';
     $('#bDel').style.display = fr ? '' : 'none';
@@ -1245,9 +1367,12 @@
   function updateHelp() {
     $('#help').innerHTML = S.inspect
       ? rb('□ は {直角|ちょっかく}。{同|おな}じ {数|かず}の {印|しるし}が ついた {辺|へん}は、{同|おな}じ {長|なが}さ。')
+      : S.cutMode ? rb('{辺|へん}の {上|うえ}の {点|てん}を 2つ えらぶと、まっすぐ {切|き}れるよ。')
       : S.free ? rb(S.stage.fixed ? '7まいの {板|いた}で {作|つく}ろう。' : 'おきばから {出|だ}す。おきばに もどすと {消|き}える。')
     : rb('ドラッグで {動|うご}かす。{選|えら}んだ ピースを もう {一度|いちど} タップすると {回|まわ}るよ。');
   }
+  $('#bCut').onclick = () => setCutMode(!S.cutMode);
+  $('#bUncut').onclick = () => uncut();
   $('#bCw').onclick = () => rotate(S.sel, 1);
   $('#bCcw').onclick = () => rotate(S.sel, -1);
   $('#bFlip').onclick = () => flip(S.sel);
@@ -1356,6 +1481,7 @@
     else if (k === 'e') rotate(p, -1);
     else if (k === 'f' && S.stage.flip !== false) flip(p);
     else if (k === 'h') $('#bHint').click();
+    else if (k === 'c' && S.pz && S.pz.cut) $('#bCut').click();
     else if (k === 's') $('#bInspect').click();
     else if (k === 'escape') select(null);
     else if (S.free && (k === 'delete' || k === 'backspace')) { e.preventDefault(); removePiece(p); }
@@ -1393,7 +1519,7 @@
   });
 
   // テスト用にのぞき口を出す（遊びには使わない）
-  window.__zukei = { S, E, TYPES, world, openPuzzle: (a, b, o) => openPuzzle(a, b, o), openFree, saveWork, showWorks, downloadPDF, downloadJPEG, removePiece, guideNow, save: () => save, boom, timeSounds, say, fanfare, introBGM, allClearMusic, stageClearMusic, boomSound, rotate, flip, settle, evaluate };
+  window.__zukei = { S, E, TYPES, setCutMode, doCut, uncut, origToWorld, world, openPuzzle: (a, b, o) => openPuzzle(a, b, o), openFree, saveWork, showWorks, downloadPDF, downloadJPEG, removePiece, guideNow, save: () => save, boom, timeSounds, say, fanfare, introBGM, allClearMusic, stageClearMusic, boomSound, rotate, flip, settle, evaluate };
 
   updateTools();
   showMap();
