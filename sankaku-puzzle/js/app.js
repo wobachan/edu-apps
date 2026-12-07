@@ -185,7 +185,7 @@
     S.pz = E.preparePuzzle(S.stage.puzzles[pi], TYPES);
     // 同じ形を つくる：見本（左）の 右に、同じ 向きで 作る。ます目と そろうよう ずらす はばを ます目の 倍数に
     S.copy = null;
-    if (isCopyMode() && !S.stage.tutorial) {
+    if (isCopyMode() && !S.stage.tutorial && !S.pz.goal) { // かげ絵の ない 問題（goal）は 見本も 出さない
       const tb = E.bbox(S.pz.target), gs = gridStep();
       let dx = tb.w + 1.5;
       if (gs) dx = Math.ceil(dx / gs - 1e-9) * gs;
@@ -208,6 +208,7 @@
     meter.style.transition = 'none'; meter.style.width = '0';
     void meter.offsetWidth; meter.style.transition = '';
     buildPieces();
+    updateTools(); // 切る・もどすの ボタンを 新しい 問題に あわせる
     layout(true);
     updateHelp();
     if (!keep) startTimer(!opt.free && !S.stage.tutorial); // れんしゅうは 時間を 計らない
@@ -955,6 +956,7 @@
       el('circle', { cx, cy, r: 0.05, class: 'center' }, L.target);
     }
     const hide = pz.hidden && !S.copy; // 同じ形モードでは 見本を かくさない
+    if (pz.goal) { drawHint(); return; } // かげ絵の ない 問題：形も 線も 出さない
     if (!hide) pz.target.forEach(p => el('polygon', { points: pts(p), class: 'target' }, L.target));
     // 影絵の中には くぎりの線を 引かない（形だけを見せる）
     pz.target.forEach(p => el('polygon', { points: pts(p), class: 'target-line' + (hide ? ' hide' : '') }, L.target));
@@ -1167,7 +1169,7 @@
   function evaluate(canFinish) {
     if (S.free) return; // 自由に 作る ときは 判定しない
     const polys = S.pieces.map(world);
-    const r = S.copy ? copyJudge(polys) : E.judge(S.pz.target, polys, S.pz.targetTris);
+    const r = S.copy ? copyJudge(polys) : S.pz.goal ? goalJudge(polys) : E.judge(S.pz.target, polys, S.pz.targetTris);
     S.result = r;
     $('#meter').style.width = (r.coverage * 100).toFixed(1) + '%';
     const clash = new Set(r.overlaps.flat());
@@ -1176,6 +1178,28 @@
     $('#found').innerHTML = found && !S.pz.unique ? rb('{見|み}つけた ならべ{方|かた} ') + found : '';
     if (S.pz.cut && S.hint) drawHint();
     if (r.complete && canFinish && !S.done) finish(polys);
+  }
+
+  // かげ絵の ない 問題：おきばの 外に 出した 板が 重ならず、ぴったり 三角形に なれば できた
+  function goalJudge(polys) {
+    const n = polys.length, overlaps = [];
+    const out = polys.filter((q, i) => !S.pieces[i].inTray);
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (E.interArea(polys[i], polys[j]) > 1e-6) overlaps.push([i, j]);
+    let complete = false;
+    if (out.length === n && !overlaps.length) {
+      const hull = E.cleanPoly(convexHull(polys.flat()));
+      const sum = polys.reduce((a, q) => a + E.area(q), 0);
+      complete = hull.length === 3 && Math.abs(E.area(hull) - sum) < 1e-6;
+    }
+    return { complete, coverage: complete ? 1 : 0, overlaps, inside: polys.map(() => true) };
+  }
+  function convexHull(pts) {
+    const P = pts.map(([x, y]) => [Math.round(x * 1e6) / 1e6, Math.round(y * 1e6) / 1e6]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = [];
+    for (const p of P) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 1e-9) lo.pop(); lo.push(p); }
+    for (const p of P.slice().reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 1e-9) up.pop(); up.push(p); }
+    return lo.slice(0, -1).concat(up.slice(0, -1));
   }
 
   // 同じ形を つくる：おきばから 出した 板の まとまりを、見本と 同じ 向きで くらべる
@@ -1511,7 +1535,7 @@
       S.group = null;
       const r = S.result;
       if (S.free) { if (!S.stage.fixed) S.pieces.forEach(p => { p.inTray = !!p.palette; }); }
-      else if (S.copy) { /* 同じ形モードは おきばに あるかを そのまま 使う */ }
+      else if (S.copy || S.pz.goal) { /* 同じ形モード・かげ絵の ない 問題は おきばに あるかを そのまま 使う */ }
       else S.pieces.forEach((p, i) => { p.inTray = !(r && r.inside[i]); });
       layout(false);
       select(S.done ? null : S.sel);
