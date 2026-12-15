@@ -343,7 +343,35 @@ ruby{ruby-align:center;ruby-position:over}
 rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
 /*==================================================
-動画をサイトの中で再生する枠（YouTube の画面に跳ばない）
+動画のカード：YouTube へ移る前に確かめる画面
+==================================================*/
+.yt-ask{
+    position:fixed; inset:0; z-index:1000;
+    background:rgba(0,0,0,.6);
+    display:none; align-items:center; justify-content:center;
+    padding:16px;
+}
+.yt-ask.open{ display:flex; }
+.yt-ask-box{
+    background:#fff; border-radius:16px;
+    padding:28px 24px 24px;
+    width:min(420px,100%);
+    text-align:center;
+    box-shadow:0 6px 24px rgba(0,0,0,.3);
+}
+.yt-ask-box p{ font-size:20px; font-weight:900; line-height:2.1; margin:0 0 20px; }
+.yt-ask-btns{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.yt-ask-btns button{
+    font-size:20px; font-weight:900; border:0; border-radius:40px;
+    padding:12px 0; width:140px; cursor:pointer;
+}
+.yt-ask .yt-yes{ background:#e53935; color:#fff; }
+.yt-ask .yt-no{ background:#eee; color:#222; }
+.yt-ask .yt-here{ background:#1e88e5; color:#fff; width:auto; padding:12px 22px; }
+.yt-ask .yt-no{ order:3; }
+
+/*==================================================
+「この画面内で見ます」を選んだときの再生枠
 ==================================================*/
 .yt-modal{
     position:fixed; inset:0; z-index:1000;
@@ -361,6 +389,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
     overflow:hidden;
 }
 .yt-box iframe, .yt-box #ytPlayer{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+.yt-box.hide-player iframe{ visibility:hidden; }   /* プレーヤーに重ねず、プレーヤーそのものを見えなくする */
 .yt-close{
     position:absolute; top:12px; right:14px; z-index:3;
     background:#fff; color:#222; border:0; border-radius:30px;
@@ -372,7 +401,6 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
     display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px;
 }
 .yt-cover.show{ display:flex; }
-.yt-box.hide-player iframe{ visibility:hidden; }   /* プレーヤーに重ねず、プレーヤーそのものを見えなくする */
 .yt-cover button{
     font-size:22px; font-weight:900; border:0; border-radius:40px;
     padding:14px 32px; cursor:pointer; min-width:220px;
@@ -1132,7 +1160,19 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 })();
 </script>
 
-<!-- 動画の再生枠 -->
+<!-- 動画のカードを押したときの確かめ -->
+<div class="yt-ask" id="ytAsk" role="dialog" aria-modal="true" aria-labelledby="ytAskText">
+    <div class="yt-ask-box">
+        <p id="ytAskText">YouTubeのサイトに<ruby>移動<rt>いどう</rt></ruby>しますが、<br>よいですか？</p>
+        <div class="yt-ask-btns">
+            <button class="yt-yes" id="ytYes" type="button">はい</button>
+            <button class="yt-no" id="ytNo" type="button">やめる</button>
+            <button class="yt-here" id="ytHere" type="button">いいえ、この<ruby>画面<rt>がめん</rt></ruby><ruby>内<rt>ない</rt></ruby>で<ruby>見<rt>み</rt></ruby>ます</button>
+        </div>
+    </div>
+</div>
+
+<!-- 「この画面内で見ます」の再生枠 -->
 <div class="yt-modal" id="ytModal" aria-hidden="true">
     <button class="yt-close" id="ytClose" type="button">✕ とじる</button>
     <div class="yt-box">
@@ -1145,14 +1185,39 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 </div>
 
 <script>
-/* data-yt-video / data-yt-list のカードは、YouTube に跳ばずにこのページの中で再生する。
-   止めたときと見終わったときは、プレーヤーを見えなくして、代わりに自分の画面を置く（プレーヤーの上には重ねない）。 */
+/* data-yt-video / data-yt-list のカードは、押すと確かめの画面を出す。
+   「はい」→ YouTube へ移る／「いいえ、この画面内で見ます」→ このページの中で再生する。
+   （学校のクロムブックでは中での再生が黒くなることがあるので、どちらも選べるようにしている）
+   中で再生するとき、止めた・見終わったときはプレーヤーを見えなくして、代わりに自分の画面を置く（プレーヤーの上には重ねない）。 */
 (function(){
-    var modal=document.getElementById('ytModal'),
-        cover=document.getElementById('ytCover'),
+    var ask=document.getElementById('ytAsk'), yes=document.getElementById('ytYes'),
+        modal=document.getElementById('ytModal'), cover=document.getElementById('ytCover'),
         mainBtn=document.getElementById('ytMain'),
-        player=null, apiState=0, pending=null, ended=false;
+        card=null, player=null, apiState=0, pending=null, ended=false;
 
+    /* ---- 確かめの画面 ---- */
+    function closeAsk(){ ask.classList.remove('open'); }
+    document.querySelectorAll('.card[data-yt-video], .card[data-yt-list]').forEach(function(c){
+        c.addEventListener('click',function(e){
+            if(e.ctrlKey||e.metaKey||e.shiftKey) return;
+            e.preventDefault();
+            card=c;
+            ask.classList.add('open');
+            yes.focus();
+            loadApi();                                  /* 中で見るときに備えて先に読みこむ */
+        });
+    });
+    yes.addEventListener('click',function(){ if(card) location.href=card.href; });
+    document.getElementById('ytNo').addEventListener('click',closeAsk);
+    document.getElementById('ytHere').addEventListener('click',function(){
+        closeAsk();
+        var ok=false;
+        try{ ok=openPlayer(card); }catch(err){ console.error(err); }
+        if(!ok){ closePlayer(); location.href=card.href; }   /* うまくいかないときは YouTube へ */
+    });
+    ask.addEventListener('click',function(e){ if(e.target===ask) closeAsk(); });
+
+    /* ---- この画面内で再生 ---- */
     function loadApi(){
         if(apiState) return;
         apiState=1;
@@ -1170,15 +1235,14 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         cover.classList.toggle('show',on);
         modal.querySelector('.yt-box').classList.toggle('hide-player',on);
     }
-
     function showCover(isEnd){
         ended=isEnd;
         mainBtn.textContent=isEnd ? '↻ もう一度見る' : '▶ つづきを見る';
         setCover(true);
     }
 
-    function start(card){
-        var v=card.getAttribute('data-yt-video'), l=card.getAttribute('data-yt-list');
+    function start(c){
+        var v=c.getAttribute('data-yt-video'), l=c.getAttribute('data-yt-list');
         var vars={ rel:0, playsinline:1, modestbranding:1, autoplay:1 };
         if(l){ vars.listType='playlist'; vars.list=l; }
         var opt={ host:'https://www.youtube-nocookie.com', playerVars:vars };
@@ -1199,17 +1263,17 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         }));
     }
 
-    function open(card){
-        if(apiState===3) return false;            /* 読みこめないときは YouTube へ */
+    function openPlayer(c){
+        if(!c || apiState===3) return false;
         setCover(false);
         modal.classList.add('open');
         modal.setAttribute('aria-hidden','false');
         document.body.style.overflow='hidden';
-        if(apiState===2) start(card); else { pending=card; loadApi(); }
+        if(apiState===2) start(c); else { pending=c; loadApi(); }
         return true;
     }
 
-    function close(){
+    function closePlayer(){
         modal.classList.remove('open');
         modal.setAttribute('aria-hidden','true');
         document.body.style.overflow='';
@@ -1221,15 +1285,6 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         setCover(false);
     }
 
-    document.querySelectorAll('.card[data-yt-video], .card[data-yt-list]').forEach(function(card){
-        card.addEventListener('click',function(e){
-            if(e.ctrlKey||e.metaKey||e.shiftKey) return;
-            e.preventDefault();
-            var ok=false;
-            try{ ok=open(card); }catch(err){ console.error(err); }
-            if(!ok){ close(); location.href=card.href; }   /* うまくいかないときは YouTube へ */
-        });
-    });
     mainBtn.addEventListener('click',function(){
         if(!player) return;
         setCover(false);
@@ -1238,11 +1293,15 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             if(list && list.length) player.playVideoAt(0); else { player.seekTo(0,true); player.playVideo(); }
         } else player.playVideo();
     });
-    document.getElementById('ytBack').addEventListener('click',close);
-    document.getElementById('ytClose').addEventListener('click',close);
-    modal.addEventListener('click',function(e){ if(e.target===modal) close(); });
-    document.addEventListener('keydown',function(e){ if(e.key==='Escape' && modal.classList.contains('open')) close(); });
-    loadApi();
+    document.getElementById('ytBack').addEventListener('click',closePlayer);
+    document.getElementById('ytClose').addEventListener('click',closePlayer);
+    modal.addEventListener('click',function(e){ if(e.target===modal) closePlayer(); });
+
+    document.addEventListener('keydown',function(e){
+        if(e.key!=='Escape') return;
+        if(ask.classList.contains('open')) closeAsk();
+        else if(modal.classList.contains('open')) closePlayer();
+    });
 })();
 </script>
 
