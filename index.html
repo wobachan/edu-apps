@@ -133,6 +133,7 @@ h1{
     box-shadow:0 2px 4px rgba(0,0,0,.25);
     transform:rotate(-6deg);
 }
+.new-badge.old{ background:#ffd23f; color:#5a3b00; }   /* 8〜21日めは黄色 */
 
 .card:hover{
     transform:translateY(-4px);           /* 少し浮き上がる */
@@ -1209,7 +1210,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 </div>
 
 <script>
-/* data-new="公開日" のカードに、公開日から3週間（21日）だけ NEW! を付ける */
+/* data-new="公開日" のカードに、公開日から3週間（21日）だけ NEW! を付ける（7日までは赤、8〜21日は黄） */
 (function(){
     var today=new Date(); today.setHours(0,0,0,0);
     document.querySelectorAll('.card[data-new]').forEach(function(card){
@@ -1218,7 +1219,8 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         var days=Math.round((today-d)/86400000);
         if(days>=0 && days<=21){
             var b=document.createElement('span');
-            b.className='new-badge'; b.textContent='NEW!';
+            b.className = days<=7 ? 'new-badge' : 'new-badge old';   /* 1週間以内は赤、それより前は黄 */
+            b.textContent='NEW!';
             card.appendChild(b);
         }
     });
