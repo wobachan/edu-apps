@@ -408,6 +408,23 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 .yt-cover .yt-main{ background:#e53935; color:#fff; }
 .yt-cover .yt-sub{ background:#fff; color:#222; }
 
+
+/*==================================================
+来場者カウンター
+==================================================*/
+.visit-bar{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:1100px; margin:32px auto 0; padding:14px 24px;
+    background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.06);
+    font-size:20px; color:#444;
+}
+.visit-bar[hidden]{ display:none; }
+.visit-title{ display:flex; align-items:center; gap:8px; font-weight:900; }
+.visit-bar b{ color:#e08000; font-size:1.15em; }
+@media (max-width:600px){
+    .visit-bar{ font-size:16px; padding:12px 16px; margin:24px 16px 0; flex-wrap:wrap; }
+}
+
 </style>
 
 
@@ -1123,6 +1140,16 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 </div>      <!-- news-list を閉じる -->
 
 </div>      <!-- news を閉じる -->
+
+<!-- 来場者カウンター（数は Google スプレッドシートに記録。COUNTER_URL が空のあいだは出さない） -->
+<div class="visit-bar" id="visitBar" hidden>
+    <span class="visit-title">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="#6b4fa0"><ellipse cx="7" cy="13" rx="3.2" ry="5"/><ellipse cx="17" cy="11" rx="3.2" ry="5"/><circle cx="4.6" cy="6.2" r="1.1"/><circle cx="6.6" cy="5.4" r="1"/><circle cx="8.6" cy="5.8" r=".9"/><circle cx="14.6" cy="4.2" r="1.1"/><circle cx="16.6" cy="3.4" r="1"/><circle cx="18.6" cy="3.8" r=".9"/></g></svg>
+        <ruby>来場者<rt>らいじょうしゃ</rt></ruby>
+    </span>
+    <span class="visit-total">これまで <b id="visitTotal">-</b> アクセス</span>
+    <span class="visit-today">きょう <b id="visitToday">-</b> アクセス</span>
+</div>
     
 <footer class="site-footer">
   <hr>
@@ -1302,6 +1329,27 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         if(ask.classList.contains('open')) closeAsk();
         else if(modal.classList.contains('open')) closePlayer();
     });
+})();
+</script>
+
+<script>
+/* 来場者カウンター：同じ端末は1日1回だけ数える（2回目からは数を見るだけ） */
+(function(){
+    var COUNTER_URL = '';   /* Apps Script のウェブアプリの URL（…/exec）を入れる */
+    if(!COUNTER_URL) return;
+    var today=new Date().toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'}), seen=null;
+    try{ seen=localStorage.getItem('visitDay'); }catch(e){}
+    var mode = seen===today ? 'get' : 'hit';
+    fetch(COUNTER_URL+'?mode='+mode)
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+            if(typeof d.total!=='number') return;
+            document.getElementById('visitTotal').textContent=d.total.toLocaleString('ja-JP');
+            document.getElementById('visitToday').textContent=d.today.toLocaleString('ja-JP');
+            document.getElementById('visitBar').hidden=false;
+            if(mode==='hit'){ try{ localStorage.setItem('visitDay',today); }catch(e){} }
+        })
+        .catch(function(){});
 })();
 </script>
 
