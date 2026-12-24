@@ -198,6 +198,7 @@ h1{
 ==================================================*/
 
 .news{
+    box-sizing:border-box;   /* 余白で右にはみ出さないように */
     width:100%;                           /* 横幅いっぱい */
     max-width:1400px;                     /* 更新情報を広く表示 */
     margin:35px auto 60px;                /* 上・左右・下余白 */
@@ -1187,6 +1188,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <ruby>来場者<rt>らいじょうしゃ</rt></ruby>
     </span>
     <span class="visit-total">これまで <b id="visitTotal">-</b><ruby>人<rt>にん</rt></ruby></span>
+    <span class="visit-month" id="visitMonthBox" hidden>この1か<ruby>月<rt>げつ</rt></ruby> <b id="visitMonth">-</b>人</span>
     <span class="visit-today">きょう <b id="visitToday">-</b>人</span>
 </div>
     
@@ -1386,6 +1388,10 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             if(typeof d.total!=='number') return;
             document.getElementById('visitTotal').textContent=d.total.toLocaleString('ja-JP');
             document.getElementById('visitToday').textContent=d.today.toLocaleString('ja-JP');
+            if(typeof d.month==='number'){   /* 古いスクリプトのままなら「この1か月」は出さない */
+                document.getElementById('visitMonth').textContent=d.month.toLocaleString('ja-JP');
+                document.getElementById('visitMonthBox').hidden=false;
+            }
             document.getElementById('visitBar').hidden=false;
             if(mode==='hit'){ try{ localStorage.setItem('visitDay',today); }catch(e){} }
         })
