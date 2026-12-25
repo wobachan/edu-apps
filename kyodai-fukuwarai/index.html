@@ -92,7 +92,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none}
 .ph.shot{border:3px solid var(--shu)}
 .ph.empty{display:flex;align-items:center;justify-content:center;min-height:120px;color:#a8977a;font-size:15px}
 /* ---------- ゲーム ---------- */
-#game{background:#e9dcbf}
+#game{background:#e9dcbf;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #hud{display:flex;align-items:center;gap:12px;padding:6px 12px;flex:0 0 auto;background:var(--ai);color:var(--kinari);border-bottom:3px solid var(--shu)}
 #hud .stage{font-size:17px;line-height:1.9;color:#e8c98a;font-weight:bold;white-space:nowrap}
 #hud .stage b{display:block;font-size:16px;color:var(--kinari)}
@@ -1443,26 +1443,29 @@ function drawTutorial(){
    操作
    ========================================================= */
 function toWorld(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
-function aimFrom(pt){
-  const A=pivot(),dx=A.x-pt.x,dy=A.y-pt.y,dist=Math.hypot(dx,dy);
-  if(dist<4)return;
-  G.angle=clamp(Math.atan2(-dy,dx)*180/Math.PI,0,88);
-  G.power=Math.round(clamp(dist/150,0,1)*1000)/10;
+// 引っぱる：指を おいた 所からの 動きで 決める（画面の どこからでも。せまい 画面でも 130px ぶん 引ける）
+function aimBy(e){
+  const D=G.dragAt,dx=D.x-e.clientX,dy=D.y-e.clientY,dist=Math.hypot(dx,dy),deg=Math.atan2(-dy,dx)*180/Math.PI;
+  D.on=dist>=10&&deg>-60&&deg<120;   // もとの 所に もどす・前へ 押すと 投げない
+  if(D.on){const full=Math.max(130,150*cv.getBoundingClientRect().width/W);G.angle=clamp(deg,0,88);G.power=Math.round(clamp(dist/full,0,1)*1000)/10;}
+  else{G.angle=D.a;G.power=D.p;}
   updCtrl();
 }
 const canNext=()=>G.phase==='result'&&!G.setDone&&!(G.quiz&&!G.quiz.done);
-cv.addEventListener('pointerdown',e=>{
-  if(!G.p)return;ac();const pt=toWorld(e);
+const pad=$('#game');
+pad.addEventListener('pointerdown',e=>{
+  if(!G.p||G.drag||G.dragTop||e.target.closest('button,#card,#intro'))return;
+  const onCv=e.target===cv;if(!onCv&&G.phase!=='aim')return;
+  ac();
   if(canNext())resetThrow();
-  if(G.phase==='top'&&!G.setDone){G.dragTop=true;cv.setPointerCapture(e.pointerId);hideCard();yawFrom(pt);return;}
+  if(G.phase==='top'&&!G.setDone){G.dragTop=true;G.pid=e.pointerId;pad.setPointerCapture(e.pointerId);hideCard();yawFrom(toWorld(e));return;}
   if(G.phase!=='aim'||G.setDone)return;
-  if(pt.x>620)return;
-  G.drag=true;cv.setPointerCapture(e.pointerId);hideCard();aimFrom(pt);
+  G.drag=true;G.pid=e.pointerId;G.dragAt={x:e.clientX,y:e.clientY,a:G.angle,p:G.power,on:false};pad.setPointerCapture(e.pointerId);hideCard();
 });
 function yawFrom(pt){const L={x:pivot().x,y:TY+G.p.z0};if(pt.x-L.x<10)return;G.yaw=Math.round(clamp(Math.atan2(pt.y-L.y,pt.x-L.x)*180/Math.PI,-YAWMAX,YAWMAX));updCtrl();}
-cv.addEventListener('pointermove',e=>{if(G.dragTop)yawFrom(toWorld(e));else if(G.drag)aimFrom(toWorld(e));});
-cv.addEventListener('pointerup',()=>{if(G.dragTop){G.dragTop=false;return;}if(!G.drag)return;G.drag=false;if(G.power>=3)launch();});
-cv.addEventListener('pointercancel',()=>{G.drag=false;G.dragTop=false;});
+pad.addEventListener('pointermove',e=>{if(e.pointerId!==G.pid)return;if(G.dragTop)yawFrom(toWorld(e));else if(G.drag)aimBy(e);});
+pad.addEventListener('pointerup',e=>{if(e.pointerId!==G.pid)return;if(G.dragTop){G.dragTop=false;return;}if(!G.drag)return;G.drag=false;if(G.phase==='aim'&&G.dragAt.on)launch();});
+pad.addEventListener('pointercancel',e=>{if(e.pointerId!==G.pid)return;if(G.drag){G.angle=G.dragAt.a;G.power=G.dragAt.p;updCtrl();}G.drag=false;G.dragTop=false;});
 function adj(k,big){
   if(canNext())resetThrow();
   if(G.phase==='top'&&!G.setDone){if(k==='a-')G.yaw=clamp(G.yaw-(big?5:1),-YAWMAX,YAWMAX);if(k==='a+')G.yaw=clamp(G.yaw+(big?5:1),-YAWMAX,YAWMAX);hideCard();updCtrl();return;}
