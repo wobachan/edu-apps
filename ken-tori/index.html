@@ -186,6 +186,8 @@ body.zukan #side,body.zukan #bar{--me:#2f7d6d}
 @media (max-height:640px) and (min-width:761px){#side{gap:6px;padding:7px 10px}#turn{font-size:19px;padding:2px}.card{min-height:0}.opt{margin:5px 0}h1{margin:0}#how{margin-top:4px}.src{margin-top:4px}.main{margin-top:10px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.fx{animation-duration:1.3s!important}}
 @media (max-width:760px){#title .main{position:sticky;bottom:0;z-index:2;background:var(--paper);margin:6px -10px 0;padding:8px 10px 12px;border-top:2px solid #2a232022}#title .main .p{font-size:25px;gap:7px;padding:6px 4px}#title .main .z{font-size:17px}#title .seg[data-k=bd]{gap:5px}#title .seg[data-k=bd] button{padding:1px}#title .seg[data-k=bd] button:nth-child(n+4){font-size:13px;line-height:1.6}}
+#vs .gb{position:absolute;left:50%;top:50%;width:auto;height:min(38vh,38vw);transform:translate(-50%,-50%);transition:transform 2.1s cubic-bezier(.12,.6,.2,1);filter:drop-shadow(0 5px 0 #0005);z-index:2}
+#vs.kj p{bottom:auto;top:4%}#vs.fr,#vs.fb{background:var(--ink)}#vs>svg:first-child>g{transition:opacity .3s}#vs.fr>svg:first-child>.b,#vs.fb>svg:first-child>.r{opacity:.3}
 </style></head><body>
 <div id="app">
  <div id="bar">
@@ -241,7 +243,7 @@ const RAW=[
 ['静岡県','しず.おか.けん',['@makinohara','[牧之原|まき.の.はら]のお茶'],['@plamo','プラモデル',1],['@fujisan','[富士山|ふ.じ.さん]',0,[19]],['@takayuka','[登呂|と.ろ][遺跡|い.せき]']],
 ['愛知県','あい.ち.けん',['@kuruma','[豊田|とよ.た]の自動車',1],['@misokatsu','みそカツ'],['@shachi','[金|きん]のしゃちほこの[名古屋城|な.ご.や.じょう]'],['@shiro','[犬山城|いぬ.やま.じょう]']],
 ['三重県','み.え.けん',['@iseebi','[伊勢|い.せ]えび'],['@wagyu','[松阪牛|まつ.さか.うし]'],['@ise','[伊勢神宮|い.せ.じん.ぐう]'],['@f1','[鈴鹿|すず.か]サーキット']],
-['滋賀県','し.が.けん',['@funazushi','ふなずし'],['@tanuki','[信楽焼|しが.らき.やき]のたぬき'],['@biwako','日本一[広|ひろ]い[琵琶湖|び.わ.こ]'],['@shiro','[彦根城|ひこ.ね.じょう]']],
+['滋賀県','し.が.けん',['@funazushi','ふなずし'],['@tanuki','[信楽焼|しが.らき.やき]のたぬき'],['@biwako','日本一[広|ひろ]⁠い[琵琶湖|び.わ.こ]'],['@shiro','[彦根城|ひこ.ね.じょう]']],
 ['京都府','きょう.と.ふ',['@uji','[宇治茶|う.じ.ちゃ]'],['@nishijin','[西陣織|にし.じん.おり]'],['@kinkaku','[金閣|きん.かく]'],['@hashidate','[天橋立|あまの.はし.だて]']],
 ['大阪府','おお.さか.ふ',['@takoyaki','たこ[焼|や]き'],['@sakai','[堺|さかい]の[包丁|ほう.ちょう]'],['@tsutenkaku','[通天閣|つう.てん.かく]'],['@kofun','[大仙|だい.せん][古墳|こ.ふん]（[仁徳|にん.とく][天皇陵|てん.のう.りょう]古墳）']],
 ['兵庫県','ひょう.ご.けん',['@wagyu','[神戸牛|こう.べ.ぎゅう]'],['@akashi','[明石焼|あか.し.や]き'],['@himeji','[姫路城|ひめ.じ.じょう]'],['@koshien','[甲子園|こう.し.えん][球場|きゅう.じょう]']],
@@ -958,7 +960,7 @@ const isCpu=p=>cfg.vs=='cpu'&&p==1;
 const okFor=k=>[k.c,...(k.t>1&&PF[k.c].it[k.t-2][3]||[])].filter(inB); // t:0名前 1形 2-3名産 4-5名所
 const dead=k=>okFor(k).every(c=>G.cs[c]);
 function newGame(){hush();save();gid++;mode='game';document.body.classList.remove('zukan');
- cfg.rd=Math.max(6,cfg.rd-cfg.rd%2);G={o:{},cs:{},used:{},mk:[],i:0,p:0,n:cfg.rd*2,hint:[3,3],sel:-1,at:0,st:null,busy:false,miss:[],steal:0,cst:0};
+ cfg.rd=Math.max(6,cfg.rd-cfg.rd%2);G={o:{},cs:{},used:{},mk:[],i:0,p:0,f:Math.random()*2|0,n:cfg.rd*2,hint:[3,3],sel:-1,at:0,st:null,busy:false,miss:[],steal:0,cst:0};
  drawMap(cfg.bd);$('#title').hidden=$('#res').hidden=true;$('#zd').hidden=true;$('#tools').hidden=$('#hand').hidden=false;$('#pop').hidden=$('#quiz').hidden=true;$('#tug').style.visibility='';
  document.querySelectorAll('.pl').forEach(e=>e.style.visibility='');
  deal();G.busy=true;paint();if(cfg.seen!=2){cfg.seen=2;save();rule()}opening()}
@@ -969,10 +971,16 @@ async function opening(){const id=gid;await wait(60);if(id!=gid)return;const v=$
  const at=(p,x,y)=>`<g transform="translate(${x-185*k} ${y+130*k}) scale(${k})">${camp(p,1-p)}</g>`;
  v.className=tall?'':'wide';v.innerHTML=`<svg><g class="r"><path fill="#cf3f2b" d="M${tall?`0 0L${q}L${W} 0`:`0 0L${q}L0 ${H}`}Z"/>${at(0,tall?W/2:W*.24,tall?H*.24:H*.6)}</g><g class="b"><path fill="#23509c" d="M${tall?`0 ${H}L${q}L${W} ${H}`:`${W} 0L${q}L${W} ${H}`}Z"/>${at(1,tall?W/2:W*.76,tall?H*.76:H*.6)}</g><path class="z" d="M${q}" fill="none" stroke="#ffd95e" stroke-width="${L*.02}" stroke-linejoin="round"/></svg><p>${rb('いざ、[勝負|しょう.ぶ]！')}</p>`;
  v.hidden=false;SE.open();
- await new Promise(r=>{v.onclick=r;setTimeout(r,1700)});if(id!=gid)return;v.hidden=true;v.innerHTML='';G.busy=false;startTurn()}
-// 場の札：6枚を2人で共有。4手（2回ずつ）取ったら配り直し、先に取る人も入れかわる。
+ await new Promise(r=>{v.onclick=r;setTimeout(r,1700)});if(id!=gid)return;v.onclick=null;await kuji(v,tall);if(id!=gid)return;v.hidden=true;v.innerHTML='';G.busy=false;startTurn()}
+// 先攻を決める：軍配が回って、赤か青をさす（赤は左か上、青は右か下）
+async function kuji(v,tall){const id=gid,f=G.f,a=1800+(tall?[0,180]:[-90,90])[f];v.classList.add("kj");v.querySelector('p').innerHTML=rb('[先攻|せん.こう]は…');
+ v.insertAdjacentHTML('beforeend',`<svg class="gb" viewBox="-50 -78 100 156"><g stroke="#2a2320" stroke-width="4" stroke-linejoin="round"><path d="M-5-10h10v78h-10z" fill="#7a4a24"/><path d="M0-72C16-72 20-62 32-60 48-56 48-34 38-24 48-12 44 10 28 12 16 14 10 18 0 18-10 18-16 14-28 12-44 10-48-12-38-24-48-34-48-56-32-60-20-62-16-72 0-72z" fill="#f5b81f"/><circle cy="-27" r="19" fill="#cf3f2b"/><path d="M-9 66h18v8H-9z" fill="#cf3f2b"/></g></svg>`);
+ const g=v.querySelector('.gb');await nap(60);if(id!=gid)return;g.style.transform=`translate(-50%,-50%) rotate(${a}deg)`;
+ [0,.14,.29,.46,.66,.9,1.2,1.55].forEach(t=>fuchi(t,.22));await wait(2250);if(id!=gid)return;
+ taiko(0,.9,72);ki(.05);v.classList.add(f?'fb':'fr');v.querySelector('p').innerHTML=rb(`[先攻|せん.こう]は ${f?'🐲 青':'🐯 赤'}！`);await wait(1300)}
+// 場の札：6枚を2人で共有。番はいつも赤・青の交互で、先攻（G.f）は軍配で半々に決める。5手で配り直すので（奇数）、新しい札を先に選ぶ人も交互になる。
 // 赤の県の札と青の県の札（うばう・城になる札）は、配り直し1回おきに1枚ずつだけ。あいた県も「赤のとなり」「青のとなり」を交互に入れて、どちらかに片よらせない
-const PER=4,order=i=>(i%PER+(i/PER|0))%2;
+const PER=5,order=i=>(i+(G&&G.f||0))%2;
 function deal(){const m=G.mk=[],all=[];for(let c=bd[0];c<=bd[1];c++)all.push(c);
  // 名前だけの札は「なし」「達人」、形の札は回して出す「達人」だけ（そのままの形は地図と見くらべるとすぐ分かる）
  const types=c=>[0,1,2,3,4,5].filter(t=>(t>1||G.o[c]===undefined&&cfg.lv>(t?2:1))&&!G.used[c+'-'+t]),inn=c=>!G.cs[c]&&!m.some(k=>k.c==c)&&types(c).length;
@@ -1002,7 +1010,7 @@ function paint(){if(!G)return;const p=G.st?G.st.p:G.p,my=!isCpu(p)&&!G.busy;
  const s=[score(0),score(1)];$('#s0').textContent=s[0].t;$('#s1').textContent=s[1].t;$('#tr').style.width=(s[0].t+4)/(s[0].t+s[1].t+8)*100+'%';
  $('#p0').classList.toggle('on',p==0);$('#p1').classList.toggle('on',p==1);
  $('#left').innerHTML=rb(`あと${G.n}手`);
- $('#ord').innerHTML=[0,1,2,3].map(j=>{const i=G.i-G.i%PER+j;return`<i class="${i<G.i?'past':i==G.i?'now':''}">${order(i)?'🐲':'🐯'}</i>`}).join('');$('#ord').hidden=mode!='game';
+ $('#ord').hidden=true;
  $('#turn').innerHTML=(p?'🐲 ':'🐯 ')+(G.st?rb('[横取|よこ.ど]りチャンス！'):(p?'青の番':'赤の番'));
  $('#hand').innerHTML=(G.st?[G.st.k]:G.mk).map((k,i)=>cardHTML(k,i,G.st||G.sel==i)).join('');
  $('#hand').classList.toggle('one',!!G.st);$('#hand').style.pointerEvents=my?'':'none';
