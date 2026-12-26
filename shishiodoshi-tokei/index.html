@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ししおどし時計</title>
-<meta name="claude:search" content="水で時を刻む、ししおどしの時計のシミュレーション。60秒で満ちる小さな竹筒が水を大きな竹筒へ移し、60回で大きな筒が傾いて音を鳴らす。スタート、一時停止、リセットと1〜60倍速の切り替え、池の底をのぞくボタンがある。時計モードでは現在時刻で動き、アナログ時計や秒針・分針・時針だけの時計と水位をくらべられる。日本庭園の風景。Shishi-odoshi bamboo water clock.">
+<meta name="claude:search" content="水で時を刻む、ししおどしの時計のシミュレーション。60秒で満ちる小さな竹筒が水を大きな竹筒へ移し、60回で大きな筒が傾いて音を鳴らす。スタート、一時停止、リセットと1〜60倍速の切り替え、池の底をのぞくボタンがある。時計モードでは現在時刻で動き、時刻をつくるモードでは好きな時刻の水位を作って見たり「何時何分をつくりましょう」の問題に答えたりでき、アナログ時計や秒針・分針・時針だけの時計と水位をくらべられる。日本庭園の風景。Shishi-odoshi bamboo water clock.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark;--ground:#131b15;--ink:#f3f0e3;--soft:#c3c9b4;--line:#f3f0e333;--red:#b23f2a;
@@ -69,12 +69,37 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
 .pair{display:none}.cmp .pair{display:block}.pair i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.3em}
 .hand{stroke-linecap:round}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* 時刻をつくるモード */
+.maker,.make #ff,.make table,.make .set.sw,.quiz .free,.make:not(.quiz) .ask{display:none}
+.make:not(.quiz) .speed.sw{display:flex}
+.make .maker{display:flex;flex-direction:column;gap:12px;padding:14px 16px;background:#1b2620;overflow:auto}
+.maker .set{width:100%}.maker .set>label,.maker .set>button{flex:1}.maker .set>label span,.maker .set>button{width:100%;padding:0 6px}
+.maker p{margin:0;font-size:16px;line-height:1.9;color:var(--soft)}
+.maker .q{font-size:25px;font-weight:600;line-height:1.75;color:var(--ink)}
+.maker .q b{white-space:nowrap}
+.maker .msg{min-height:3.8em;color:var(--ink)}.maker .msg.ok{color:#ffe08a;font-weight:600;font-size:18px}
+.step{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 44px 44px;gap:6px;align-items:end}
+.step+.step{margin-top:8px}
+.step button{padding:0;min-height:48px;font-size:17px;font-variant-numeric:tabular-nums}
+.step output{text-align:center;white-space:nowrap;font-size:34px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;border-bottom:5px solid var(--c)}
+.step output small{font-size:18px;font-weight:400}
+.step.h button:nth-of-type(1),.step.h button:nth-of-type(4){visibility:hidden}
+.see{display:grid;grid-template-columns:1fr 1fr;gap:8px}.see button{padding:0 4px;font-size:15px}
+.maker figure{display:block}.maker figure svg{max-width:130px}
+.lv1 .step.m,.quiz .step.s{display:none}
+.make canvas{cursor:pointer}
+@media (min-width:821px) and (min-aspect-ratio:11/10){
+  .make .app{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) clamp(310px,28vw,350px);min-height:700px}
+  .make .stage{grid-area:2/1}.make .maker{grid-area:1/2/3/3}.make .bar{grid-area:3/1/4/3}
+  .make .modes{position:static;grid-area:1/1;justify-content:center;padding:8px 16px}
+}
 @media (max-width:1050px),(max-aspect-ratio:11/10){
   .modes{position:static;justify-content:center;padding:10px 16px 0;background:var(--ground)}
 }
 @media (max-width:820px),(max-aspect-ratio:11/10){
   .wall .app{min-height:100%}
-  .cmp .scene{aspect-ratio:1500/1740}.cmp table{display:none}   /* くらべるときは3本の筒と時計を続けて見せる */
+  .cmp .scene,.make .scene{aspect-ratio:1500/1740}
+  .make .stage{display:contents}.make .scene{position:sticky;top:0;z-index:3;max-height:46vh;flex:none}.make .maker{order:3;overflow:visible}.make .bar{order:4}   /* 筒を見ながらボタンを押せるように、絵を上に残す */.cmp table{display:none}   /* くらべるときは3本の筒と時計を続けて見せる */
   .modes label{flex:0 1 auto}
   .app{height:auto;min-height:100%}
   .stage{display:flex;flex-direction:column;flex:none}
@@ -89,6 +114,7 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
 }
 @media (min-width:821px) and (max-width:1050px){.info{left:10px}th,td{padding-left:8px}}
 @media (max-width:480px){
+  .modes i{display:none}.modes label span{font-size:15px}
   .modes label:first-of-type{flex:1.5}
   .wall .dials{gap:6px;padding-inline:8px}figure{font-size:14px}figcaption>span,.pair>span{display:block;padding:0}.pair{margin-top:6px}
   .bar{gap:10px;padding:14px 16px 22px}.set{width:100%}
@@ -101,8 +127,9 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
 <body>
 <main class="app">
   <fieldset class="set speed modes"><legend class="sr">モード</legend>
-    <label><input type="radio" name="mode" id="modeS" value="s" checked><span><b>ストップウォッチモード</b></span></label>
-    <label><input type="radio" name="mode" id="modeC" value="c"><span><b><ruby>時計<rt>とけい</rt></ruby>モード</b></span></label>
+    <label><input type="radio" name="mode" id="modeS" value="s" checked><span><b>ストップウォッチ<i style="font-style:normal">モード</i></b></span></label>
+    <label><input type="radio" name="mode" id="modeC" value="c"><span><b><ruby>時計<rt>とけい</rt></ruby><i style="font-style:normal">モード</i></b></span></label>
+    <label><input type="radio" name="mode" id="modeM" value="m"><span><b><ruby>時刻<rt>じこく</rt></ruby>をつくる</b></span></label>
   </fieldset>
   <section class="stage">
     <div class="scene"><canvas id="cv" role="img" aria-label="日本庭園のししおどし。小さな秒の筒が60秒ごとに傾き、大きな分の筒へ水を注ぐ。"></canvas></div>
@@ -122,6 +149,35 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
   </section>
   <section class="dials" aria-label="時計">
     <figure id="fH"></figure><figure id="fM"></figure><figure id="fS"></figure><figure id="fA" class="main"></figure>
+  </section>
+  <section class="maker" aria-label="時刻をつくる">
+    <fieldset class="set speed"><legend class="sr">つくり方</legend>
+      <label><input type="radio" name="how" value="free" checked><span><b>じゆうに</b></span></label>
+      <label><input type="radio" name="how" value="quiz"><span><b>もんだい</b></span></label>
+    </fieldset>
+    <fieldset class="set speed ask"><legend class="sr">もんだいの種類</legend>
+      <label><input type="radio" name="lv" value="1" checked><span><b><ruby>何時<rt>なんじ</rt></ruby></b></span></label>
+      <label><input type="radio" name="lv" value="2"><span><b>5<ruby>分<rt>ふん</rt></ruby>ごと</b></span></label>
+      <label><input type="radio" name="lv" value="3"><span><b>1<ruby>分<rt>ぷん</rt></ruby>ごと</b></span></label>
+    </fieldset>
+    <p class="q ask" id="mq" aria-live="polite"></p>
+    <p class="free">ボタンか、<ruby>筒<rt>つつ</rt></ruby>の<ruby>目<rt>め</rt></ruby>もりにさわって、<ruby>水<rt>みず</rt></ruby>を<ruby>入<rt>い</rt></ruby>れよう。</p>
+    <div>
+      <div class="step h"><button data-u="h" data-n="-10" aria-label="10時間へらす">−10</button><button data-u="h" data-n="-1" aria-label="1時間へらす">−1</button><output id="oh"></output><button data-u="h" data-n="1" aria-label="1時間ふやす">＋1</button><button data-u="h" data-n="10" aria-label="10時間ふやす">＋10</button></div>
+      <div class="step m"><button data-u="m" data-n="-10" aria-label="10分へらす">−10</button><button data-u="m" data-n="-1" aria-label="1分へらす">−1</button><output id="om"></output><button data-u="m" data-n="1" aria-label="1分ふやす">＋1</button><button data-u="m" data-n="10" aria-label="10分ふやす">＋10</button></div>
+      <div class="step s"><button data-u="s" data-n="-10" aria-label="10秒へらす">−10</button><button data-u="s" data-n="-1" aria-label="1秒へらす">−1</button><output id="os"></output><button data-u="s" data-n="1" aria-label="1秒ふやす">＋1</button><button data-u="s" data-n="10" aria-label="10秒ふやす">＋10</button></div>
+    </div>
+    <p class="free" id="ampm"></p>
+    <button id="mrun" class="go free"></button>
+    <div class="see free">
+      <button data-see="now"><b><ruby>今<rt>いま</rt></ruby>の<ruby>時刻<rt>じこく</rt></ruby></b></button>
+      <button data-see="hour"><b>1<ruby>時間<rt>じかん</rt></ruby>の<ruby>直前<rt>ちょくぜん</rt></ruby></b></button>
+      <button data-see="mole"><b>モグラのお<ruby>出<rt>で</rt></ruby>かけ</b></button>
+      <button data-see="day"><b>24<ruby>時<rt>じ</rt></ruby>の<ruby>直前<rt>ちょくぜん</rt></ruby></b></button>
+    </div>
+    <p class="msg ask" id="msg" aria-live="polite"></p>
+    <div class="set ask"><button id="hint"><b><ruby>数字<rt>すうじ</rt></ruby>を<ruby>見<rt>み</rt></ruby>る</b></button><button id="done" class="go"><b>できた！</b></button></div>
+    <figure id="fB"></figure>
   </section>
   <section class="bar" aria-label="操作パネル">
     <div class="set sw">
@@ -149,7 +205,7 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
       <div class="sndp" id="sndp" role="group" aria-label="音の設定" hidden>
         <label><span class="nm"><b><ruby>水路<rt>すいろ</rt></ruby>の<ruby>音<rt>おと</rt></ruby></b><small><ruby>水<rt>みず</rt></ruby>がさらさら<ruby>流<rt>なが</rt></ruby>れる</small></span><input type="checkbox" id="sBrook" checked><i aria-hidden="true"></i></label>
         <label><span class="nm"><b>チャプン</b><small><ruby>水車<rt>すいしゃ</rt></ruby>の<ruby>水<rt>みず</rt></ruby>が<ruby>落<rt>お</rt></ruby>ちるたび</small></span><input type="checkbox" id="sDrip" checked><i aria-hidden="true"></i></label>
-        <label><span class="nm"><b>カン</b><small>ししおどしが<ruby>石<rt>いし</rt></ruby>を<ruby>打<rt>う</rt></ruby>つ</small></span><input type="checkbox" id="sKan" checked><i aria-hidden="true"></i></label>
+        <label><span class="nm"><b>カコーン</b><small>ししおどしが<ruby>石<rt>いし</rt></ruby>を<ruby>打<rt>う</rt></ruby>つ</small></span><input type="checkbox" id="sKan" checked><i aria-hidden="true"></i></label>
         <label><span class="nm"><b>ジャー</b><small><ruby>筒<rt>つつ</rt></ruby>から<ruby>水<rt>みず</rt></ruby>が<ruby>流<rt>なが</rt></ruby>れ<ruby>出<rt>で</rt></ruby>る</small></span><input type="checkbox" id="sPour" checked><i aria-hidden="true"></i></label>
       </div>
     </div>
@@ -217,7 +273,7 @@ class WaterClock {
 const SOUND_FILES = { minute: '', hour: '', day: '' };
 
 const sound = {
-  ac: null, vol: .8, on: { brook: true, drip: true, kan: true, pour: true }, lastDrip: 0,   // 水路の音・チャプン・カン・ジャー
+  ac: null, vol: .8, on: { brook: true, drip: true, kan: true, pour: true }, lastDrip: 0,   // 水路の音・チャプン・カコーン・ジャー
   unlock(){
     if (!this.ac){
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -285,7 +341,7 @@ const sound = {
       s.connect(b); b.connect(v); v.connect(this.act); s.start(t, Math.random() * 2); s.stop(end + .02); o.start(t); o.stop(end + .02);
     }
   },
-  strike(kind, delay){                     // カン
+  strike(kind, delay){                     // カコーン
     if (!this.on.kan) return;
     if (SOUND_FILES[kind]){
       setTimeout(() => { const a = new Audio(SOUND_FILES[kind]); a.volume = this.vol; a.play().catch(() => {}); }, delay * 1000);
@@ -817,12 +873,11 @@ const brush = g => ({
   oval: (x, y, a, b, r, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, r, 0, TAU); g.fill(); }
 });
 const FUR = '#5b4639', FUR_D = '#3c2d25', FUR_L = '#80675a', PINK = '#eaa796';
-function moleHead(g){                      // 起きている顔（右向き）。夜なのでサングラスは頭の上
+function moleHead(g){                      // 起きている顔（右向き）。サングラスは外して浮き輪に掛けてある
   const { line, oval } = brush(g);
   oval(0, 0, 33, 31, 0, FUR_D); oval(1, -1, 31, 29, 0, FUR); oval(26, 6, 25, 14, .08, FUR); oval(28, 11, 19, 8, .08, FUR_L); oval(50, 4, 9, 8, 0, '#ee8b83'); oval(48, 1, 3.4, 2.2, 0, '#ffffffaa');
   line('#2a1c16', 2.4, [20, 19], [29, 21], [37, 17]); for (const e of [-5, 0, 5]) line('#e9dccb99', 1.3, [33, 9 + e * .4], [56, 13 + e]);
   oval(15, -6, 4.6, 5.4, 0, '#120c09'); oval(16.6, -8, 1.6, 1.8, 0, '#fff');
-  line('#0d0f12', 4, [-24, -16], [2, -30], [25, -25]); oval(2, -27, 10, 7, -.3, '#0d0f12'); oval(21, -26, 8, 6, .2, '#0d0f12'); line('#8fd3eecc', 2, [-3, -28], [2, -31]);
 }
 function drawWalker(g, x, y, dir, step){
   const { line, oval } = brush(g), w = Math.sin(step);
@@ -863,7 +918,12 @@ function drawMole(g, q){
   const ring = (rx, ry, a, b) => { for (const [c, lw, d] of [['#6d1a12', 25, []], ['#fff8ea', 21, []], ['#e2482f', 21, [25, 25]]]){ g.strokeStyle = c; g.lineWidth = lw; g.lineCap = 'butt'; g.setLineDash(d); g.beginPath(); g.ellipse(0, 0, rx, ry, 0, a, b); g.stroke(); } g.setLineDash([]); g.strokeStyle = '#ffffff88'; g.lineWidth = 4; g.beginPath(); g.ellipse(rx < ry ? -3 : 0, rx < ry ? 0 : -4, rx, ry, 0, a + .25, b - .25); g.stroke(); g.lineCap = 'round'; };
   if (!home){                          // 置いていった浮き輪
     const lift = Math.max(0, MOLE.y + MOLE.ringY + 10 - q.l), w = calm ? 0 : smooth(lift / 24);
-    g.save(); g.translate(MOLE.ringX + Math.sin(live * .8) * 9 * w, MOLE.ringY - lift + Math.sin(live * 2.3) * 4 * w); g.rotate(-.04 + Math.sin(live * 1.6 + 1) * .09 * w); ring(50, 17, 0, TAU); g.restore();
+    g.save(); g.translate(MOLE.ringX + Math.sin(live * .8) * 9 * w, MOLE.ringY - lift + Math.sin(live * 2.3) * 4 * w); g.rotate(-.04 + Math.sin(live * 1.6 + 1) * .09 * w); ring(50, 17, 0, TAU);
+    // 外したサングラス。つるを浮き輪の手前に引っかけてある
+    g.translate(12, 8); g.rotate(.1 + Math.sin(live * 1.9) * .1 * w); line('#0d0f12', 4, [-21, 15], [-19, -2], [-13, -8]); line('#0d0f12', 4, [23, 15], [24, -2], [18, -8]);
+    line('#0d0f12', 5, [-22, 14], [24, 14]);
+    for (const x of [-11, 13]){ g.fillStyle = '#0d0f12'; g.strokeStyle = '#aebfc4'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - 11, 13); g.lineTo(x + 11, 13); g.quadraticCurveTo(x + 11, 31, x, 32); g.quadraticCurveTo(x - 11, 31, x - 11, 13); g.fill(); g.stroke(); line('#8fd3eecc', 2.6, [x - 5, 18], [x + 1, 25]); }
+    g.restore();
   }
   if (!home){ g.restore(); if (walker) walker(); return; }
   // 身に付けた浮き輪（奥）→ 体 → 浮き輪（手前）
@@ -1137,7 +1197,7 @@ function drawRuby(t, x, base, size, small, gap){           // 左端 x から描
   }
   return w;
 }
-const pad = n => String(n).padStart(2, '0');
+const pad = n => String(n).padStart(2, '0'), num = n => masked() ? '？' : pad(n);
 function shown(){                           // 画面に出す値。傾き始めは「60」を見せる
   const mFull = mTube.u != null && mTube.u < mTube.tip[1], hFull = hTube.u != null && hTube.u < hTube.tip[0] + .2;
   const dFull = dTube.u != null && dTube.u < dTube.tip[0] + .2;
@@ -1160,6 +1220,7 @@ function draw(dt){
   const v = shown(), dArr = hTube.u == null ? 1 : smooth((hTube.u - 2.55) / 1.2);
   let dShow = clock.day - (hTube.u != null && clock.day > 0 && dTube.u == null ? 1 - dArr : 0);
   if (dTube.u != null) dShow = dTube.u < dTube.drain[0] ? 23 + smooth((dTube.u * rate(hTube) - 2.55) / 1.2) : remain(dTube, dTube.u) * 24 + dShow * smooth((dTube.u - dTube.back[0]) / 1.8);
+  if (mk) dShow = mk.d;
   lv.d = dShow;
   const gone = clamp((dTube.rest - angle(dTube)) / (dTube.rest - dTube.down) * 2.2);
   drawMouth(g, dShow / 24, gone);
@@ -1172,7 +1233,7 @@ function draw(dt){
     if (gone >= .05) gush(hTube, x => topAt(dTube, x, river), () => {});
     gush(dTube, () => river, (x, y, f) => { if (dt && Math.random() < f * dt * 60) splash(x, y, 4, 330, 1420, 1770, 2.6); g.fillStyle = `rgba(240,251,255,${.5 * f})`; g.beginPath(); g.ellipse(x, y, 150 * f, 18 * f, 0, 0, TAU); g.fill(); });
     drawKnock(dTube, dt);
-    plaque(1190, 1598, 256, 176, pad(v.hours), JIKAN, '時《じ》の筒《つつ》');
+    plaque(1190, 1598, 256, 176, num(v.hours), JIKAN, '時《じ》の筒《つつ》');
     drawMole(g, water); drawFlood(g, water);
     g.fillStyle = '#3a4a22'; g.fill(LIP); g.restore();
   }
@@ -1198,7 +1259,7 @@ function draw(dt){
   if (mTube.u != null && clock.speed < 10){  // 傾いている間に受けられなかった分だけ、底に水を残して戻る
     const kept = spillKept(); mShow = mTube.u < mTube.back[1] ? kept + remain(mTube, mTube.u) * (60 - kept) : Math.max(kept, mShow);
   } else if (mTube.u != null) mShow = remain(mTube, mTube.u) * 60 + mShow * smooth((mTube.u - mTube.back[0]) / .8);
-  if (ff) mShow = ff.m;
+  if (ff) mShow = ff.m; if (mk) mShow = mk.m;
   const pulse = on && clock.speed < 10 ? Math.sin(Math.PI * clamp((fr - .4) / .6)) : .5, ma = angle(mTube);
   lv.m = mShow; drawTube(mTube, mShow / 60, pulse, yW => {
     if (!on) return;
@@ -1215,15 +1276,15 @@ function draw(dt){
     if (q){ g.fillStyle = 'rgba(240,252,255,.7)'; g.beginPath(); g.ellipse(q[0], q[1], 5 + q[2] * 1.6, 1.6 + q[2] * .16, 0, 0, TAU); g.fill(); }
   }, v.sec);
   stand(g, mTube, 552, 13, 0, true);
-  plaque(narrow ? 1410 : 1388, narrow ? 246 : 238, narrow ? 164 : 132, narrow ? 132 : 106, pad(v.sec), BYO, '秒《びょう》の筒《つつ》', spout[1] + 12);
+  plaque(narrow ? 1410 : 1388, narrow ? 246 : 238, narrow ? 164 : 132, narrow ? 132 : 106, num(v.sec), BYO, '秒《びょう》の筒《つつ》', spout[1] + 12);
 
   // ---- 分の筒：秒の筒からの水が届いた分だけ増える ----
   const arrive = mTube.u == null ? 1 : smooth((mTube.u - .5) / 1.1);
   let hShow = clock.hour - (mTube.u != null && clock.hour > 0 ? 1 - arrive : 0);
   if (hTube.u != null) hShow = hTube.u < hTube.drain[0] ? 59 + smooth((hTube.u - .5) / 1.1) : remain(hTube, hTube.u) * 60 + hShow * smooth((hTube.u - hTube.back[0]) / 1.5);
-  if (ff) hShow = ff.h;
+  if (ff) hShow = ff.h; if (mk) hShow = mk.h;
   lv.h = hShow;
-  plaque(460, 500, 146, 116, pad(v.min), FUN(v.min), '分《ふん》の筒《つつ》');
+  plaque(460, 500, 146, 116, num(v.min), FUN(v.min), '分《ふん》の筒《つつ》');
   const mouth = world(hTube, hTube.M, 0), hRest = hTube.u == null || Math.abs(angle(hTube) - hTube.rest) < .3;
   drawTube(hTube, hShow / 60, mTube.u != null ? 1.6 * flowAt(mTube, mTube.u - .3) : 0, yW => {
     if (hRest) gush(mTube, () => yW, (x, y, f) => { if (dt && Math.random() < f * dt * 60) splash(mouth[0] + 20, mouth[1], 2, 110, mouth[0] - hTube.half * .8, mouth[0] + hTube.half * .8); }, wallOf(hTube));
@@ -1262,7 +1323,10 @@ const tipped = (hourTipped, last, dayTipped) => {
   if (dayDue){ dayDue = false; dTube.u = 0; }
   mTube.u = 0;
 };
-const watch = new WaterClock(tipped), wall = new WaterClock(tipped);   // ストップウォッチ用と時計用
+const watch = new WaterClock(tipped), wall = new WaterClock(tipped), make = new WaterClock(tipped);   // ストップウォッチ用、時計用、時刻をつくる用
+let mk = null;                              // 時刻をつくったとき、水位がすべるように変わる途中の値
+const quiz = { on: false, lv: 1, h: 0, m: 0, open: false, right: false, score: 0 };
+const masked = () => clock === make && quiz.on && !quiz.open;   // 問題の間は、数字を見せずに目もりを読ませる
 let clock = watch;                          // いま画面に出している方
 /* 時計モード：今日の0時から今までの水を注いだ状態にし、以後はパソコンの時刻との差だけを注ぐ */
 function followWall(){
@@ -1278,8 +1342,9 @@ const cache = {};
 const put = (id, s) => { if (cache[id] !== s) { cache[id] = s; $(id).innerHTML = furi(s); } };
 function readout(){
   const s = Math.floor(clock.poured / 1000), v = shown();
-  put('hh', pad(Math.floor(s / 3600) % (clock === wall ? 24 : 1e9))); put('mm', pad(Math.floor(s / 60) % 60)); put('ss', pad(s % 60));
-  const w = clock === wall; put('cap', w ? '現在《げんざい》の時刻《じこく》' : '経過《けいか》時間《じかん》'); put('hu', w ? '時《じ》' : JIKAN);
+  if (!masked()){ put('hh', pad(Math.floor(s / 3600) % (clock === watch ? 1e9 : 24))); put('mm', pad(Math.floor(s / 60) % 60)); put('ss', pad(s % 60)); }
+  const w = clock !== watch; if (masked()) for (const id of ['hh', 'mm', 'ss']) put(id, '？');
+  put('cap', clock === make ? 'つくった時刻《じこく》' : w ? '現在《げんざい》の時刻《じこく》' : '経過《けいか》時間《じかん》'); put('hu', w ? '時《じ》' : JIKAN);
   put('mu', FUN(Math.floor(s / 60) % 60));
   put('mLv', pad(v.sec) + BYO); put('hLv', pad(v.min) + FUN(v.min)); put('dLv', pad(v.hours) + JIKAN);
   put('mCnt', clock.minuteTips + KAI); put('hCnt', clock.hourTips + KAI); put('dCnt', clock.dayTips + KAI);
@@ -1358,15 +1423,97 @@ function compare(on){
   cmp = on; document.body.classList.toggle('cmp', on); $('cmp').setAttribute('aria-pressed', on);
   $('cmp').firstChild.textContent = on ? 'くらべるのをやめる' : 'ししおどしとくらべる'; paintHands(); fit(); peep(on);
 }
-function setMode(toWall){
-  sound.unlock(); if ((clock === wall) === toWall) return;
+function setMode(to){
+  sound.unlock(); const next = { s: watch, c: wall, m: make }[to], now = performance.now(); if (clock === next) return;
   if (ff){ clock.skip(ff.total - ff.done); ff = null; }
   if (cmp) compare(false);
-  clock = toWall ? wall : watch; quiet = true;   // ストップウォッチは裏でも進み、戻ったときに追いつく
-  if (toWall){ wall.running = wall.started = true; followWall(); } else watch.update(performance.now());
+  if (clock === make){ make.pause(now); mk = null; peep(false); }
+  clock = next; quiet = true;               // ストップウォッチは裏でも進み、戻ったときに追いつく
+  if (to === 'c'){ wall.running = wall.started = true; followWall(); } else clock.setSpeed(+document.querySelector('[name=speed]:checked').value, now);
+  if (to === 's') watch.update(now);
   quiet = false; hourDue = dayDue = false; quake = 0; floodT = moleS = null; drops.length = spill.length = 0; tubes.forEach(t => { t.u = t.knock = null; });
-  document.body.classList.toggle('wall', toWall); primeFlow(); buttons();
+  document.body.classList.toggle('wall', to === 'c'); document.body.classList.toggle('make', to === 'm');
+  primeFlow(); buttons(); if (to === 'm'){ if (!make.started) setTime(0); fit(); peep(true); }
 }
+
+/* ---- 時刻をつくるモード ----
+   つくった時刻は、0時からその時刻までの水を注いだ状態。時計と同じ計算を通すので、そこから動かすこともできる */
+$('fB').innerHTML = dialSVG('A').replace(/id="a/g, 'id="b');
+for (const k of 'SMH') $('b' + k).setAttribute('stroke', HAND[k]);
+[['h', 'H'], ['m', 'M'], ['s', 'S']].forEach(([k, c]) => document.querySelector('.step.' + k).style.setProperty('--c', HAND[c]));
+function setTime(sec){
+  const now = performance.now(), ms = (sec % 86400 + 86400) % 86400 * 1000;
+  mk = mk || { m: lv.m, h: lv.h, d: lv.d };
+  make.reset(); make.started = true; quiet = true; make.skip(ms); quiet = false; make.anchor = now;
+  hourDue = dayDue = false; quake = 0; floodT = moleS = null; drops.length = spill.length = 0; tubes.forEach(t => { t.u = t.knock = null; });
+  primeFlow(); buttons();
+}
+const madeSec = () => Math.floor(make.poured % DAY / 1000);
+const runMade = () => { mk = null; go(); }, stopMade = () => { advance(performance.now()); make.pause(performance.now()); buttons(); };
+function change(sec){                       // 児童が水の量を変えた
+  if (quiz.on && quiz.right) return; sound.unlock(); setTime(sec); if (quiz.on) say('');
+}
+const say = (t, ok) => { put('msg', t); $('msg').classList.toggle('ok', !!ok); };
+function drawMaker(dt){
+  if (mk){ const e = calm ? 1 : 1 - Math.exp(-dt * 8); mk.m += (make.minute / 1000 - mk.m) * e; mk.h += (make.hour - mk.h) * e; mk.d += (make.day - mk.d) * e; }
+  const s = madeSec(), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, hid = masked(), turn = (id, f) => $(id).setAttribute('transform', `rotate(${(f * 360).toFixed(2)} 100 100)`);
+  const unit = u => '<small>' + u + '</small>';
+  put('oh', (hid ? '？' : h) + unit('時《じ》')); put('om', (hid ? '？' : m) + unit(FUN(m))); put('os', s % 60 + unit(BYO));
+  put('ampm', (h < 12 ? `午前《ごぜん》${h}時《じ》` : `午後《ごご》${h - 12}時《じ》`) + m + FUN(m) + (h > 12 ? `（${h}時《じ》は午後《ごご》${h - 12}時《じ》）` : ''));
+  put('mrun', make.running ? '<b>とめる</b>' : '<b>この時刻《じこく》から動《うご》かす</b>');
+  $('fB').style.display = hid ? 'none' : ''; turn('bS', s % 60 / 60); turn('bM', s / 3600 % 1); turn('bH', s / 43200 % 1);
+}
+/* 問題：数字をかくし、筒の目もりを読んで時刻をつくる */
+function ask(){
+  const was = quiz.h * 60 + quiz.m, any = n => Math.floor(Math.random() * n);
+  do { quiz.h = 1 + any(12); quiz.m = quiz.lv === 1 ? 0 : quiz.lv === 2 ? 5 * (1 + any(11)) : 1 + any(59); } while (quiz.h * 60 + quiz.m === was);
+  quiz.open = quiz.right = false; setTime(0); say('筒《つつ》の目《め》もりを見《み》て、水《みず》を入《い》れよう。');
+  put('mq', `<b>${quiz.h}時《じ》${quiz.m ? quiz.m + FUN(quiz.m) : ''}</b>を つくりましょう`); put('done', '<b>できた！</b>'); $('hint').disabled = false;
+}
+function answer(){
+  sound.unlock(); if (quiz.right) return ask();
+  const s = madeSec(), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, okH = h % 12 === quiz.h % 12, okM = m === quiz.m;
+  if (okH && okM){
+    quiz.right = quiz.open = true; quiz.score++; sound.strike('minute', 0);
+    say(`せいかい！ カコーン！ これで${quiz.score}問《もん》できたよ。`, true); put('done', '<b>つぎの問題《もんだい》</b>'); $('hint').disabled = true; return;
+  }
+  const tell = (name, ok, few) => name + (ok ? 'は、ぴったり。' : few ? 'は、水《みず》がたりないよ。' : 'は、水《みず》が多《おお》すぎるよ。');
+  say(tell('時《じ》の筒《つつ》', okH, h < quiz.h) + (quiz.lv === 1 ? '' : '<br>' + tell('分《ふん》の筒《つつ》', okM, m < quiz.m)));
+}
+function setQuiz(){
+  quiz.on = document.querySelector('[name=how]:checked').value === 'quiz'; quiz.lv = +document.querySelector('[name=lv]:checked').value;
+  document.body.classList.toggle('quiz', quiz.on); document.body.classList.toggle('lv1', quiz.on && quiz.lv === 1);
+  if (quiz.on) ask(); else setTime(madeSec());
+}
+document.querySelectorAll('[name=how],[name=lv]').forEach(e => e.onchange = setQuiz);
+document.querySelectorAll('.step button').forEach(b => b.onclick = () => change(madeSec() + b.dataset.n * { h: 3600, m: 60, s: 1 }[b.dataset.u]));
+$('done').onclick = answer; $('hint').onclick = () => { quiz.open = true; $('hint').disabled = true; };
+$('mrun').onclick = () => make.running ? stopMade() : runMade();
+document.querySelectorAll('[data-see]').forEach(b => b.onclick = () => {
+  const n = new Date(), k = b.dataset.see; sound.unlock();
+  setTime(k === 'now' ? (n.getHours() * 60 + n.getMinutes()) * 60 + n.getSeconds() : k === 'hour' ? Math.floor(madeSec() / 3600) * 3600 + 3592 : k === 'mole' ? 18 * 3600 - 4 : 86400 - 8);
+  if (k !== 'now') runMade();
+});
+/* 筒の目もりにさわると、そこまで水が入る */
+let held = null;
+const spot = e => { const b = cv.getBoundingClientRect(); return [((e.clientX - b.left) * W / b.width - OX) / S, ((e.clientY - b.top) * H / b.height - OY) / S]; };
+function tubeAt(x, y){
+  return tubes.find(t => {
+    if (t === dTube && !cam || quiz.on && (t === mTube || t === hTube && quiz.lv === 1)) return false;
+    const A = world(t, 0, 0, t.rest), B = world(t, t.L, 0, t.rest), l = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / l, uy = (B[1] - A[1]) / l;
+    const along = (x - A[0]) * ux + (y - A[1]) * uy, side = Math.abs((x - A[0]) * uy - (y - A[1]) * ux); return side < t.r * 1.5 && along > -t.r && along < l + t.r;
+  });
+}
+function fillTo(t, y){
+  let best = 0, gap = 1e9; const top = t === dTube ? 23 : 59;
+  for (let i = 0; i <= top; i++){ const d = Math.abs(surface(t, i / t.n, t.rest) - y); if (d < gap){ gap = d; best = i; } }
+  const s = madeSec(), p = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60]; p[t === dTube ? 0 : t === hTube ? 1 : 2] = best;
+  const to = p[0] * 3600 + p[1] * 60 + p[2]; if (to !== s || make.running) change(to);
+}
+cv.addEventListener('pointerdown', e => { if (clock !== make || cam !== camTo) return; const [x, y] = spot(e); held = tubeAt(x, y); if (held){ cv.setPointerCapture(e.pointerId); fillTo(held, y); } });
+cv.addEventListener('pointermove', e => { if (held) fillTo(held, spot(e)[1]); });
+for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, () => { held = null; });
+cv.addEventListener('touchstart', e => { if (clock === make && tubeAt(...spot(e.touches[0]))) e.preventDefault(); }, { passive: false });   // 筒の上では画面を動かさない
 let prev = performance.now();
 function advance(now){                      // 時間の計算（描画とは独立）
   const dt = clamp((now - prev) / 1000, 0, 60); prev = now;
@@ -1390,7 +1537,7 @@ function advance(now){                      // 時間の計算（描画とは独
   const d = clock.running ? Math.min(dt, .05) : 0; live += d; moveFlow(d); return d;
 }
 function frame(){
-  const n = performance.now(), d = advance(n); readout(); if (garden){ moveCam(Math.min(.05, (n - camAt) / 1000)); camAt = n; draw(d); if (clock === wall) drawDials(); } requestAnimationFrame(frame);
+  const n = performance.now(), wait = (n - camAt) / 1000, d = advance(n); readout(); if (garden){ moveCam(Math.min(.05, (n - camAt) / 1000)); camAt = n; if (clock === make) drawMaker(d || Math.min(.05, wait)); draw(d); if (clock === wall) drawDials(); } requestAnimationFrame(frame);
 }
 /* 別のタブやウインドウの裏にいる間も、実時刻から計算して音を鳴らす。裏ではタイマーが1秒おきになるので、チャプンは少し先まで予約する */
 const inBack = () => {
@@ -1404,7 +1551,7 @@ setInterval(inBack, 1000); document.addEventListener('visibilitychange', inBack)
 const go = () => { sound.unlock(); advance(performance.now()); if (!clock.started) primeFlow(); clock.start(performance.now()); buttons(); };
 $('start').onclick = $('resume').onclick = go;
 $('pause').onclick = () => { advance(performance.now()); clock.pause(performance.now()); buttons(); };
-document.querySelectorAll('[name=mode]').forEach(e => e.onchange = () => setMode(e.value === 'c'));
+document.querySelectorAll('[name=mode]').forEach(e => e.onchange = () => setMode(e.value));
 $('cmp').onclick = () => compare(!cmp);
 $('peep').onclick = () => peep(!camTo);
 $('ff').onclick = () => {
@@ -1435,7 +1582,7 @@ function fit(){
   W = cv.width = w; H = cv.height = h;
   narrow = matchMedia('(max-width:820px),(max-aspect-ratio:11/10)').matches;
   CN = frameBox(narrow ? [285, -30, 1500, 940] : [40, 0, 1830, 900]);
-  CD = frameBox(narrow ? cmp ? [285, 0, 1500, 1740] : [330, 430, 1400, 1310] : [-clamp((W / H * 1740 - 1800) / 2, 0, 230), 0, 1800, 1740]); useCam(CN);
+  CD = frameBox(narrow ? cmp || clock === make ? [285, 0, 1500, 1740] : [330, 430, 1400, 1310] : [-clamp((W / H * 1740 - 1800) / 2, 0, 230), 0, 1800, 1740]); useCam(CN);
   spout = [world(mTube, mTube.M, 0, mTube.rest)[0] + 30, 108];
   if (!FLOW.parcels.length) primeFlow();
   garden = paintGarden(); paintWheel(); edgeArt = sprite(780, 740, 770, 190, pondEdge); paintSkin(mTube); paintSkin(hTube); useCam(CD); paintSkin(dTube); useCam(CN);
@@ -1443,7 +1590,7 @@ function fit(){
   camAt = performance.now(); moveCam(0); draw(0);
 }
 const ro = new ResizeObserver(fit); ro.observe(cv);
-window.shishi = { WaterClock, get clock(){ return clock; }, mTube, hTube, dTube, sound, drops, FLOW, depthAt, runLen, SEC, lv, pool, spill, angle, peep, paint: () => { cellar = null; const t = performance.now(); paintCellar(); return performance.now() - t; } };   // 動作確認用
+window.shishi = { WaterClock, get clock(){ return clock; }, mTube, hTube, dTube, sound, drops, FLOW, depthAt, runLen, SEC, lv, pool, spill, quiz, angle, peep, paint: () => { cellar = null; const t = performance.now(); paintCellar(); return performance.now() - t; } };   // 動作確認用
 const h = window.claude && window.claude.hot;                 // 公開ページの更新時に時刻を引き継ぐ
 const boot = d => { if (d && d.poured){ clock.pour(d.poured); clock.base = clock.poured; clock.started = true; tubes.forEach(t => { t.u = null; }); } fit(); buttons(); requestAnimationFrame(frame); };
 if (h && h.snapshot) h.snapshot(() => ({ poured: watch.poured }));
