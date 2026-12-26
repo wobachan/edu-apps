@@ -14,11 +14,11 @@ body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 var(--minc
 .app{position:relative;display:flex;flex-direction:column;height:100%;min-height:540px}
 .stage{flex:1;position:relative;min-height:0}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.info{position:absolute;left:clamp(18px,2.6vw,48px);top:clamp(12px,2.6vh,30px);text-shadow:0 1px 4px #0b120dcc;pointer-events:none}
+.info{position:absolute;left:clamp(18px,2.6vw,48px);top:clamp(12px,2.6vh,30px);text-shadow:0 1px 3px #0b120d,0 0 9px #0b120d,0 0 18px #0b120dcc;pointer-events:none}
 h1{margin:0;font-size:clamp(17px,1.5vw,24px);font-weight:600;line-height:1.2}
 .time{margin:clamp(2px,.8vh,10px) 0 0;font-size:clamp(26px,3.3vw,52px);line-height:1.15;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.time small{font-size:.42em;font-weight:400}
-.time .cap{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.time span:not(.cap){letter-spacing:.05em}.time small{font-size:.42em;font-weight:400;margin:0 .42em 0 .16em}.time small:last-child{margin-right:0}
+.time .cap{display:block;font-size:14px;font-weight:400}
 table{border-collapse:collapse;margin-top:clamp(4px,1.4vh,14px);font-size:clamp(13px,1.1vw,17px);font-variant-numeric:tabular-nums}
 th,td{padding:clamp(1px,.5vh,5px) 0 clamp(1px,.5vh,5px) clamp(16px,1.8vw,30px);text-align:right;font-weight:400;white-space:nowrap}
 tbody th,tbody td{padding-top:clamp(3px,.7vh,7px)}
@@ -78,14 +78,17 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
 .maker p{margin:0;font-size:16px;line-height:1.9;color:var(--soft)}
 .maker .q{font-size:21px;font-weight:600;line-height:1.75;color:var(--ink)}
 .maker .q span{white-space:nowrap;display:inline-block}
-.maker .q b{font:700 32px/1.6 "BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Noto Sans JP",sans-serif;letter-spacing:.14em;color:#ffe08a}.maker .q rt{letter-spacing:0}
-.maker .msg{min-height:3.8em;text-align:center;color:var(--ink)}.maker .msg.ok{color:#ffe08a;font-weight:600;font-size:18px}
+.made b,.maker .q b{font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Noto Sans JP",sans-serif;font-weight:700;letter-spacing:.04em}.made rt{letter-spacing:0}
+.maker .q b{font-size:32px;line-height:1.6;letter-spacing:.14em;color:#ffe08a}.maker .q rt{letter-spacing:0}
+.maker .msg{min-height:3.8em;text-align:center;color:var(--ink)}.maker .msg.ok{color:#ffe08a;font-weight:600;font-size:26px;line-height:61px;min-height:61px}
 .setter{display:grid;grid-template-columns:minmax(0,230px) 64px;grid-template-rows:auto 96px auto;justify-content:center;align-content:center;align-items:center;row-gap:8px}
 .setter figure{grid-row:1/4;margin:0}.setter button{padding:0;font-size:26px;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .setter button:active{background:#e6e0c6;color:#1a241c}
 #knob{height:96px;display:block;width:64px;cursor:ns-resize;touch-action:none;border-radius:8px}#knob:focus-visible{outline:3px solid #9fd2e6;outline-offset:2px}
+.work{display:flex;flex-direction:column;gap:12px}
 .made{text-align:center;font-variant-numeric:tabular-nums}.made b{display:block;font-size:30px;line-height:1.5;color:var(--ink)}
 .see{display:grid;grid-template-columns:1fr 1fr;gap:8px}.see button{padding:0 4px;font-size:15px}
+.see button:first-child{grid-column:1/-1}
 .maker figure{display:block}.maker figure svg{max-width:none;margin:0}
 .make canvas{cursor:pointer}
 @media (min-width:821px) and (min-aspect-ratio:11/10){
@@ -98,8 +101,8 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
 }
 @media (max-width:820px),(max-aspect-ratio:11/10){
   .wall .app{min-height:100%}
-  .cmp .scene,.make .scene{aspect-ratio:1500/1740}
-  .make .stage{display:contents}.make .scene{position:sticky;top:0;z-index:3;max-height:46vh;flex:none}.make .maker{order:3;overflow:visible}.make .bar{order:4}   /* 筒を見ながらボタンを押せるように、絵を上に残す */.cmp table{display:none}   /* くらべるときは3本の筒と時計を続けて見せる */
+  .cmp .scene{aspect-ratio:1500/1740}
+  .cmp table{display:none}   /* くらべるときは3本の筒と時計を続けて見せる */
   .modes label{flex:0 1 auto}
   .app{height:auto;min-height:100%}
   .stage{display:flex;flex-direction:column;flex:none}
@@ -113,8 +116,33 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
   .deep table{font-size:14px}.deep th,.deep td{padding-left:8px}.deep tr>:first-child{padding-left:0}
 }
 @media (min-width:821px) and (max-width:1050px){.info{left:10px}th,td{padding-left:8px}}
+/* たての画面の「時刻をつくる」：絵・時計・答えのことば・ボタンを1画面におさめ、残りの高さを絵に使う */
+@media (max-width:820px),(max-aspect-ratio:11/10){
+  .make .app{min-height:100vh;min-height:100svh}
+  .make .stage{display:contents}.make .scene{flex:1 1 158px;min-height:158px;aspect-ratio:auto}
+  .make .maker{order:3;flex:none;gap:8px;padding:10px 16px 12px;overflow:visible}.make .bar{order:4;position:absolute;top:100%;left:0;width:100%}
+  .maker button,.maker .set label span{min-height:44px}
+  .maker .q{font-size:18px;line-height:1.5;text-align:center}.maker .q b{font-size:27px;line-height:1.5}.maker .free:is(p){font-size:15px;line-height:1.7;text-align:center}
+  .work{display:grid;grid-template:"dial made" 1fr "dial push" auto "msg msg" auto/calc(var(--c) + 60px) minmax(0,220px);--c:clamp(132px,36vw,176px);gap:8px 12px;justify-content:center;align-items:center}
+  .setter{grid-area:dial;grid-template-columns:var(--c) 54px;grid-template-rows:44px 72px 44px;gap:5px 6px}
+  #knob{width:54px;height:72px}
+  .made{grid-area:made;align-self:center}.made b{font-size:25px;letter-spacing:0;white-space:nowrap}.maker .made{font-size:14px}
+  #mrun,.work .set{grid-area:push}#mrun span{display:inline-block;white-space:nowrap}#mrun{white-space:normal;line-height:1.7;min-height:64px;padding:2px 6px}.work .set{flex-direction:column}
+  .maker .msg{grid-area:msg;font-size:15px;line-height:1.7;min-height:3.4em}.maker .msg.ok{font-size:24px;line-height:51px;min-height:51px}
+  .see{grid-template-columns:repeat(3,1fr)}.see button{font-size:clamp(12px,3.4vw,14px);padding:0}.see button:first-child{grid-column:auto}
+}
+@media (max-width:820px) and (max-height:700px),(max-aspect-ratio:11/10) and (max-height:700px){.make .head{display:none}}
+@media (min-width:481px) and (max-width:820px) and (min-height:800px),(min-width:481px) and (max-aspect-ratio:11/10) and (min-height:800px),(max-width:480px) and (min-height:960px){.make .bar{position:static}}
+/* 横長で低い画面 */
+@media (min-width:821px) and (min-aspect-ratio:11/10) and (max-height:799px){
+  .make .app{min-height:640px}.make .maker{gap:7px;padding-block:8px}.make .bar{padding-block:8px}
+  .maker .set label span,.maker button{min-height:42px}.work{gap:7px}.setter{grid-template-columns:172px 60px;grid-template-rows:42px 80px 42px;row-gap:4px}#knob{width:60px;height:80px}
+  .maker .q{font-size:18px;line-height:1.45}.maker .q b{font-size:27px;line-height:1.5}.made b{font-size:26px;line-height:1.4}.maker .made{line-height:1.6;font-size:14px}
+  .maker .msg{font-size:15px;line-height:1.7;min-height:3.4em}.maker .msg.ok{font-size:24px;line-height:51px;min-height:51px}
+}
 @media (max-width:480px){
   .sndp input{width:108px}.sndp small{letter-spacing:-.03em}
+  .koyomi span{white-space:normal;text-align:center}
   .modes i{display:none}.modes label span{font-size:15px}
   .modes label:first-of-type{flex:1.5}
   .wall .dials{gap:6px;padding-inline:8px}figure{font-size:14px}figcaption>span,.pair>span{display:block;padding:0}.pair{margin-top:6px}
@@ -164,6 +192,7 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
     </fieldset>
     <p class="q ask" id="mq" aria-live="polite"></p>
     <p class="free">ダイヤルを<ruby>回<rt>まわ</rt></ruby>して、<ruby>時計<rt>とけい</rt></ruby>の<ruby>針<rt>はり</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かそう。</p>
+    <div class="work">
     <div class="setter">
       <figure id="fB"></figure>
       <button id="fwd" aria-label="針を進める">↑</button>
@@ -172,14 +201,14 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
     </div>
     <p class="made" id="made"></p>
     <button id="mrun" class="go free"></button>
+    <p class="msg ask" id="msg" aria-live="polite"></p>
+    <div class="set ask"><button id="hint"><b><ruby>数字<rt>すうじ</rt></ruby>を<ruby>見<rt>み</rt></ruby>る</b></button><button id="done" class="go"><b>できた！</b></button></div>
+    </div>
     <div class="see free">
       <button data-see="now"><b><ruby>今<rt>いま</rt></ruby>の<ruby>時刻<rt>じこく</rt></ruby></b></button>
-      <button data-see="hour"><b>1<ruby>時間<rt>じかん</rt></ruby>の<ruby>直前<rt>ちょくぜん</rt></ruby></b></button>
       <button data-see="mole"><b>モグラのお<ruby>出<rt>で</rt></ruby>かけ</b></button>
       <button data-see="day"><b>24<ruby>時<rt>じ</rt></ruby>の<ruby>直前<rt>ちょくぜん</rt></ruby></b></button>
     </div>
-    <p class="msg ask" id="msg" aria-live="polite"></p>
-    <div class="set ask"><button id="hint"><b><ruby>数字<rt>すうじ</rt></ruby>を<ruby>見<rt>み</rt></ruby>る</b></button><button id="done" class="go"><b>できた！</b></button></div>
   </section>
   <section class="bar" aria-label="操作パネル">
     <div class="set sw">
@@ -1581,7 +1610,7 @@ const tipped = (hourTipped, last, dayTipped) => {
 };
 const watch = new WaterClock(tipped), wall = new WaterClock(tipped), make = new WaterClock(tipped);   // ストップウォッチ用、時計用、時刻をつくる用
 let mk = null;                              // 時刻をつくったとき、水位がすべるように変わる途中の値
-const quiz = { on: false, lv: 1, h: 0, m: 0, open: false, right: false, score: 0 };
+const quiz = { on: false, lv: 1, h: 0, m: 0, open: false, right: false };
 const masked = () => clock === make && quiz.on && !quiz.open;   // 問題の間は、数字を見せずに目もりを読ませる
 let clock = watch;                          // いま画面に出している方
 /* 時計モード：今日の0時から今までの水を注いだ状態にし、以後はパソコンの時刻との差だけを注ぐ */
@@ -1721,7 +1750,7 @@ function drawMaker(dt){
   if (move || !$('knob').firstChild) drawKnob(knobTurn += move / stepSec() * 14);
   put('made', hid ? '<b>？時《じ》？分《ふん》</b>&nbsp;' : `<b>${h}時《じ》${m}${FUN(m)}</b>` + (h < 12 ? `午前《ごぜん》${h}` : `午後《ごご》${h - 12}`) + '時《じ》' + m + FUN(m));
   const now = h * 60 + m; if (now !== knobAt){ knobAt = now; $('knob').setAttribute('aria-valuenow', now); }
-  put('mrun', make.running ? '<b>とめる</b>' : '<b>この時刻《じこく》から動《うご》かす</b>');
+  put('mrun', make.running ? '<b>とめる</b>' : '<b><span>この時刻《じこく》から</span><span>動《うご》かす</span></b>');
   $('bS').style.display = s % 60 || make.running ? '' : 'none'; turn('bS', s % 60 / 60); turn('bM', hand / 3600); turn('bH', hand / 43200);
 }
 /* 時計の右のダイヤル。↑を押すと上へ回って針が進み、↓を押すと下へ回って針がもどる。押し続けるとだんだん速くなる */
@@ -1757,8 +1786,8 @@ function answer(){
   sound.unlock(); if (quiz.right) return ask();
   const s = madeSec(), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, okH = h % 12 === quiz.h % 12, okM = m === quiz.m;
   if (okH && okM){
-    quiz.right = quiz.open = true; quiz.score++; sound.strike('minute', 0);
-    say(`せいかい！ カコーン！<br>これで${quiz.score}問《もん》できたよ。`, true); put('done', '<b>つぎの問題《もんだい》</b>'); $('hint').disabled = true; return;
+    quiz.right = quiz.open = true; sound.strike('minute', 0);
+    say('正解《せいかい》！', true); put('done', '<b>つぎの問題《もんだい》</b>'); $('hint').disabled = true; return;
   }
   // 近いほうへ回すように伝える。5分ごと・1分ごとでは、長い針が合っているかも知らせる
   const gap = ((quiz.h * 60 + quiz.m - h * 60 - m) % 720 + 720) % 720;
@@ -1774,7 +1803,7 @@ $('done').onclick = answer; $('hint').onclick = () => { quiz.open = true; $('hin
 $('mrun').onclick = () => make.running ? stopMade() : runMade();
 document.querySelectorAll('[data-see]').forEach(b => b.onclick = () => {
   const n = new Date(), k = b.dataset.see; sound.unlock();
-  setTime(k === 'now' ? (n.getHours() * 60 + n.getMinutes()) * 60 + n.getSeconds() : k === 'hour' ? Math.floor(madeSec() / 3600) * 3600 + 3592 : k === 'mole' ? 18 * 3600 - 4 : 86400 - 8);
+  setTime(k === 'now' ? (n.getHours() * 60 + n.getMinutes()) * 60 + n.getSeconds() : k === 'mole' ? 18 * 3600 - 4 : 86400 - 8);
   if (k !== 'now') runMade();
 });
 /* 筒の目もりにさわると、そこまで水が入る */
