@@ -63,7 +63,7 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
 }
 @media (max-width:820px),(max-aspect-ratio:11/10){
   .wall .app{min-height:100%}
-  .cmp .scene{aspect-ratio:1400/1690}.cmp table{display:none}   /* くらべるときは3本の筒と時計を続けて見せる */
+  .cmp .scene{aspect-ratio:1500/1740}.cmp table{display:none}   /* くらべるときは3本の筒と時計を続けて見せる */
   .modes label{flex:0 1 auto}
   .app{height:auto;min-height:100%}
   .stage{display:flex;flex-direction:column;flex:none}
@@ -71,7 +71,7 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
   .head{order:0;padding:14px 16px 12px;display:flex;justify-content:space-between;align-items:end;gap:12px}
   .time{margin:0;font-size:clamp(25px,6.6vw,44px);text-align:right}
   h1{font-size:clamp(16px,4.4vw,24px)}
-  .scene{order:1;position:relative;width:100%;aspect-ratio:1125/860}
+  .scene{order:1;position:relative;width:100%;aspect-ratio:1500/940}
   table{order:2;margin:10px 16px 0;width:calc(100% - 32px);font-size:15px}
   th,td{padding-block:6px}
   .deep table{font-size:14px}.deep th,.deep td{padding-left:8px}.deep tr>:first-child{padding-left:0}
@@ -103,7 +103,6 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
         <thead><tr><th><span class="sr">項目</span></th><th><ruby>秒<rt>びょう</rt></ruby>の<ruby>筒<rt>つつ</rt></ruby></th><th><ruby>分<rt>ふん</rt></ruby>の<ruby>筒<rt>つつ</rt></ruby></th><th class="day"><ruby>時<rt>じ</rt></ruby>の<ruby>筒<rt>つつ</rt></ruby></th></tr></thead>
         <tbody>
           <tr><th><ruby>現在<rt>げんざい</rt></ruby>の<ruby>水位<rt>すいい</rt></ruby></th><td id="mLv"></td><td id="hLv"></td><td class="day" id="dLv"></td></tr>
-          <tr><th><ruby>次<rt>つぎ</rt></ruby>に<ruby>傾<rt>かたむ</rt></ruby>くまで</th><td id="mRest"></td><td id="hRest"></td><td class="day" id="dRest"></td></tr>
           <tr><th><ruby>傾<rt>かたむ</rt></ruby>いた<ruby>回数<rt>かいすう</rt></ruby></th><td id="mCnt"></td><td id="hCnt"></td><td class="day" id="dCnt"></td></tr>
         </tbody>
       </table>
@@ -341,8 +340,10 @@ function surface(t, f, a){
    ============================================================ */
 const cv = document.getElementById('cv'), cx = cv.getContext('2d');
 let W = 0, H = 0, S = 1, OX = 0, OY = 0, V = {}, garden = null, narrow = false;
-const postX = 1540; let spout = [0, 0];
-const CANAL = { x0: 1500, y0: 829, y1: 866 }, RISE = { y0: 156, y1: 853, w: 18 };   // 水路と、水が上る竹の窓
+let spout = [0, 0];
+const CANAL = { x0: 1430, y0: 713, y1: 746 }, SLOPE = -.035;      // 右から左へ流れる水路と、樋の傾き
+/* 揚水水車：流れに押されて回り、縁の竹筒が水をすくって上の樋へ注ぐ */
+const WHEEL = { x: 1690, y: 376, r: 352, n: 16, d: 84, w: 24, lean: -99, dip: 727 };
 let seed = 1;
 const rnd = (a = 1, b) => { seed = (seed * 16807) % 2147483647; const v = seed / 2147483647; return b === undefined ? v * a : a + v * (b - a); };
 const layer = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
@@ -400,6 +401,100 @@ function culm(g, x, y0, y1, w, cols, gap, lean = 0){   // 縦の竹
     g.fillStyle = 'rgba(20,28,12,.5)'; g.fillRect(X(y) - w * .54, y, w * 1.08, Math.max(1.2, w * .07));
     g.fillStyle = 'rgba(240,240,190,.4)'; g.fillRect(X(y) - w * .56, y - Math.max(1.5, w * .11), w * 1.12, Math.max(1.2, w * .09));
   }
+}
+const poly = (g, ...p) => { g.beginPath(); p.forEach(q => g.lineTo(...q)); g.closePath(); g.fill(); };
+/* 水車と、その手前にくる樋・脚は、一度だけ描いておき毎フレーム重ねる */
+/* 水の量は時計の速さに比例させる。
+   水車がくむ量 = 竹筒1本の水 fill × 回る速さ turn。10倍速では 2.25×4.44=10倍、60倍速では 2.25×26.7=60倍。
+   樋と落ちる水は、断面積（幅の2乗）× 流れの速さ が同じ倍率になる */
+const FLOW = { fill: .2, turn: .24, phi: 0, run: 0, canal: 0, wide: 1 };
+const flowFor = f => { const fill = f > 1 ? .45 : .2; return { fill, turn: .24 * f * .2 / fill, wide: f ** .35, pace: f ** .3 }; };
+function moveFlow(d){
+  const q = flowFor(ff ? 60 : clock.speed), e = Math.min(1, d * 6);
+  FLOW.fill += (q.fill - FLOW.fill) * e; FLOW.turn += (q.turn - FLOW.turn) * e; FLOW.wide += (q.wide - FLOW.wide) * e;
+  FLOW.phi += d * FLOW.turn; FLOW.canal += d * 110 * FLOW.turn / .24; FLOW.run += d * q.pace;
+}
+let wheelArt = null, tubeArt = null, frontArt = null;
+function sprite(x, y, w, h, draw){ const k = S * 1.1, c = layer(w * k, h * k), g = c.getContext('2d'); g.scale(k, k); g.translate(-x, -y); draw(g); return { c, x, y, w, h }; }
+const stamp = (g, a) => g.drawImage(a.c, a.x, a.y, a.w, a.h);
+function paintWheel(){
+  const { x, y, r, n, d, w } = WHEEL, R = r + 30, st = TAU / n;
+  wheelArt = sprite(-R, -R, 2 * R, 2 * R, g => {
+    for (let i = 0; i < n; i++){                // 水を受ける羽根板
+      g.save(); g.rotate((i + .5) * st); g.fillStyle = grad(g, 0, -r - 24, 0, -r + 44, '#8f744b', '#5d4829'); g.fillRect(-4, -r - 24, 8, 68); g.fillStyle = '#d8c08a66'; g.fillRect(-4, -r - 24, 2, 68); g.restore();
+    }
+    for (let i = 0; i < 8; i++){                // 輻（や）
+      g.save(); g.rotate(i * TAU / 8 + st / 4); g.fillStyle = grad(g, -7, 0, 7, 0, '#4a3821', '#a88a58', '#6d552f'); g.fillRect(-6, -r + 6, 12, r - 16); g.fillStyle = '#2a1f1244'; g.fillRect(-1, -r + 6, 1.4, r - 16); g.restore();
+    }
+    for (const [q, lw] of [[r - 8, 15], [r - 74, 10]]){   // 輪
+      g.strokeStyle = '#3b2c19'; g.lineWidth = lw + 4; g.beginPath(); g.arc(0, 0, q, 0, TAU); g.stroke();
+      g.strokeStyle = '#94784a'; g.lineWidth = lw; g.stroke(); g.strokeStyle = '#c4a66f88'; g.lineWidth = lw * .28; g.beginPath(); g.arc(0, 0, q + lw * .22, 0, TAU); g.stroke();
+      g.strokeStyle = '#2a1f1288'; g.lineWidth = 1.6; for (let i = 0; i < 16; i++){ g.save(); g.rotate(i * st + st / 2); g.beginPath(); g.moveTo(0, -q - lw / 2); g.lineTo(0, -q + lw / 2); g.stroke(); g.restore(); }
+    }
+    g.fillStyle = '#3b2c19'; g.beginPath(); g.arc(0, 0, 40, 0, TAU); g.fill(); g.fillStyle = '#8a6f43'; g.beginPath(); g.arc(0, 0, 35, 0, TAU); g.fill();
+  });
+  tubeArt = sprite(-w / 2 - 6, -d / 2 - 6, w + 12, d + 12, g => {   // すくう竹筒（窓から中の水が見える）
+    g.fillStyle = grad(g, -w / 2, 0, w / 2, 0, '#5a6a2c', '#c0c87c', '#8d9748', '#4a5624'); g.beginPath(); g.rect(-w / 2 - 3, -d / 2, w + 6, d + 3); g.rect(-w / 2 + 3, -d / 2 - 1, w - 6, d - 5); g.fill('evenodd');
+    g.strokeStyle = '#f2e8b6'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-w / 2 + 2.4, -d / 2); g.lineTo(-w / 2 + 2.4, d / 2 - 5); g.lineTo(w / 2 - 2.4, d / 2 - 5); g.lineTo(w / 2 - 2.4, -d / 2); g.stroke();
+    g.fillStyle = '#2b2a1c'; g.fillRect(-w / 2 - 4, 8, w + 8, 3); g.fillRect(-w / 2 - 4, 13, w + 8, 3);
+  });
+  frontArt = sprite(1080, 40, 700, 760, g => {
+    const [sx, sy] = spout, ex = 1722, slope = SLOPE, ty = x => sy + (x - sx) * slope;
+    for (const q of [-58, 58]){ g.fillStyle = '#0a120c55'; g.beginPath(); g.ellipse(x + q, 786, 24, 6, 0, 0, TAU); g.fill(); g.fillStyle = grad(g, x, y, x + q, 786, '#7d643c', '#a58a58', '#6f5833'); poly(g, [x - 9 + q * .08, y - 6], [x + 9 + q * .08, y - 6], [x + q + 11, 786], [x + q - 11, 786]); }
+    g.fillStyle = '#6d552f'; g.fillRect(x - 46, 640, 92, 13); g.fillStyle = '#c4a66f66'; g.fillRect(x - 46, 640, 92, 3);
+    g.fillStyle = '#d8c89a'; g.beginPath(); g.arc(x, y, 15, 0, TAU); g.fill(); g.strokeStyle = '#3a2d1c'; g.lineWidth = 4; g.stroke();
+    g.fillStyle = '#0a120c55'; g.beginPath(); g.ellipse(1506, 792, 26, 6, 0, 0, TAU); g.fill();
+    culm(g, 1506, ty(1506) + 8, 792, 22, ['#4d5426', '#a9a65c', '#d6cf8d', '#8b8845', '#474a22'], 96);   // 樋を支える竹
+    g.save(); g.fillStyle = grad(g, 0, sy - 22, 0, sy + 20, '#8b8845', '#4d5426'); g.beginPath(); g.moveTo(sx + 6, ty(sx) - 9); g.lineTo(ex, ty(ex) - 9); g.lineTo(ex, ty(ex) + 4); g.lineTo(sx, ty(sx) + 4); g.fill();
+  g.fillStyle = grad(g, 0, sy - 20, 0, sy + 4, '#9fd4e6', '#4a9cbd'); g.beginPath(); g.moveTo(sx + 5, ty(sx) - 5); g.lineTo(ex, ty(ex) - 5); g.lineTo(ex, ty(ex) + 5); g.lineTo(sx, ty(sx) + 5); g.fill();
+  g.translate(sx, sy); g.rotate(Math.atan(slope)); const len = ex - sx;
+  g.fillStyle = grad(g, 0, 1, 0, 27, '#e0d998', '#b9b465', '#77773a', '#3a3f1e'); g.beginPath(); g.moveTo(-4, 2); g.lineTo(len, 2); g.lineTo(len, 25); g.lineTo(14, 27); g.quadraticCurveTo(0, 20, -4, 2); g.fill();
+  seed = 12; for (let i = 0; i < 90; i++){ g.fillStyle = `rgba(${rnd() < .5 ? '40,44,16' : '245,240,180'},${rnd(.06, .2)})`; g.fillRect(rnd(len - 90), rnd(3, 25), rnd(20, 90), .9); }
+  for (let x = 70; x < len - 30; x += 128){ g.fillStyle = '#2c3115aa'; g.fillRect(x, 1, 2.5, 26); g.fillStyle = '#efe8b0aa'; g.fillRect(x - 4, 1, 3.5, 26); }
+  g.restore();
+    g.fillStyle = '#5d6630'; g.fillRect(ex - 7, ty(ex) - 14, 9, 38); g.fillStyle = '#e0d998'; g.fillRect(ex - 7, ty(ex) - 14, 2.5, 38);
+    g.strokeStyle = '#2b2a1c'; g.lineWidth = 3;   // 縄
+    for (let i = 0; i < 5; i++){ g.beginPath(); g.moveTo(1492, ty(1506) + 6 + i * 4); g.lineTo(1520, ty(1506) + 3 + i * 4); g.stroke(); }
+  });
+}
+/* 竹筒の中の水：傾き a（ラジアン）の長方形に、面積 fill ぶんの水平な水面を作る。口より上には残れない */
+function scoop(cx0, cy0, a){
+  const { d, w } = WHEEL, fill = FLOW.fill, u = [Math.sin(a), -Math.cos(a)], v = [Math.cos(a), Math.sin(a)];
+  const q = (p, k) => [cx0 + u[0] * p * d / 2 + v[0] * k * w / 2, cy0 + u[1] * p * d / 2 + v[1] * k * w / 2], P = [q(1, -1), q(1, 1), q(-1, 1), q(-1, -1)];
+  const lip = P[0][1] > P[1][1] ? P[0] : P[1];
+  const below = y => { const o = []; P.forEach((A, i) => { const B = P[(i + 1) % 4], ia = A[1] >= y, ib = B[1] >= y; if (ia) o.push(A); if (ia !== ib){ const k = (y - A[1]) / (B[1] - A[1]); o.push([A[0] + (B[0] - A[0]) * k, y]); } }); return o; };
+  const area = o => { let t = 0; o.forEach((A, i) => { const B = o[(i + 1) % o.length]; t += A[0] * B[1] - B[0] * A[1]; }); return Math.abs(t) / 2 / (d * w); };
+  const hold = area(below(lip[1])), want = Math.min(fill, hold);
+  let lo = Math.min(...P.map(e => e[1])), hi = Math.max(...P.map(e => e[1])); for (let i = 0; i < 12; i++){ const m = (lo + hi) / 2; area(below(m)) > want ? lo = m : hi = m; }
+  return { lip, water: want > .015 ? below(hi) : [], hold };
+}
+function drawWheel(g, dt, on){
+  const { x, y, r, n, d, w, lean, dip } = WHEEL, fill = FLOW.fill, st = TAU / n, phi = FLOW.phi, sty = q => spout[1] + (q - spout[0]) * SLOPE - 4;
+  g.save(); g.beginPath(); g.rect(x - 460, y - 460, 920, dip - y + 460); g.clip();       // 水面より下は隠れる
+  g.save(); g.translate(x, y); g.rotate(phi % TAU); stamp(g, wheelArt); g.restore();
+  const pour = [];
+  for (let i = 0; i < n; i++){
+    let th = (phi + i * st) % TAU; if (th > Math.PI) th -= TAU;                           // 真上が 0、時計回り
+    const a = th - lean * Math.PI / 180, X = x + Math.sin(th) * r, Y = y - Math.cos(th) * r;
+    g.save(); g.translate(X, Y); g.rotate(a); g.fillStyle = '#2b2a16'; g.fillRect(-w / 2 + 1, -d / 2, w - 2, d - 3); g.restore();
+    if (th < 0){                                                                          // 左側：すくった水を運び上げる
+      const q = scoop(X, Y, a);
+      if (q.water.length > 2){ g.fillStyle = '#5db3d8'; poly(g, ...q.water); g.strokeStyle = '#ecfbff'; g.lineWidth = 1.6; const ys = Math.min(...q.water.map(e => e[1])), xs = q.water.filter(e => e[1] < ys + .5).map(e => e[0]); g.beginPath(); g.moveTo(Math.min(...xs), ys); g.lineTo(Math.max(...xs), ys); g.stroke(); }
+      if (q.hold < fill && q.hold > .02 && th > -1) pour.push([q.lip, q.hold / fill]);
+    }
+    g.save(); g.translate(X, Y); g.rotate(a); stamp(g, tubeArt); g.restore();
+  }
+  g.restore();
+  if (FLOW.turn > 4){ pour.length = 0; pour.push([[1640, 48], .5]); }                     // 速いときは切れ目なくつながって見える
+  if (on) for (const [[px, py], f] of pour){                                             // 樋へ注ぐ
+    const pts = [], wd = (4 + 6 * Math.sin(Math.min(1, f * 1.15) * Math.PI) ** .6) * FLOW.wide; let ex = px, ey = py;
+    for (let t = 0; t < .6; t += .02){ ex = px + 26 * t; ey = Math.min(py + 20 * t + 700 * t * t, sty(ex)); pts.push([ex, ey, wd * (1 - t * .6)]); if (ey >= sty(ex)) break; }
+    ribbon(pts, 'rgba(130,204,236,.85)', [-.15, .2]);
+    if (dt && Math.random() < dt * 20 * FLOW.wide) splash(ex, ey, 1, 70, 1560, 1700, .9);
+  }
+  stamp(g, frontArt);
+  // 水面との境の泡
+  if (on) for (const [q, k] of [[x - 86, 0], [x + 86, 1], [x, 2]]) for (let i = 0; i < 2; i++){ const e = (live * .8 + i / 2 + k * .3) % 1; g.strokeStyle = `rgba(240,252,255,${.75 * (1 - e)})`; g.lineWidth = 2; g.beginPath(); g.ellipse(q - e * 26, dip + 3, 14 + e * 30, 2 + e * 4, 0, 0, TAU); g.stroke(); }
 }
 function maple(g, x, y, s, rot, col){
   g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s * .82); g.fillStyle = col; g.beginPath();
@@ -471,10 +566,17 @@ function paintGarden(deep){
   lantern(g, 210, 716, 1.0);
   rock(g, 90, 752, 190, 78, 311, .7); rock(g, 318, 736, 96, 40, 312, .6);
   // 石組み（秒の筒の台）
-  rock(g, 1500, 742, 280, 190, 21, .7); rock(g, 1325, 745, 270, 168, 22, .5);
+  const C = CANAL;
+  g.fillStyle = '#1b2620'; g.fillRect(C.x0, C.y0 - 6, 4000, C.y1 - C.y0 + 14);
+  g.fillStyle = grad(g, 0, C.y0, 0, C.y1, '#2f6b7c', '#4f9db8', '#86c6d8'); g.fillRect(C.x0, C.y0, 4000, C.y1 - C.y0);
+  for (let x = C.x0 + 10; x < x1 + 60; x += 50) rock(g, x, C.y0 + 2, 60, 17, 800 + x | 0, .35);
+  g.fillStyle = '#3a2d1c'; for (const d of [-52, 52]) poly(g, [WHEEL.x - 7, WHEEL.y], [WHEEL.x + 7, WHEEL.y], [WHEEL.x + d + 9, 708], [WHEEL.x + d - 9, 708]);   // 奥の脚
+  for (let x = C.x0 + 34; x < x1 + 60; x += 58) rock(g, x, C.y1 + 20, 72, 24, 900 + x | 0, .35);
+  rock(g, 1325, 745, 270, 168, 22, .5);
   rock(g, 1160, 775, 330, 282, 23, .55);
   rock(g, 1070, 800, 150, 118, 24, .4); rock(g, 1390, 812, 230, 116, 25, .5);
-  // 水受けの池と、右から水を引く水路（池とは石で仕切る）
+  rock(g, 1660, 868, 150, 56, 26, .6); rock(g, 1770, 850, 90, 34, 27, .6);
+  // 水受けの池
   const P = POND;
   g.fillStyle = '#1b2620'; g.beginPath(); g.ellipse(P.x, P.y, P.rx + 20, P.ry + 13, 0, 0, TAU); g.fill();
   g.save(); g.beginPath(); g.ellipse(P.x, P.y, P.rx, P.ry, 0, 0, TAU); g.clip();
@@ -482,32 +584,10 @@ function paintGarden(deep){
   g.fillStyle = grad(g, P.x - P.rx, 0, P.x + P.rx, 0, '#10292ecc', '#10292e33', '#10292e00'); g.fillRect(P.x - P.rx, P.y - 80, P.rx * 2, 160);
   seed = 61; for (let i = 0; i < 110; i++){ g.fillStyle = `rgba(20,40,38,${rnd(.06, .2)})`; g.beginPath(); g.ellipse(P.x + rnd(-P.rx, P.rx), P.y + rnd(-P.ry, P.ry), rnd(5, 16), rnd(2, 5), 0, 0, TAU); g.fill(); }
   g.restore();
-  g.fillStyle = '#1b2620'; g.fillRect(CANAL.x0 - 14, P.y - 24, 4000, 54);
-  g.fillStyle = grad(g, 0, CANAL.y0, 0, CANAL.y1, '#2f6b7c', '#4f9db8', '#86c6d8'); g.fillRect(CANAL.x0, CANAL.y0, 4000, CANAL.y1 - CANAL.y0);
   seed = 9; const edge = [];
   for (let a = 0; a < TAU; a += .235) edge.push([P.x + Math.cos(a) * (P.rx + 16), P.y + Math.sin(a) * (P.ry + 10) + 12, rnd(50, 92), rnd(20, 34), 400 + a * 90 | 0]);
-  for (let x = P.x + 340; x < x1 + 60; x += 62) edge.push([x, P.y - 14, 70, 24, 800 + x | 0], [x + 20, P.y + 43, 78, 24, 900 + x | 0]);
   edge.sort((a, b) => a[1] - b[1]).forEach(e => rock(g, ...e, .35));
   rock(g, 640, 892, 90, 30, 34, .6);
-  // 水源：水路の水が竹の中を上り、懸樋（かけひ）へ出る
-  const wood = ['#4d5426', '#a9a65c', '#d6cf8d', '#8b8845', '#474a22'];
-  culm(g, postX, 58, 852, 44, wood, 118);
-  // 上っていく水が見える窓。下は水路の水面までつながる
-  g.fillStyle = '#45421f'; g.fillRect(postX - RISE.w / 2 - 4, RISE.y0 - 4, RISE.w + 8, RISE.y1 - RISE.y0 + 4);
-  g.fillStyle = '#efe4ab'; g.fillRect(postX - RISE.w / 2 - 2, RISE.y0 - 2, RISE.w + 4, RISE.y1 - RISE.y0 + 2);
-  g.fillStyle = grad(g, postX - RISE.w / 2, 0, postX + RISE.w / 2, 0, '#2f7fae', '#7cc6e4', '#3f93bd'); g.fillRect(postX - RISE.w / 2, RISE.y0, RISE.w, RISE.y1 - RISE.y0);
-  g.fillStyle = '#4f9db8'; g.beginPath(); g.ellipse(postX, 853, 34, 7, 0, 0, TAU); g.fill();
-  g.fillStyle = '#20261a'; g.beginPath(); g.ellipse(postX, 58, 20, 5, 0, 0, TAU); g.fill();
-  const [sx, sy] = spout, ex = postX + 26, slope = -.035, ty = x => sy + (x - sx) * slope;
-  g.save(); g.fillStyle = grad(g, 0, sy - 22, 0, sy + 20, '#8b8845', '#4d5426'); g.beginPath(); g.moveTo(sx + 6, ty(sx) - 9); g.lineTo(ex, ty(ex) - 9); g.lineTo(ex, ty(ex) + 4); g.lineTo(sx, ty(sx) + 4); g.fill();
-  g.fillStyle = grad(g, 0, sy - 20, 0, sy + 4, '#9fd4e6', '#4a9cbd'); g.beginPath(); g.moveTo(sx + 5, ty(sx) - 5); g.lineTo(ex, ty(ex) - 5); g.lineTo(ex, ty(ex) + 5); g.lineTo(sx, ty(sx) + 5); g.fill();
-  g.translate(sx, sy); g.rotate(Math.atan(slope)); const len = ex - sx;
-  g.fillStyle = grad(g, 0, 1, 0, 27, '#e0d998', '#b9b465', '#77773a', '#3a3f1e'); g.beginPath(); g.moveTo(-4, 2); g.lineTo(len, 2); g.lineTo(len, 25); g.lineTo(14, 27); g.quadraticCurveTo(0, 20, -4, 2); g.fill();
-  seed = 12; for (let i = 0; i < 90; i++){ g.fillStyle = `rgba(${rnd() < .5 ? '40,44,16' : '245,240,180'},${rnd(.06, .2)})`; g.fillRect(rnd(len - 90), rnd(3, 25), rnd(20, 90), .9); }
-  for (let x = 70; x < len - 30; x += 128){ g.fillStyle = '#2c3115aa'; g.fillRect(x, 1, 2.5, 26); g.fillStyle = '#efe8b0aa'; g.fillRect(x - 4, 1, 3.5, 26); }
-  g.restore();
-  g.strokeStyle = '#2b2a1c'; g.lineWidth = 3;   // 縄
-  for (let i = 0; i < 5; i++){ g.beginPath(); g.moveTo(postX - 22, ty(postX) + 6 + i * 4); g.lineTo(postX + 22, ty(postX) + 2 + i * 4); g.stroke(); }
   // 右上の紅葉
   const mx = Math.max(1610, CN.V.x1), my = CN.V.y0 - 8;
   g.strokeStyle = '#2a2018'; g.lineCap = 'round'; seed = 19;
@@ -819,18 +899,17 @@ function draw(dt){
     plaque(454, 1586, 256, 176, pad(v.hours), JIKAN, '時《じ》の筒《つつ》');
     g.fillStyle = '#3a4a22'; g.fill(LIP); g.restore();
   }
-  // 水の通り道：水路を右から竹の根元へ → 竹の中を上へ → 懸樋を左へ
+  // 水の通り道：水路を右から左へ → 水車がすくい上げる → 樋を左へ → 秒の筒
   if (on){
     g.lineCap = 'round'; g.lineWidth = 2; g.strokeStyle = 'rgba(240,252,255,.6)'; g.beginPath();
-    const cx0 = postX + 24, cl = 1000;
-    for (let i = 0; i < 44; i++){ const x = cx0 + cl - (live * 95 + i * 137.3) % cl, y = CANAL.y0 + 6 + i % 5 * 6.4, l = Math.min(16 + i % 4 * 9, cx0 + cl - x); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 2, x + l, y); } g.stroke();
-    for (let i = 0; i < 3; i++){ const k = (live * .7 + i / 3) % 1; g.strokeStyle = `rgba(240,252,255,${.7 * Math.sin(k * Math.PI)})`; g.beginPath(); g.ellipse(postX, 853, 48 - 24 * k, 9 - 4 * k, 0, 0, TAU); g.stroke(); }   // 根元へ吸い込まれる波
-    g.save(); g.beginPath(); g.rect(postX - RISE.w / 2, RISE.y0, RISE.w, RISE.y1 - RISE.y0); g.clip();
-    const h = RISE.y1 - RISE.y0; g.lineWidth = 2.4;
-    for (let i = 0; i < 15; i++){ const y = RISE.y1 - (live * 95 + i * h / 15) % h; g.strokeStyle = `rgba(240,252,255,${.5 + i % 3 * .15})`; g.beginPath(); g.moveTo(postX - 8, y + 7); g.quadraticCurveTo(postX, y - 7, postX + 8, y + 7); g.stroke(); }   // 上へ進む山形の波
-    g.fillStyle = 'rgba(245,253,255,.8)'; g.beginPath(); for (let i = 0; i < 22; i++){ const y = RISE.y1 - (live * 125 + i * 67.7) % h, x = postX + Math.sin(i * 2.3 + live * 2) * 6; g.moveTo(x + 1.6, y); g.arc(x, y, 1.6, 0, TAU); } g.fill(); g.restore();
-    const [sx, sy] = spout, len = postX - sx; g.strokeStyle = 'rgba(245,253,255,.75)'; g.lineWidth = 1.6; g.beginPath();
-    for (let i = 0; i < 11; i++){ const x = len - ((live * 95 + i * len / 11) % len), l = 12 + i % 4 * 8; g.moveTo(sx + x, sy - 1.5 - x * .035 + (i % 3) - 1); g.lineTo(sx + Math.min(x + l, len), sy - 1.5 - Math.min(x + l, len) * .035 + (i % 3) - 1); } g.stroke();
+    for (let i = 0; i < 48; i++){ const cl = 1000, x = 1512 + cl - (FLOW.canal + i * 137.3) % cl, y = CANAL.y0 + 6 + i % 5 * 5.4, l = Math.min((16 + i % 4 * 9) * FLOW.wide, 1512 + cl - x); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 2, x + l, y); } g.stroke();
+  }
+  drawWheel(g, dt, on);
+  if (on){
+    const [sx, sy] = spout, len = 1690 - sx, up = (FLOW.wide - 1) * 1.3;      // 水が多いほど樋の水面が上がる
+    g.fillStyle = '#9fd4e6'; poly(g, [sx + 5, sy - 5 - up], [1715, sy - 5 - up + (1715 - sx) * SLOPE], [1715, sy - 3 + (1715 - sx) * SLOPE], [sx + 5, sy - 3]);
+    g.strokeStyle = 'rgba(245,253,255,.75)'; g.lineWidth = 1.6; g.beginPath();
+    for (let i = 0; i < 11; i++){ const x = len - ((FLOW.run * 95 + i * len / 11) % len), l = (12 + i % 4 * 8) * FLOW.wide ** .5; g.moveTo(sx + x, sy - 1.5 - x * .035 + (i % 3) - 1); g.lineTo(sx + Math.min(x + l, len), sy - 1.5 - Math.min(x + l, len) * .035 + (i % 3) - 1); } g.stroke();
   }
 
   // ---- 秒の筒 ----
@@ -844,11 +923,11 @@ function draw(dt){
     let end = yW; const x0 = spout[0] - 3, y0 = spout[1] + 6;
     const tilted = Math.abs(ma - mTube.rest) > .12, wall = wallOf(mTube);   // 傾いている間は筒の背に当たる
     if (tilted) end = topAt(mTube, x0 - 14, world(mTube, mTube.M, 0, ma)[1]);
-    const pts = [], fat = clock.speed >= 60 ? 1.5 : clock.speed >= 10 ? 1.2 : 1;
-    for (let i = 0; i <= 40; i++){ const a = i * .02, y = y0 + 40 * a + 700 * a * a; const qx = x0 - 42 * a, q = [(tilted ? qx : wall(qx, y)) + Math.sin(i * .5 - live * 16) * .7, Math.min(y, end), (9 - Math.min(a * 9, 3.6) + Math.sin(i * .9 - live * 20) * .7) * fat]; pts.push(q); if (y >= end) break; }
+    const pts = [], fat = FLOW.wide;
+    for (let i = 0; i <= 40; i++){ const a = i * .02, y = y0 + 40 * a + 700 * a * a; const qx = x0 - 42 * a, q = [(tilted ? qx : wall(qx, y)) + Math.sin(i * .5 - FLOW.run * 16) * .7, Math.min(y, end), (9 - Math.min(a * 9, 3.6) + Math.sin(i * .9 - FLOW.run * 20) * .7) * fat]; pts.push(q); if (y >= end) break; }
     ribbon(pts, 'rgba(150,214,240,.8)', [-.15, .2]);
     const q = pts[pts.length - 1];
-    g.fillStyle = 'rgba(240,252,255,.7)'; g.beginPath(); g.ellipse(q[0], q[1], 7 + pulse * 7, 2 + pulse, 0, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(240,252,255,.7)'; g.beginPath(); g.ellipse(q[0], q[1], (7 + pulse * 7) * fat ** .7, (2 + pulse) * fat ** .5, 0, 0, TAU); g.fill();
   }, v.sec);
   stand(g, mTube, 552, 13, 0, true);
   plaque(narrow ? 1410 : 1388, narrow ? 246 : 238, narrow ? 164 : 132, narrow ? 132 : 106, pad(v.sec), BYO, '秒《びょう》の筒《つつ》', spout[1] + 12);
@@ -915,8 +994,6 @@ function readout(){
   const w = clock === wall; put('cap', w ? '現在《げんざい》の時刻《じこく》' : '経過《けいか》時間《じかん》'); put('hu', w ? '時《じ》' : JIKAN);
   put('mu', FUN(Math.floor(s / 60) % 60));
   put('mLv', pad(v.sec) + BYO); put('hLv', pad(v.min) + FUN(v.min)); put('dLv', pad(v.hours) + JIKAN);
-  const m = 60 - s % 60, h = 3600 - s % 3600, left = 1440 - Math.floor(s / 60) % 1440, hm = Math.floor(h / 60);
-  put('mRest', pad(m) + BYO); put('hRest', pad(hm) + FUN(hm) + pad(h % 60) + BYO); put('dRest', pad(Math.floor(left / 60)) + JIKAN + pad(left % 60) + FUN(left % 60));
   put('mCnt', clock.minuteTips + KAI); put('hCnt', clock.hourTips + KAI); put('dCnt', clock.dayTips + KAI);
 }
 function buttons(){
@@ -1019,7 +1096,7 @@ function advance(now){                      // 時間の計算（描画とは独
     ff.m += (clock.minute / 1000 - ff.m) * (ff.t / ff.dur) ** 6; ff.h += ((ff.t < ff.dur * .9 ? 30 : clock.hour) - ff.h) * Math.min(1, dt * 6);
     if (ff.t >= ff.dur){ ff = null; buttons(); }
   }
-  const d = clock.running ? Math.min(dt, .05) : 0; live += d; return d;
+  const d = clock.running ? Math.min(dt, .05) : 0; live += d; moveFlow(d); return d;
 }
 function frame(){
   const n = performance.now(), d = advance(n); readout(); if (garden){ moveCam(Math.min(.05, (n - camAt) / 1000)); camAt = n; draw(d); if (clock === wall) drawDials(); } requestAnimationFrame(frame);
@@ -1047,15 +1124,15 @@ function fit(){
   const w = Math.round(b.width * dpr), h = Math.round(b.height * dpr); if (!w || !h || w === W && h === H) return;
   W = cv.width = w; H = cv.height = h;
   narrow = matchMedia('(max-width:820px),(max-aspect-ratio:11/10)').matches;
-  CN = frameBox(narrow ? [285, 20, 1350, 890] : [40, 0, 1660, 900]);
-  CD = frameBox(narrow ? cmp ? [285, 50, 1400, 1690] : [330, 430, 1400, 1310] : [-clamp((W / H * 1710 - 1800) / 2, 0, 230), 30, 1800, 1710]); useCam(CN);
+  CN = frameBox(narrow ? [285, -30, 1500, 940] : [40, 0, 1830, 900]);
+  CD = frameBox(narrow ? cmp ? [285, 0, 1500, 1740] : [330, 430, 1400, 1310] : [-clamp((W / H * 1740 - 1800) / 2, 0, 230), 0, 1800, 1740]); useCam(CN);
   spout = [world(mTube, mTube.M, 0, mTube.rest)[0] + 30, 108];
-  garden = paintGarden(); paintSkin(mTube); paintSkin(hTube); useCam(CD); paintSkin(dTube); useCam(CN);
+  garden = paintGarden(); paintWheel(); paintSkin(mTube); paintSkin(hTube); useCam(CD); paintSkin(dTube); useCam(CN);
   cellar = null; clearTimeout(prep); if (cam || camTo) paintCellar(); else prep = setTimeout(paintCellar, 1500);   // 地下は後から用意する
   camAt = performance.now(); moveCam(0); draw(0);
 }
 const ro = new ResizeObserver(fit); ro.observe(cv);
-window.shishi = { WaterClock, get clock(){ return clock; }, mTube, hTube, dTube, sound, drops, angle, peep, paint: () => { cellar = null; const t = performance.now(); paintCellar(); return performance.now() - t; } };   // 動作確認用
+window.shishi = { WaterClock, get clock(){ return clock; }, mTube, hTube, dTube, sound, drops, FLOW, angle, peep, paint: () => { cellar = null; const t = performance.now(); paintCellar(); return performance.now() - t; } };   // 動作確認用
 const h = window.claude && window.claude.hot;                 // 公開ページの更新時に時刻を引き継ぐ
 const boot = d => { if (d && d.poured){ clock.pour(d.poured); clock.base = clock.poured; clock.started = true; tubes.forEach(t => { t.u = null; }); } fit(); buttons(); requestAnimationFrame(frame); };
 if (h && h.snapshot) h.snapshot(() => ({ poured: watch.poured }));
