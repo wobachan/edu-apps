@@ -145,8 +145,8 @@ h1 rt{font-size:.26em;letter-spacing:0;font-family:'UD デジタル 教科書体
 .seg{display:flex;gap:6px}
 .seg button{flex:1;border:2px solid var(--k,var(--ink));background:var(--kl,#fff);border-radius:6px;padding:4px 2px;font-size:18px;line-height:1.75}
 .seg button.on{background:var(--k,var(--ink));color:#fff}
-/* 行ごとに、同じ色あいで明度・彩度を変える */
-.seg[data-k=sg]{--k:hsl(20 15% 16%);--kl:hsl(26 15% 97%)}.seg[data-k=vs]{--k:hsl(24 28% 22%);--kl:hsl(30 28% 95.5%)}.seg[data-k=cpu]{--k:hsl(26 40% 27%);--kl:hsl(32 40% 94%)}.seg[data-k=bd]{--k:hsl(28 52% 31%);--kl:hsl(34 52% 92%)}.seg[data-k=lv]{--k:hsl(29 65% 34%);--kl:hsl(35 65% 90%)}.seg[data-k=rd]{--k:hsl(30 80% 37%);--kl:hsl(36 80% 88%)}
+/* 行ごとに、赤と青を交互に */
+#title .opt{--k:var(--red);--kl:#fdebe6}#title .opt:nth-of-type(even){--k:var(--blue);--kl:#e8effb}#title .opt>span{color:var(--k);font-weight:700}#title .seg button{color:var(--k);font-weight:700}#title .seg button.on{color:#fff}
 .main{display:flex;gap:12px;margin-top:16px}
 .main button,.btn{background:var(--red);color:#fff;border-radius:8px;font-size:25px;padding:8px 26px;line-height:1.7}
 .main .p{flex:2}.main .z{flex:1;background:#2f7d6d;font-size:20px;padding:8px}
