@@ -404,15 +404,51 @@ function culm(g, x, y0, y1, w, cols, gap, lean = 0){   // 縦の竹
 }
 const poly = (g, ...p) => { g.beginPath(); p.forEach(q => g.lineTo(...q)); g.closePath(); g.fill(); };
 /* 水車と、その手前にくる樋・脚は、一度だけ描いておき毎フレーム重ねる */
-/* 水の量は時計の速さに比例させる。
-   水車がくむ量 = 竹筒1本の水 fill × 回る速さ turn。10倍速では 2.25×4.44=10倍、60倍速では 2.25×26.7=60倍。
-   樋と落ちる水は、断面積（幅の2乗）× 流れの速さ が同じ倍率になる */
-const FLOW = { fill: .2, turn: .24, phi: 0, run: 0, canal: 0, wide: 1 };
-const flowFor = f => { const fill = f > 1 ? .45 : .2; return { fill, turn: .24 * f * .2 / fill, wide: f ** .35, pace: f ** .3 }; };
+/* 水車・樋・落ちる水・水位は、すべて「竹筒が何本注いだか」FLOW.psi から決まる。
+   竹筒1本の水 = LOAD 秒分。1倍速は1秒分を毎秒1本（1周16秒）、10倍速は2秒分を毎秒5本、60倍速は6秒分を毎秒10本。
+   60倍速でも1コマに進むのは竹筒の間隔の約1/6なので、止まったり逆に回ったりして見えない。
+   樋では水のかたまりが間隔 GAP で並んで進む。かたまりの断面積の合計 × 進む速さ = 水車がくむ量 になる */
+const FLOW = { n: 1, psi: 0, canal: 0, level: 0, pulse: 0, last: 0, of: null, tips: 0 };
+const LOAD = v => v >= 60 ? 6 : v >= 10 ? 2 : 1, SCOOP = .105, GAP = 130, POUR_X = 1700, POUR_T = .2, STEP = TAU / WHEEL.n, POUR_END = rad(-7);
+let fallMax = .6;                          // 樋の端から、からの筒の底まで落ちる時間
+const mix = (a, b, k) => a + (b - a) * k;
+const fallTime = y => (Math.sqrt(1600 + 2800 * Math.max(0, y - spout[1] - 6)) - 40) / 1400;
+/* 樋を流れる1本分の水の形。長さ L、両端のなだらかな部分 e。面積はちょうど竹筒1本分 */
+const lump = () => { const n = FLOW.n, k = clamp(n - 1), j = clamp((n - 2) / 4), L = mix(mix(48, 90, k), 130, j), e = mix(mix(24, 36, k), 20, j); return { L, e, top: SCOOP * n * WHEEL.d * WHEEL.w / (L - e) }; };
+const heightAt = (q, s) => s <= 0 || s >= q.L ? 0 : q.top * smooth(Math.min(s, q.L - s) / q.e);
+const passed = (q, s) => {                 // かたまりの先頭から s までに含まれる割合
+  const ramp = x => q.e * (x ** 3 - x ** 4 / 2), half = v => v < q.e ? ramp(v / q.e) : q.e / 2 + v - q.e, all = q.L - q.e;
+  return s <= 0 ? 0 : s >= q.L ? 1 : (s < q.L / 2 ? half(s) : all - half(q.L - s)) / all;
+};
+/* 竹筒の傾き a で中に残せる水の割合と、角度 th の竹筒にまだ残っている水（1 = 注ぐ前） */
+const holdAt = a => { if (a >= Math.PI / 2) return 0; const { d, w } = WHEEL, t = Math.tan(Math.max(0, a)); return t < d / w ? 1 - t * w / d / 2 : d / w / 2 / t; };
+const remains = th => th < -1.2 ? 1 : Math.min(1, holdAt(th - POUR_END + Math.PI / 2) / (SCOOP * FLOW.n));
+const tailOf = (j, psi = FLOW.psi) => spout[0] + GAP * (j - fallMax - psi);                 // j 本目の水の最後尾
+const wheelTurn = () => POUR_END + STEP * ((POUR_X - spout[0]) / GAP + fallMax + POUR_T + FLOW.psi);
+function depthAt(x, q = lump()){                                                              // 樋の水の深さ
+  let h = 0; const j0 = Math.floor((x - spout[0]) / GAP + fallMax + FLOW.psi);
+  for (let j = j0; j < j0 + 3; j++){ const e = tailOf(j), v = heightAt(q, x - e + q.L); if (v) h += v * (1 - remains(POUR_END + STEP * (POUR_X - e) / GAP)); }
+  return h;
+}
 function moveFlow(d){
-  const q = flowFor(ff ? 60 : clock.speed), e = Math.min(1, d * 6);
-  FLOW.fill += (q.fill - FLOW.fill) * e; FLOW.turn += (q.turn - FLOW.turn) * e; FLOW.wide += (q.wide - FLOW.wide) * e;
-  FLOW.phi += d * FLOW.turn; FLOW.canal += d * 110 * FLOW.turn / .24; FLOW.run += d * q.pace;
+  const now = clock.poured / 1000, k = ff ? 6 : LOAD(clock.speed), p = now / k, dp = p - FLOW.last / k;
+  const fresh = FLOW.of !== clock || !clock.started || dp < 0 || !ff && dp > 40;
+  if (fresh){ FLOW.psi = p; FLOW.n = k; }
+  else {
+    const was = FLOW.psi; FLOW.n += (k - FLOW.n) * Math.min(1, d * 8);
+    FLOW.psi += ff ? d * 10 : dp;
+    // 速さを変えたあとは、かたまりの届く時刻が秒の変わり目に合うまで少しだけ先へ送る
+    if (!ff){ const gap = ((p - FLOW.psi) % 1 + 1) % 1; if (gap < .9995) FLOW.psi += Math.min(gap, d * 2); }
+    FLOW.canal += (FLOW.psi - was) * 110;
+  }
+  FLOW.last = now; FLOW.of = clock;
+  // 秒の筒の水位：樋の端から落ちて、水面に届いた分だけ増える
+  const sec = clock.minute / 1000, at = sec / k, i = Math.floor(at), q = lump(), wait = fallTime(surface(mTube, sec / 60, mTube.rest));
+  const got = a => { let v = i; for (const j of [i + 1, i + 2]) v += passed(q, q.L - GAP * (j - fallMax - (a - wait))); return v; };
+  let lv = Math.min(60, got(at) * k);
+  const old = FLOW.level, step = lv - old;
+  if (!fresh && !ff && FLOW.tips === clock.minuteTips && Math.abs(step) < 7) lv = step < 0 ? old : old + Math.min(step, Math.max(d, .001) * 9 * clock.speed);
+  FLOW.level = lv; FLOW.tips = clock.minuteTips; FLOW.pulse = clamp((got(at + .02) - got(at - .02)) / .04 / 3);
 }
 let wheelArt = null, tubeArt = null, frontArt = null;
 function sprite(x, y, w, h, draw){ const k = S * 1.1, c = layer(w * k, h * k), g = c.getContext('2d'); g.scale(k, k); g.translate(-x, -y); draw(g); return { c, x, y, w, h }; }
@@ -439,27 +475,32 @@ function paintWheel(){
     g.fillStyle = '#2b2a1c'; g.fillRect(-w / 2 - 4, 8, w + 8, 3); g.fillRect(-w / 2 - 4, 13, w + 8, 3);
   });
   frontArt = sprite(1080, 40, 700, 760, g => {
-    const [sx, sy] = spout, ex = 1722, slope = SLOPE, ty = x => sy + (x - sx) * slope;
+    const [sx, sy] = spout, ex = 1740, slope = SLOPE, ty = x => sy + (x - sx) * slope;
     for (const q of [-58, 58]){ g.fillStyle = '#0a120c55'; g.beginPath(); g.ellipse(x + q, 786, 24, 6, 0, 0, TAU); g.fill(); g.fillStyle = grad(g, x, y, x + q, 786, '#7d643c', '#a58a58', '#6f5833'); poly(g, [x - 9 + q * .08, y - 6], [x + 9 + q * .08, y - 6], [x + q + 11, 786], [x + q - 11, 786]); }
     g.fillStyle = '#6d552f'; g.fillRect(x - 46, 640, 92, 13); g.fillStyle = '#c4a66f66'; g.fillRect(x - 46, 640, 92, 3);
     g.fillStyle = '#d8c89a'; g.beginPath(); g.arc(x, y, 15, 0, TAU); g.fill(); g.strokeStyle = '#3a2d1c'; g.lineWidth = 4; g.stroke();
     g.fillStyle = '#0a120c55'; g.beginPath(); g.ellipse(1506, 792, 26, 6, 0, 0, TAU); g.fill();
     culm(g, 1506, ty(1506) + 8, 792, 22, ['#4d5426', '#a9a65c', '#d6cf8d', '#8b8845', '#474a22'], 96);   // 樋を支える竹
-    g.save(); g.fillStyle = grad(g, 0, sy - 22, 0, sy + 20, '#8b8845', '#4d5426'); g.beginPath(); g.moveTo(sx + 6, ty(sx) - 9); g.lineTo(ex, ty(ex) - 9); g.lineTo(ex, ty(ex) + 4); g.lineTo(sx, ty(sx) + 4); g.fill();
-  g.fillStyle = grad(g, 0, sy - 20, 0, sy + 4, '#9fd4e6', '#4a9cbd'); g.beginPath(); g.moveTo(sx + 5, ty(sx) - 5); g.lineTo(ex, ty(ex) - 5); g.lineTo(ex, ty(ex) + 5); g.lineTo(sx, ty(sx) + 5); g.fill();
+    // 樋の奥の壁と底（水は描かない。流れる水は drawTrough が毎フレーム描く）
+    g.save(); g.save(); g.translate(sx, sy); g.transform(1, slope, 0, 1, 0, 0);
+    g.fillStyle = grad(g, 0, -13, 0, 4, '#a19c55', '#6b6a34', '#3b3d1d'); g.beginPath(); g.moveTo(7, -13); g.lineTo(ex - sx, -13); g.lineTo(ex - sx, 4); g.lineTo(0, 4); g.fill();
+    g.fillStyle = '#e3dca0'; g.fillRect(7, -14, ex - sx - 7, 2);
+    seed = 13; for (let i = 0; i < 40; i++){ g.fillStyle = `rgba(${rnd() < .5 ? '28,30,10' : '225,218,150'},${rnd(.1, .25)})`; g.fillRect(rnd(8, ex - sx - 100), rnd(-10, 2), rnd(20, 90), .9); }
+    for (let x = 66; x < ex - sx - 30; x += 128){ g.fillStyle = '#23260f88'; g.fillRect(x, -12, 2.5, 15); g.fillStyle = '#d8d09a66'; g.fillRect(x - 3, -12, 2.5, 15); }
+    g.restore();
   g.translate(sx, sy); g.rotate(Math.atan(slope)); const len = ex - sx;
   g.fillStyle = grad(g, 0, 1, 0, 27, '#e0d998', '#b9b465', '#77773a', '#3a3f1e'); g.beginPath(); g.moveTo(-4, 2); g.lineTo(len, 2); g.lineTo(len, 25); g.lineTo(14, 27); g.quadraticCurveTo(0, 20, -4, 2); g.fill();
   seed = 12; for (let i = 0; i < 90; i++){ g.fillStyle = `rgba(${rnd() < .5 ? '40,44,16' : '245,240,180'},${rnd(.06, .2)})`; g.fillRect(rnd(len - 90), rnd(3, 25), rnd(20, 90), .9); }
   for (let x = 70; x < len - 30; x += 128){ g.fillStyle = '#2c3115aa'; g.fillRect(x, 1, 2.5, 26); g.fillStyle = '#efe8b0aa'; g.fillRect(x - 4, 1, 3.5, 26); }
   g.restore();
-    g.fillStyle = '#5d6630'; g.fillRect(ex - 7, ty(ex) - 14, 9, 38); g.fillStyle = '#e0d998'; g.fillRect(ex - 7, ty(ex) - 14, 2.5, 38);
+    g.fillStyle = '#5d6630'; g.fillRect(ex - 7, ty(ex) - 17, 9, 41); g.fillStyle = '#e0d998'; g.fillRect(ex - 7, ty(ex) - 17, 2.5, 41);
     g.strokeStyle = '#2b2a1c'; g.lineWidth = 3;   // 縄
     for (let i = 0; i < 5; i++){ g.beginPath(); g.moveTo(1492, ty(1506) + 6 + i * 4); g.lineTo(1520, ty(1506) + 3 + i * 4); g.stroke(); }
   });
 }
 /* 竹筒の中の水：傾き a（ラジアン）の長方形に、面積 fill ぶんの水平な水面を作る。口より上には残れない */
-function scoop(cx0, cy0, a){
-  const { d, w } = WHEEL, fill = FLOW.fill, u = [Math.sin(a), -Math.cos(a)], v = [Math.cos(a), Math.sin(a)];
+function scoop(cx0, cy0, a, fill){
+  const { d, w } = WHEEL, u = [Math.sin(a), -Math.cos(a)], v = [Math.cos(a), Math.sin(a)];
   const q = (p, k) => [cx0 + u[0] * p * d / 2 + v[0] * k * w / 2, cy0 + u[1] * p * d / 2 + v[1] * k * w / 2], P = [q(1, -1), q(1, 1), q(-1, 1), q(-1, -1)];
   const lip = P[0][1] > P[1][1] ? P[0] : P[1];
   const below = y => { const o = []; P.forEach((A, i) => { const B = P[(i + 1) % 4], ia = A[1] >= y, ib = B[1] >= y; if (ia) o.push(A); if (ia !== ib){ const k = (y - A[1]) / (B[1] - A[1]); o.push([A[0] + (B[0] - A[0]) * k, y]); } }); return o; };
@@ -469,7 +510,7 @@ function scoop(cx0, cy0, a){
   return { lip, water: want > .015 ? below(hi) : [], hold };
 }
 function drawWheel(g, dt, on){
-  const { x, y, r, n, d, w, lean, dip } = WHEEL, fill = FLOW.fill, st = TAU / n, phi = FLOW.phi, sty = q => spout[1] + (q - spout[0]) * SLOPE - 4;
+  const { x, y, r, n, d, w, lean, dip } = WHEEL, fill = SCOOP * FLOW.n, st = STEP, phi = wheelTurn();
   g.save(); g.beginPath(); g.rect(x - 460, y - 460, 920, dip - y + 460); g.clip();       // 水面より下は隠れる
   g.save(); g.translate(x, y); g.rotate(phi % TAU); stamp(g, wheelArt); g.restore();
   const pour = [];
@@ -478,23 +519,46 @@ function drawWheel(g, dt, on){
     const a = th - lean * Math.PI / 180, X = x + Math.sin(th) * r, Y = y - Math.cos(th) * r;
     g.save(); g.translate(X, Y); g.rotate(a); g.fillStyle = '#2b2a16'; g.fillRect(-w / 2 + 1, -d / 2, w - 2, d - 3); g.restore();
     if (th < 0){                                                                          // 左側：すくった水を運び上げる
-      const q = scoop(X, Y, a);
+      const q = scoop(X, Y, a, fill * remains(th));
       if (q.water.length > 2){ g.fillStyle = '#5db3d8'; poly(g, ...q.water); g.strokeStyle = '#ecfbff'; g.lineWidth = 1.6; const ys = Math.min(...q.water.map(e => e[1])), xs = q.water.filter(e => e[1] < ys + .5).map(e => e[0]); g.beginPath(); g.moveTo(Math.min(...xs), ys); g.lineTo(Math.max(...xs), ys); g.stroke(); }
-      if (q.hold < fill && q.hold > .02 && th > -1) pour.push([q.lip, q.hold / fill]);
     }
+    if (th > -1 && th < .4) pour.push(th);
     g.save(); g.translate(X, Y); g.rotate(a); stamp(g, tubeArt); g.restore();
   }
   g.restore();
-  if (FLOW.turn > 4){ pour.length = 0; pour.push([[1640, 48], .5]); }                     // 速いときは切れ目なくつながって見える
-  if (on) for (const [[px, py], f] of pour){                                             // 樋へ注ぐ
-    const pts = [], wd = (4 + 6 * Math.sin(Math.min(1, f * 1.15) * Math.PI) ** .6) * FLOW.wide; let ex = px, ey = py;
-    for (let t = 0; t < .6; t += .02){ ex = px + 26 * t; ey = Math.min(py + 20 * t + 700 * t * t, sty(ex)); pts.push([ex, ey, wd * (1 - t * .6)]); if (ey >= sty(ex)) break; }
-    ribbon(pts, 'rgba(130,204,236,.85)', [-.15, .2]);
-    if (dt && Math.random() < dt * 20 * FLOW.wide) splash(ex, ey, 1, 70, 1560, 1700, .9);
-  }
   stamp(g, frontArt);
+  drawTrough(g);
+  if (on) for (const th0 of pour) drawPour(g, th0, dt);
   // 水面との境の泡
   if (on) for (const [q, k] of [[x - 86, 0], [x + 86, 1], [x, 2]]) for (let i = 0; i < 2; i++){ const e = (live * .8 + i / 2 + k * .3) % 1; g.strokeStyle = `rgba(240,252,255,${.75 * (1 - e)})`; g.lineWidth = 2; g.beginPath(); g.ellipse(q - e * 26, dip + 3, 14 + e * 30, 2 + e * 4, 0, 0, TAU); g.stroke(); }
+}
+const bedY = x => spout[1] + (x - spout[0]) * SLOPE + 2;      // 樋の手前の縁（水の下端）
+const thick = (area, v) => 3 * Math.sqrt(Math.max(0, area) / v);   // 流量 ÷ 速さ = 断面積 から、水の帯の太さ
+/* 樋の水：竹筒が注いだかたまりだけが左へ流れる。かたまりの間は底が見える */
+function drawTrough(g){
+  const q = lump(), x0 = spout[0] + 2, x1 = 1730, top = []; const flush = () => {
+    if (top.length > 1){
+      const a = top[0][0], b = top[top.length - 1][0];
+      g.fillStyle = grad(g, 0, bedY(a) - 14, 0, bedY(a) + 2, '#a9def0', '#4a9cbd'); g.beginPath(); top.forEach(p => g.lineTo(p[0], p[1])); g.lineTo(b, bedY(b) + .8); g.lineTo(a, bedY(a) + .8); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(245,253,255,.9)'; g.lineWidth = 1.6; g.beginPath(); top.forEach(p => g.lineTo(p[0], p[1])); g.stroke();
+    } top.length = 0; };
+  for (let x = x0; x <= x1; x += 4){ const h = depthAt(x, q); if (h < .25) flush(); else top.push([x, bedY(x) - h]); }
+  flush();
+}
+/* 角度 th0 の竹筒から樋へ注ぐ水。流れ出た時刻ごとの位置をつなぐ */
+function drawPour(g, th0, dt){
+  const { x, y, r, d, w, lean } = WHEEL, all = SCOOP * FLOW.n * d * w, pts = []; let hit = null;
+  const flush = () => { ribbon(pts, 'rgba(130,204,236,.88)', [-.15, .2]); pts.length = 0; };
+  for (let t = 0; t < .5; t += .0125){
+    const th = th0 - t * STEP, out = (remains(th - .004) - remains(th + .004)) / .008 * STEP * all;
+    if (out < 1){ flush(); continue; }
+    const a = th - rad(lean);                       // 口の下側の角から流れ出る
+    const lx = x + Math.sin(th) * r + Math.sin(a) * d / 2 + Math.cos(a) * w / 2 + 60 * t, ly = y - Math.cos(th) * r - Math.cos(a) * d / 2 + Math.sin(a) * w / 2;
+    const py = ly + 20 * t + 700 * t * t, end = bedY(lx) - Math.max(1, depthAt(lx)), wd = Math.min(13, thick(out, Math.hypot(130, 20 + 1400 * t)));
+    pts.push([lx, Math.min(py, end), wd]); if (py >= end){ hit = [lx, end]; break; }
+  }
+  flush();
+  if (hit && dt && Math.random() < dt * 30) splash(hit[0], hit[1], 1, 60, 1560, 1710, .9);
 }
 function maple(g, x, y, s, rot, col){
   g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s * .82); g.fillStyle = col; g.beginPath();
@@ -902,32 +966,30 @@ function draw(dt){
   // 水の通り道：水路を右から左へ → 水車がすくい上げる → 樋を左へ → 秒の筒
   if (on){
     g.lineCap = 'round'; g.lineWidth = 2; g.strokeStyle = 'rgba(240,252,255,.6)'; g.beginPath();
-    for (let i = 0; i < 48; i++){ const cl = 1000, x = 1512 + cl - (FLOW.canal + i * 137.3) % cl, y = CANAL.y0 + 6 + i % 5 * 5.4, l = Math.min((16 + i % 4 * 9) * FLOW.wide, 1512 + cl - x); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 2, x + l, y); } g.stroke();
+    for (let i = 0; i < 48; i++){ const cl = 1000, x = 1512 + cl - (FLOW.canal + i * 137.3) % cl, y = CANAL.y0 + 6 + i % 5 * 5.4, l = Math.min((16 + i % 4 * 9) * FLOW.n ** .5, 1512 + cl - x); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 2, x + l, y); } g.stroke();
   }
   drawWheel(g, dt, on);
-  if (on){
-    const [sx, sy] = spout, len = 1690 - sx, up = (FLOW.wide - 1) * 1.3;      // 水が多いほど樋の水面が上がる
-    g.fillStyle = '#9fd4e6'; poly(g, [sx + 5, sy - 5 - up], [1715, sy - 5 - up + (1715 - sx) * SLOPE], [1715, sy - 3 + (1715 - sx) * SLOPE], [sx + 5, sy - 3]);
-    g.strokeStyle = 'rgba(245,253,255,.75)'; g.lineWidth = 1.6; g.beginPath();
-    for (let i = 0; i < 11; i++){ const x = len - ((FLOW.run * 95 + i * len / 11) % len), l = (12 + i % 4 * 8) * FLOW.wide ** .5; g.moveTo(sx + x, sy - 1.5 - x * .035 + (i % 3) - 1); g.lineTo(sx + Math.min(x + l, len), sy - 1.5 - Math.min(x + l, len) * .035 + (i % 3) - 1); } g.stroke();
-  }
 
   // ---- 秒の筒 ----
-  const sec = clock.minute / 1000, fr = sec % 1;
-  let mShow = clock.speed < 10 ? Math.floor(sec) + smooth(fr / .7) : sec;   // 1秒ごとに1目盛り、なめらかに
+  let mShow = FLOW.level;                    // 水が届いた分だけ増える（1倍速では1秒に1目盛り）
   if (mTube.u != null) mShow = remain(mTube, mTube.u) * 60 + mShow * smooth((mTube.u - mTube.back[0]) / .8);
   if (ff) mShow = ff.m;
-  const pulse = on && clock.speed < 10 ? Math.exp(-fr * 4) : .5, ma = angle(mTube);
+  const pulse = on ? FLOW.pulse : 0, ma = angle(mTube);
   lv.m = mShow; drawTube(mTube, mShow / 60, pulse, yW => {
     if (!on) return;
     let end = yW; const x0 = spout[0] - 3, y0 = spout[1] + 6;
     const tilted = Math.abs(ma - mTube.rest) > .12, wall = wallOf(mTube);   // 傾いている間は筒の背に当たる
     if (tilted) end = topAt(mTube, x0 - 14, world(mTube, mTube.M, 0, ma)[1]);
-    const pts = [], fat = FLOW.wide;
-    for (let i = 0; i <= 40; i++){ const a = i * .02, y = y0 + 40 * a + 700 * a * a; const qx = x0 - 42 * a, q = [(tilted ? qx : wall(qx, y)) + Math.sin(i * .5 - FLOW.run * 16) * .7, Math.min(y, end), (9 - Math.min(a * 9, 3.6) + Math.sin(i * .9 - FLOW.run * 20) * .7) * fat]; pts.push(q); if (y >= end) break; }
-    ribbon(pts, 'rgba(150,214,240,.8)', [-.15, .2]);
-    const q = pts[pts.length - 1];
-    g.fillStyle = 'rgba(240,252,255,.7)'; g.beginPath(); g.ellipse(q[0], q[1], (7 + pulse * 7) * fat ** .7, (2 + pulse) * fat ** .5, 0, 0, TAU); g.fill();
+    const pts = [], q = lump(); let hit = null; const flush = () => { ribbon(pts, 'rgba(150,214,240,.85)', [-.15, .2]); pts.length = 0; };
+    for (let a = 0; a < .8; a += .0125){         // a だけ前に樋の端を出た水。かたまりが端に着いている間だけ落ちる
+      let h = 0; const j0 = Math.floor(fallMax + FLOW.psi - a); for (let j = j0; j < j0 + 3; j++) h += heightAt(q, spout[0] - tailOf(j, FLOW.psi - a) + q.L);
+      if (h < .15){ flush(); if (y0 + 40 * a + 700 * a * a >= end) break; continue; }
+      const y = y0 + 40 * a + 700 * a * a, qx = x0 - 42 * a;
+      pts.push([(tilted ? qx : wall(qx, y)) + Math.sin(a * 25 - FLOW.psi * 16) * .7, Math.min(y, end), Math.min(12, thick(h * GAP, Math.hypot(GAP, 40 + 1400 * a)))]);
+      if (y >= end){ hit = pts[pts.length - 1].slice(); break; }
+    }
+    flush();
+    if (hit){ g.fillStyle = 'rgba(240,252,255,.7)'; g.beginPath(); g.ellipse(hit[0], hit[1], 3 + hit[2] * 1.4, 1 + hit[2] * .35, 0, 0, TAU); g.fill(); }
   }, v.sec);
   stand(g, mTube, 552, 13, 0, true);
   plaque(narrow ? 1410 : 1388, narrow ? 246 : 238, narrow ? 164 : 132, narrow ? 132 : 106, pad(v.sec), BYO, '秒《びょう》の筒《つつ》', spout[1] + 12);
@@ -1127,12 +1189,13 @@ function fit(){
   CN = frameBox(narrow ? [285, -30, 1500, 940] : [40, 0, 1830, 900]);
   CD = frameBox(narrow ? cmp ? [285, 0, 1500, 1740] : [330, 430, 1400, 1310] : [-clamp((W / H * 1740 - 1800) / 2, 0, 230), 0, 1800, 1740]); useCam(CN);
   spout = [world(mTube, mTube.M, 0, mTube.rest)[0] + 30, 108];
+  fallMax = fallTime(surface(mTube, 0, mTube.rest));
   garden = paintGarden(); paintWheel(); paintSkin(mTube); paintSkin(hTube); useCam(CD); paintSkin(dTube); useCam(CN);
   cellar = null; clearTimeout(prep); if (cam || camTo) paintCellar(); else prep = setTimeout(paintCellar, 1500);   // 地下は後から用意する
   camAt = performance.now(); moveCam(0); draw(0);
 }
 const ro = new ResizeObserver(fit); ro.observe(cv);
-window.shishi = { WaterClock, get clock(){ return clock; }, mTube, hTube, dTube, sound, drops, FLOW, angle, peep, paint: () => { cellar = null; const t = performance.now(); paintCellar(); return performance.now() - t; } };   // 動作確認用
+window.shishi = { WaterClock, get clock(){ return clock; }, mTube, hTube, dTube, sound, drops, FLOW, depthAt, lump, spout: () => spout, fall: () => fallMax, turn: wheelTurn, angle, peep, paint: () => { cellar = null; const t = performance.now(); paintCellar(); return performance.now() - t; } };   // 動作確認用
 const h = window.claude && window.claude.hot;                 // 公開ページの更新時に時刻を引き継ぐ
 const boot = d => { if (d && d.poured){ clock.pour(d.poured); clock.base = clock.poured; clock.started = true; tubes.forEach(t => { t.u = null; }); } fit(); buttons(); requestAnimationFrame(frame); };
 if (h && h.snapshot) h.snapshot(() => ({ poured: watch.poured }));
