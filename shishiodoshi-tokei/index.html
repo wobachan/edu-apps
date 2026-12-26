@@ -1042,6 +1042,35 @@ function wallOf(t){
   return (x, y) => { if (y < A[1]) return x; const q = A[0] + (y - A[1]) * k; return t.m > 0 ? Math.min(x, q) : Math.max(x, q); };
 }
 const topAt = (t, x, none) => { const A = world(t, -t.T, -t.r), B = world(t, t.M - t.r * t.cot, -t.r), k = (x - A[0]) / (B[0] - A[0]); return k < 0 || k > 1 ? none : A[1] + (B[1] - A[1]) * k; };
+/* 秒の筒が傾いている間に樋から落ちた水。筒の背中を伝って口の先から落ち、分の筒が受け止める。
+   1倍速では2秒分（2しずく）。秒の筒は58秒分を流して2秒分を底に残すので、分の筒に入る水は 58 + 2 で60秒分になる。
+   1時間ごとに分の筒も傾くときは3秒分で、分の筒の背中を伝って時の筒の口へ落ちる */
+const spill = [];
+const spillKept = () => hTube.u != null ? 3 : 2;
+function addSpill(x, y, w, dt){
+  const t = mTube, a = angle(t), c = Math.cos(a), z = Math.sin(a), k = dt * 95, n = Math.floor(k) + (Math.random() < k % 1 ? 1 : 0);
+  for (let i = 0; i < n && spill.length < 260; i++) spill.push({ t, lx: t.plx + t.m * (x - t.x) * c - (y - t.y) * z + (Math.random() - .5) * 8, v: (100 + Math.random() * 30) * rate(t), x, y, vx: 0, vy: 0, r: clamp(1.5 + w * .28, 1.6, 5) * (.8 + Math.random() * .4) });
+}
+function moveSpill(g, dt){
+  const open = world(hTube, hTube.M, 0), hRest = hTube.u == null || Math.abs(angle(hTube) - hTube.rest) < .3;
+  g.lineCap = 'round'; g.strokeStyle = 'rgba(150,214,240,.88)';
+  for (let i = spill.length - 1; i >= 0; i--){
+    const p = spill[i]; let ox = p.x, oy = p.y, gone = false;
+    if (p.t){                                // 筒の背中を伝う
+      const t = p.t, a = angle(t); p.v = Math.max(60 * rate(t), p.v - 1100 * Math.sin(a) * dt); p.lx += p.v * dt;
+      const end = t.M - t.r * t.cot, q = world(t, Math.min(p.lx, end), -t.r - p.r * .5, a); [p.x, p.y] = q;
+      ox = p.x - t.m * Math.cos(a) * 9; oy = p.y + Math.sin(a) * 9;
+      if (p.lx >= end){ p.t = null; p.vx = t.m * Math.cos(a) * p.v; p.vy = -Math.sin(a) * p.v; p.from = t; } else if (a > .5) gone = true;   // 戻った筒の口に入る
+    } else {
+      p.vy += 1400 * dt; p.x += p.vx * dt; p.y += p.vy * dt; const d = Math.hypot(p.vx, p.vy) || 1; ox = p.x - p.vx / d * 11; oy = p.y - p.vy / d * 11;
+      if (p.from === hTube) gone = p.y > POND.y + 24;
+      else if (hRest){ if (p.y > open[1]){ gone = true; if (dt && Math.random() < .25) splash(p.x, open[1], 1, 70, open[0] - hTube.half * .8, open[0] + hTube.half * .8, .8); } }
+      else { const top = topAt(hTube, p.x, POND.y + 24); if (p.y >= top){ if (top > POND.y) gone = true; else { const a = angle(hTube); p.lx = hTube.plx + hTube.m * (p.x - hTube.x) * Math.cos(a) - (top - hTube.y) * Math.sin(a); p.t = hTube; p.v = 160; } } }
+    }
+    if (gone){ spill.splice(i, 1); continue; }
+    g.lineWidth = p.r * 2; g.beginPath(); g.moveTo(ox, oy); g.lineTo(p.x, p.y); g.stroke();
+  }
+}
 /* 水の帯。流れ出た時刻ごとの水の位置をつなぐので、本物の放物線になる */
 function ribbon(pts, col, line){
   if (pts.length < 2) return; const g = cx, L = [], R = [];
@@ -1166,7 +1195,9 @@ function draw(dt){
     const n = Math.floor(sec), t = fr - reach(n / 60); mShow = n + passed(t / len1) - (n ? 1 - passed((t + 1) / len1) : 0);
   }
   else if (FLOW.first > -2) mShow = sec * smooth((-FLOW.first - reach(0)) / .4);
-  if (mTube.u != null) mShow = remain(mTube, mTube.u) * 60 + mShow * smooth((mTube.u - mTube.back[0]) / .8);
+  if (mTube.u != null && clock.speed < 10){  // 傾いている間に受けられなかった分だけ、底に水を残して戻る
+    const kept = spillKept(); mShow = mTube.u < mTube.back[1] ? kept + remain(mTube, mTube.u) * (60 - kept) : Math.max(kept, mShow);
+  } else if (mTube.u != null) mShow = remain(mTube, mTube.u) * 60 + mShow * smooth((mTube.u - mTube.back[0]) / .8);
   if (ff) mShow = ff.m;
   const pulse = on && clock.speed < 10 ? Math.sin(Math.PI * clamp((fr - .4) / .6)) : .5, ma = angle(mTube);
   lv.m = mShow; drawTube(mTube, mShow / 60, pulse, yW => {
@@ -1180,7 +1211,7 @@ function draw(dt){
       if (h < .15) flush(); else pts.push([(tilted ? qx : wall(qx, y)) + Math.sin(a * 25 - FLOW.run * 16) * .5, Math.min(y, end), Math.max(1.4, wd)]);
       if (y >= end){ if (h >= .15) hit = pts[pts.length - 1]; break; }
     }
-    const q = hit && [...hit]; flush();
+    const q = hit && [...hit]; flush(); if (q && tilted && dt) addSpill(q[0], q[1], q[2], dt);
     if (q){ g.fillStyle = 'rgba(240,252,255,.7)'; g.beginPath(); g.ellipse(q[0], q[1], 5 + q[2] * 1.6, 1.6 + q[2] * .16, 0, 0, TAU); g.fill(); }
   }, v.sec);
   stand(g, mTube, 552, 13, 0, true);
@@ -1201,6 +1232,7 @@ function draw(dt){
   if (!hRest) gush(mTube, x => topAt(hTube, x, P.y), () => {});
   g.save(); g.beginPath(); g.rect(V.x0, V.y0, V.x1 - V.x0, P.y - V.y0); g.ellipse(P.x, P.y, P.rx, P.ry, 0, 0, TAU); g.clip();   // 手前のふちの向こうへ消える
   gush(hTube, () => P.y + P.ry + 30, () => {}); g.restore();
+  moveSpill(g, dt);
   g.save(); g.beginPath(); g.rect(V.x0, P.y, V.x1 - V.x0, 897 - P.y); g.clip(); stamp(g, edgeArt); g.restore();   // 手前の石
 
   drawKnock(mTube, dt); drawKnock(hTube, dt);
@@ -1332,7 +1364,7 @@ function setMode(toWall){
   if (cmp) compare(false);
   clock = toWall ? wall : watch; quiet = true;   // ストップウォッチは裏でも進み、戻ったときに追いつく
   if (toWall){ wall.running = wall.started = true; followWall(); } else watch.update(performance.now());
-  quiet = false; hourDue = dayDue = false; quake = 0; floodT = moleS = null; drops.length = 0; tubes.forEach(t => { t.u = t.knock = null; });
+  quiet = false; hourDue = dayDue = false; quake = 0; floodT = moleS = null; drops.length = spill.length = 0; tubes.forEach(t => { t.u = t.knock = null; });
   document.body.classList.toggle('wall', toWall); primeFlow(); buttons();
 }
 let prev = performance.now();
@@ -1380,7 +1412,7 @@ $('ff').onclick = () => {
   const total = DAY - clock.poured % DAY - 6000 * clock.speed; if (total <= 0 || ff) return;
   floodT = null; tubes.forEach(t => { t.u = null; }); ff = { t: 0, dur: 4, total, done: 0, m: clock.minute / 1000, h: clock.hour }; buttons();
 };
-$('reset').onclick = () => { clock.reset(); ff = null; floodT = moleS = null; primeFlow(); quake = 0; tubes.forEach(t => { t.u = t.knock = null; }); drops.length = 0; buttons(); };
+$('reset').onclick = () => { clock.reset(); ff = null; floodT = moleS = null; primeFlow(); quake = 0; tubes.forEach(t => { t.u = t.knock = null; }); drops.length = spill.length = 0; buttons(); };
 document.querySelectorAll('[name=speed]').forEach(r => r.onchange = () => { sound.unlock(); clock.setSpeed(+r.value, performance.now()); if (!clock.started) primeFlow(); });
 /* ---- 音の設定（次に開いたときも残る） ---- */
 const SOUNDS = { sBrook: 'brook', sDrip: 'drip', sKan: 'kan', sPour: 'pour' };
@@ -1411,7 +1443,7 @@ function fit(){
   camAt = performance.now(); moveCam(0); draw(0);
 }
 const ro = new ResizeObserver(fit); ro.observe(cv);
-window.shishi = { WaterClock, get clock(){ return clock; }, mTube, hTube, dTube, sound, drops, FLOW, depthAt, runLen, SEC, lv, pool, angle, peep, paint: () => { cellar = null; const t = performance.now(); paintCellar(); return performance.now() - t; } };   // 動作確認用
+window.shishi = { WaterClock, get clock(){ return clock; }, mTube, hTube, dTube, sound, drops, FLOW, depthAt, runLen, SEC, lv, pool, spill, angle, peep, paint: () => { cellar = null; const t = performance.now(); paintCellar(); return performance.now() - t; } };   // 動作確認用
 const h = window.claude && window.claude.hot;                 // 公開ページの更新時に時刻を引き継ぐ
 const boot = d => { if (d && d.poured){ clock.pour(d.poured); clock.base = clock.poured; clock.started = true; tubes.forEach(t => { t.u = null; }); } fit(); buttons(); requestAnimationFrame(frame); };
 if (h && h.snapshot) h.snapshot(() => ({ poured: watch.poured }));
