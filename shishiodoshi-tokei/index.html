@@ -695,6 +695,83 @@ function pondEdge(g){
   for (let a = 0; a < TAU; a += .235) edge.push([P.x + Math.cos(a) * (P.rx + 16), P.y + Math.sin(a) * (P.ry + 10) + 12, rnd(50, 92), rnd(20, 34), 400 + a * 90 | 0]);
   edge.sort((a, b) => a[1] - b[1]).forEach(e => rock(g, ...e, .35));
 }
+/* 右上のもみじ。今日の日付に合わせて、新芽 → 若葉 → 青葉 → 紅葉 → 枯れ葉 → 落葉 → 雪 と移り変わる。
+   [月, 葉の数, 葉の大きさ, 色相, あざやかさ, 明るさ, 葉のちぢれ, 落ちる葉, 地面の落ち葉, 雪, 冬芽]  月は 4.5 で4月なかば。間の日はなめらかにつなぐ */
+const SEASON = [
+  [1,     0,   .3,  20, 40, 40, 0,  0,  0,  1,  0],
+  [2.7,   0,   .3,  20, 40, 40, 0,  0,  0,  1,  0],
+  [3.0,   0,   .3,  28, 60, 50, 0,  0,  0,  0,  1],
+  [3.35, .45,  .34, 48, 62, 54, .5, 0,  0,  0,  1],   // 新芽
+  [4.0,  .85,  .52, 72, 64, 56, .3, 0,  0,  0,  .5],
+  [4.7,   1,   .85, 84, 62, 54, 0,  0,  0,  0,  0],   // 若葉
+  [5.8,   1,   .98, 92, 54, 46, 0,  0,  0,  0,  0],
+  [7.0,   1,  1.08, 116, 44, 31, 0, 0,  0,  0,  0],   // 青葉
+  [9.2,   1,  1.08, 112, 40, 29, 0, 0,  0,  0,  0],
+  [10.2,  1,  1.04, 78, 46, 38, 0,  0,  0,  0,  0],   // 色づき始め
+  [10.9,  1,  1.0,  34, 70, 46, 0,  0,  0,  0,  0],
+  [11.3,  1,  1.0,  14, 70, 43, 0, .1, .1,  0,  0],   // 紅葉
+  [11.75, 1,  1.0,  10, 66, 38, .1, .4, .4, 0,  0],
+  [12.05, .7, .95,  20, 44, 32, .6, 1,  .9, 0,  0],   // 枯れかけ
+  [12.35, .25, .9,  26, 34, 29, .9, 1,  1,  0,  0],   // 落葉
+  [12.6,  .04, .85, 28, 30, 28, 1, .3,  .7, .2, 0],
+  [12.75, 0,   .8,  28, 30, 28, 1,  0,  0,  1,  0],   // うっすら雪
+  [13,    0,   .3,  20, 40, 40, 0,  0,  0,  1,  0]];
+let monthNow = null;                        // 確認用に月を決めておくとき（アドレスの後ろに ?month=11.5）
+const today = () => { if (monthNow) return monthNow; const d = new Date(); return d.getMonth() + 1 + (d.getDate() - 1) / new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); };
+function season(m = today()){
+  m = clamp(m, 1, 13); let i = 1; while (i < SEASON.length - 1 && SEASON[i][0] < m) i++;
+  const A = SEASON[i - 1], B = SEASON[i], v = A.map((a, j) => a + (B[j] - a) * (m - A[0]) / (B[0] - A[0]));
+  return { n: v[1], size: v[2], hue: v[3], sat: v[4], light: v[5], curl: v[6], fall: v[7], litter: v[8], snow: v[9], bud: v[10] };
+}
+function mapleTree(){                       // 枝の形。葉の付く所の並びも返す
+  const mx = Math.max(1610, CN.V.x1), my = CN.V.y0 - 8, lines = [], twigs = [], at = []; seed = 19;
+  for (let i = 0; i < 4; i++){
+    let px = mx, py = my + i * 34, a = 2.95 - i * .13; const p = [[px, py]];
+    for (let k = 0; k < 7 - i; k++){ px += Math.cos(a) * 38; py += Math.sin(a) * 38 * .8; a += rnd(-.22, .2); p.push([px, py]); at.push([px, py]); } lines.push([5 - i, p]);
+  }
+  const keep = seed; seed = 63;
+  at.forEach(([x, y], i) => { const a = 2.7 + (i % 2 ? .75 : -.6) + rnd(-.2, .2), l = rnd(20, 40), q = [x + Math.cos(a) * l, y + Math.sin(a) * l * .8]; twigs.push([[x, y], [(x + q[0]) / 2, (y + q[1]) / 2 + 2], q]); });
+  seed = keep; return { mx, lines, twigs, at };
+}
+const leafColor = (q, h, s, l) => `hsl(${q.hue + h},${q.sat + s}%,${q.light + l}%)`;
+function curled(g, x, y, s, rot, curl, col){ g.save(); g.translate(x, y); g.rotate(rot); g.scale(1 - .55 * curl, 1 - .12 * curl); maple(g, 0, 0, s, 0, col); g.restore(); }
+function drawMaple(g){
+  const m = today(), q = season(m), T = mapleTree(), stroke = (p, w, c, dy = 0) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); p.forEach((e, i) => g[i ? 'lineTo' : 'moveTo'](e[0], e[1] + dy)); g.stroke(); };
+  g.lineCap = g.lineJoin = 'round'; const keep = seed;
+  T.twigs.forEach(p => stroke(p, 1.7, '#2a2018')); T.lines.forEach(([w, p]) => stroke(p, w, '#2a2018'));
+  if (q.snow > .02){                        // 枝の上にうっすら積もった雪
+    g.globalAlpha = Math.min(1, q.snow * 1.2);
+    T.twigs.forEach(p => stroke(p, .9, '#eef4f6', -1.1)); T.lines.forEach(([w, p]) => { stroke(p, w * .4 + .5, '#c9d6dc', -w * .36); stroke(p, w * .28 + .5, '#fbfdfe', -w * .46 - .3); });
+    seed = 88; g.fillStyle = '#fbfdfe'; for (const [x, y] of T.at){ const r = rnd(2, 4.6) * q.snow; g.beginPath(); g.ellipse(x + rnd(-6, 6), y - 2, r * 1.8, r * .5, rnd(-.2, .1), 0, TAU); g.fill(); }
+    g.globalAlpha = 1;
+  }
+  if (q.bud > .02) for (const p of T.twigs) for (const [x, y] of [p[1], p[2]]){ g.fillStyle = '#a8483a'; g.beginPath(); g.ellipse(x - 1, y - 1, 3.4 * q.bud, 2.1 * q.bud, .5, 0, TAU); g.fill(); }
+  seed = keep;
+  for (const [x, y] of T.at) for (let i = 0; i < 6; i++){
+    const lx = rnd(-30, 30), ly = rnd(-16, 30), s = rnd(9, 17), r = rnd(-1, 1), h = rnd(-9, 9), c = rnd(-8, 8), l = rnd(-10, 10), u = rnd(), late = rnd(-.24, .24);
+    if (u >= q.n) continue;                 // 葉ごとに少し早い・遅いがあるので、色づく時期は緑・黄・赤がまじる
+    const e = season(clamp(m + late, 1, 12.6)), k = q.size, near = clamp(k * 1.15);      // 芽のうちは枝の近くに付く
+    curled(g, x + lx * near, y + ly * near, s * k, (r * (1 - .6 * q.curl)) + Math.PI, q.curl, leafColor(e, h, c, l * (e.light > 45 ? .8 : 1)));
+  }
+  if (q.litter > .02){                      // 地面の落ち葉
+    seed = 207; for (let i = 0; i < 70; i++){
+      const x = T.mx - Math.pow(rnd(), 1.3) * 520, y = rnd(768, 893), s = rnd(10, 16), r = rnd(TAU), h = rnd(-10, 14), l = rnd(4, 22), u = rnd(); if (u > q.litter || ((x - POND.x) / (POND.rx + 40)) ** 2 + ((y - POND.y) / (POND.ry + 34)) ** 2 < 1) continue;
+      g.save(); g.translate(x, y); g.scale(1, .6); curled(g, 0, 0, s, r, .2, leafColor(q, h, 16, l)); g.restore();
+    }
+  }
+}
+/* 晩秋に、枝からひらひら落ちる葉 */
+const fallen = [];
+function dropLeaves(g, dt){
+  const q = season(); if (dt && fallen.length < 9 && Math.random() < q.fall * dt * .55){
+    const x1 = Math.max(1610, CN.V.x1); fallen.push({ x: x1 - 20 - Math.random() * 230, y: CN.V.y0 + 60 + Math.random() * 90, end: 775 + Math.random() * 110, s: 10 + Math.random() * 6, p: Math.random() * TAU, t: 0, v: 46 + Math.random() * 26, c: leafColor(q, Math.random() * 16 - 8, 4, Math.random() * 12 - 4), left: 1.6 });
+  }
+  for (let i = fallen.length - 1; i >= 0; i--){
+    const e = fallen[i], land = e.y >= e.end; if (land) e.left -= dt; else { e.t += dt; e.y += e.v * (1 + .45 * Math.sin(e.t * 2.6 + e.p)) * dt; e.x += (Math.cos(e.t * 1.3 + e.p) * 38 - 12) * dt; }
+    if (e.left <= 0){ fallen.splice(i, 1); continue; }
+    g.save(); g.globalAlpha = clamp(e.left); g.translate(e.x, e.y); if (land) g.scale(1, .5); else g.scale(1, .35 + .65 * Math.abs(Math.cos(e.t * 1.9 + e.p))); curled(g, 0, 0, e.s, Math.sin(e.t * 1.3 + e.p) * .9 + e.p, q.curl * .6, e.c); g.restore();
+  }
+}
 function paintGarden(deep){
   const out = layer(W, H), g = out.getContext('2d'); g.setTransform(S, 0, 0, S, OX, OY);
   const { x0, y0, x1 } = V, y1 = Math.min(V.y1, 912), vw = x1 - x0;
@@ -751,15 +828,7 @@ function paintGarden(deep){
   g.fillStyle = '#050805'; g.beginPath(); g.ellipse(P.x, P.y, P.rx + 2, P.ry + 1, 0, 0, TAU); g.fill();
   pondEdge(g);
   rock(g, 640, 892, 90, 30, 34, .6);
-  // 右上の紅葉
-  const mx = Math.max(1610, CN.V.x1), my = CN.V.y0 - 8;
-  g.strokeStyle = '#2a2018'; g.lineCap = 'round'; seed = 19;
-  const br = [];
-  for (let i = 0; i < 4; i++){
-    let px = mx, py = my + i * 34, a = 2.95 - i * .13; g.lineWidth = 5 - i; g.beginPath(); g.moveTo(px, py);
-    for (let k = 0; k < 7 - i; k++){ px += Math.cos(a) * 38; py += Math.sin(a) * 38 * .8; a += rnd(-.22, .2); g.lineTo(px, py); br.push([px, py]); } g.stroke();
-  }
-  for (const [x, y] of br) for (let i = 0; i < 6; i++) maple(g, x + rnd(-30, 30), y + rnd(-16, 30), rnd(9, 17), rnd(-1, 1) + Math.PI, `hsl(${rnd(6, 24)},${rnd(58, 74)}%,${rnd(32, 52)}%)`);
+  drawMaple(g);
   // 立て札の柱と分の筒の支柱（奥側）
   g.fillStyle = grad(g, 452, 0, 468, 0, '#5b4a31', '#9b8258', '#46371f'); g.fillRect(452, 500, 16, 330);
   stand(g, hTube, 868, 24, 34, false); stand(g, mTube, 550, 13, 17, false);
@@ -1296,7 +1365,7 @@ function draw(dt){
   moveSpill(g, dt);
   g.save(); g.beginPath(); g.rect(V.x0, P.y, V.x1 - V.x0, 897 - P.y); g.clip(); stamp(g, edgeArt); g.restore();   // 手前の石
 
-  drawKnock(mTube, dt); drawKnock(hTube, dt);
+  drawKnock(mTube, dt); drawKnock(hTube, dt); dropLeaves(g, dt);
   // しぶき
   g.fillStyle = 'rgba(222,245,255,.85)'; g.beginPath();
   for (let i = drops.length - 1; i >= 0; i--){
@@ -1589,8 +1658,13 @@ function fit(){
   cellar = null; clearTimeout(prep); if (cam || camTo) paintCellar(); else prep = setTimeout(paintCellar, 1500);   // 地下は後から用意する
   camAt = performance.now(); moveCam(0); draw(0);
 }
+/* 日付が変わったら庭を描き直す（流したままでも季節が進む） */
+{ const v = +new URLSearchParams(location.search).get('month'); if (v >= 1 && v < 13) monthNow = v; }
+const repaint = () => { W = 0; fit(); };
+let dayWas = new Date().toDateString();
+setInterval(() => { const d = new Date().toDateString(); if (d !== dayWas && !document.hidden){ dayWas = d; repaint(); } }, 60000);
 const ro = new ResizeObserver(fit); ro.observe(cv);
-window.shishi = { WaterClock, get clock(){ return clock; }, mTube, hTube, dTube, sound, drops, FLOW, depthAt, runLen, SEC, lv, pool, spill, quiz, angle, peep, paint: () => { cellar = null; const t = performance.now(); paintCellar(); return performance.now() - t; } };   // 動作確認用
+window.shishi = { WaterClock, get clock(){ return clock; }, mTube, hTube, dTube, sound, drops, FLOW, depthAt, runLen, SEC, lv, pool, spill, quiz, fallen, month: v => { monthNow = v; repaint(); }, angle, peep, paint: () => { cellar = null; const t = performance.now(); paintCellar(); return performance.now() - t; } };   // 動作確認用
 const h = window.claude && window.claude.hot;                 // 公開ページの更新時に時刻を引き継ぐ
 const boot = d => { if (d && d.poured){ clock.pour(d.poured); clock.base = clock.poured; clock.started = true; tubes.forEach(t => { t.u = null; }); } fit(); buttons(); requestAnimationFrame(frame); };
 if (h && h.snapshot) h.snapshot(() => ({ poured: watch.poured }));
