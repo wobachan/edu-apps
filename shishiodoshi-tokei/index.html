@@ -295,6 +295,7 @@ const sound = {
       // 雑音（打撃と水の音に使う）
       const n = this.noise = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), nd = n.getChannelData(0);
       for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+      this.drips = this.makeDrips(ac);
       this.act = ac.createGain(); this.act.connect(this.out);          // チャプンとジャー（一時停止で止める）
       this.actWet = ac.createGain(); this.actWet.gain.value = .45; this.act.connect(this.actWet); this.actWet.connect(this.rev);
       this.brook = ac.createGain(); this.brook.gain.value = 0; this.brook.connect(this.out);
@@ -312,21 +313,40 @@ const sound = {
     if (!this.ac) return; const t = this.ac.currentTime;
     this.brook.gain.setTargetAtTime(on && this.on.brook ? .1 : 0, t, .25); this.act.gain.setTargetAtTime(on ? 1 : 0, t, .06);
   },
-  /* チャプン — 小さなしぶきと、水の中の泡が鳴る上がり調子の音。毎回すこしだけ高さを変える */
+  /* チャプン — 水音の正体は、水に巻きこまれた泡のふるえ。大小たくさんの泡を重ねて作る。
+     「チャ」＝水が当たるやわらかい音と細かい泡、「プン」＝少し遅れて鳴る大きな泡。同じ音が続かないよう、10通りを先に作っておく */
+  makeDrips(ac){
+    const R = ac.sampleRate, len = R * .75 | 0, any = (a, b) => a + Math.random() * (b - a);
+    const one = () => {
+      const buf = ac.createBuffer(2, len, R), ch = [buf.getChannelData(0), buf.getChannelData(1)];
+      // 泡ひとつ：高さ f で鳴り、小さい泡ほど早く消え、消えながらわずかに高くなる
+      const bubble = (at, f, g, ring = 1, rise = .1, pan = 0) => {
+        const r = 3 / f, d = (.13 / r + .0072 * r ** -1.5) / ring, i0 = at * R | 0, n = Math.min(len - i0, 7 / d * R | 0), l = g * Math.sqrt(.5 - pan / 2), q = g * Math.sqrt(.5 + pan / 2);
+        for (let i = 0; i < n; i++){ const t = i / R, v = Math.sin(TAU * f * (t + rise * d * t * t / 2)) * Math.exp(-d * t) * Math.min(1, t * f * .7); ch[0][i0 + i] += v * l; ch[1][i0 + i] += v * q; }
+      };
+      const low = any(.88, 1.14), pun = any(.055, .085);
+      // チャ
+      for (const c of ch){ let x = 0, y = 0; for (let i = 0, n = R * .2 | 0; i < n; i++){ const t = i / R; x += (Math.random() * 2 - 1 - x) * .3; y += (x - y) * .05; c[i] += (x - y) * .6 * Math.min(1, t / .005) * Math.exp(-t / .032); } }
+      for (let i = 0; i < 34; i++) bubble(.004 + Math.random() ** 1.7 * .15, 950 * 4.2 ** Math.random(), any(.07, .25), 1.3, .08, any(-.7, .7));
+      // プン
+      bubble(.002, 205 * low, .2, .5, 0);                            // 水のかたまりが当たる低い響き
+      bubble(pun, 500 * low, .42, 1.7, .085, any(-.15, .15));
+      bubble(pun + any(.012, .03), 760 * low * any(.95, 1.06), .27, 1.6, .1, any(-.35, .35));
+      if (Math.random() < .75) bubble(pun + any(.07, .13), any(560, 980), any(.1, .2), 1.5, .1, any(-.5, .5));
+      // あとからこぼれる小さな泡
+      for (let i = 0, n = 5 + Math.random() * 5 | 0; i < n; i++) bubble(any(.14, .46), 800 * 3 ** Math.random(), any(.03, .11), 1.3, .09, any(-.8, .8));
+      let top = 0; for (const c of ch){ let y = 0; for (let i = 0; i < len; i++){ y += (c[i] - y) * .7; c[i] = y * Math.min(1, (len - i) / (R * .05)); top = Math.max(top, Math.abs(c[i])); } }
+      for (const c of ch) for (let i = 0; i < len; i++) c[i] /= top;
+      return buf;
+    }, list = [one(), one(), one()], more = () => { list.push(one()); if (list.length < 10) setTimeout(more, 120); };
+    setTimeout(more, 400); return list;                              // 残りは動かしながら少しずつ作る
+  },
   drip(delay = 0, soft = 1){
     const ac = this.ac; if (!this.on.drip || !ac || ac.state !== 'running') return;
-    const t = ac.currentTime + Math.max(.005, delay); if (t < this.lastDrip + .11) return; this.lastDrip = t; soft *= .62;
-    const k = .9 + Math.random() * .22;
-    const s = ac.createBufferSource(), b = ac.createBiquadFilter(), v = ac.createGain();
-    s.buffer = this.noise; b.type = 'bandpass'; b.frequency.value = 3400 * k; b.Q.value = .8;
-    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.1 * soft, t + .006); v.gain.exponentialRampToValueAtTime(.0001, t + .07);
-    s.connect(b); b.connect(v); v.connect(this.act); s.start(t, Math.random() * 2, .1);
-    for (const [at, f0, f1, g, dec] of [[.018, 620, 1180, .16, .09], [.085, 400, 860, .3, .19]]){
-      const o = ac.createOscillator(), e = ac.createGain(), q = t + at;
-      o.frequency.setValueAtTime(f0 * k, q); o.frequency.exponentialRampToValueAtTime(f1 * k, q + dec * .6);
-      e.gain.setValueAtTime(0, q); e.gain.linearRampToValueAtTime(g * soft, q + .008); e.gain.exponentialRampToValueAtTime(.0001, q + dec);
-      o.connect(e); e.connect(this.act); o.start(q); o.stop(q + dec + .02);
-    }
+    const t = ac.currentTime + Math.max(.005, delay); if (t < this.lastDrip + .11) return; this.lastDrip = t;
+    let i; do i = Math.random() * this.drips.length | 0; while (i === this.dripWas); this.dripWas = i;   // 続けて同じ音は使わない
+    const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = this.drips[i]; s.playbackRate.value = .95 + Math.random() * .1; v.gain.value = .21 * soft * (.8 + Math.random() * .3);
+    s.connect(v); v.connect(this.act); s.start(t);
   },
   /* ジャー — 筒から水が流れ出る音。大きい筒ほど低く、長い */
   pour(kind, dur){
@@ -546,7 +566,7 @@ function moveFlow(d){
   if (!d) return;
   const q = flowFor(speedNow()); setFlow(q, Math.min(1, d * 6)); let go = d * FLOW.n;
   if (speedNow() === 1){ const x = clock.minute / 1000 - FLOW.p - go, off = x - Math.round(x); go += clamp(off * Math.min(1, d * 2), -go * .6, go); }   // 1倍速では、水が落ちる時を秒に合わせる
-  const D = FLOW.v / FLOW.n; FLOW.parcels.forEach(e => { e.s += go * D; }); FLOW.p += go; addParcels(q, () => { if (!document.hidden && (q.n < 6 || FLOW.next % 3 === 0)) sound.drip(0, q.n > 1 ? .6 : 1); });
+  const D = FLOW.v / FLOW.n; FLOW.parcels.forEach(e => { e.s += go * D; }); FLOW.p += go; addParcels(q, () => { if (!sluggish() && (q.n < 6 || FLOW.next % 3 === 0)) sound.drip(0, q.n > 1 ? .6 : 1); });
   FLOW.parcels = FLOW.parcels.filter(e => e.s - e.b < runLen() + FLOW.v);
   FLOW.phi = FLOW.p * STEP + pourAt(.13) + FALL * STEP; FLOW.first -= d; FLOW.canal += d * 110 * FLOW.n; FLOW.run += d * q.pace;
 }
@@ -1180,6 +1200,13 @@ function addSpill(x, y, w, dt){
   const t = mTube, a = angle(t), c = Math.cos(a), z = Math.sin(a), k = dt * 95, n = Math.floor(k) + (Math.random() < k % 1 ? 1 : 0);
   for (let i = 0; i < n && spill.length < 260; i++) spill.push({ t, lx: t.plx + t.m * (x - t.x) * c - (y - t.y) * z + (Math.random() - .5) * 8, v: (100 + Math.random() * 30) * rate(t), x, y, vx: 0, vy: 0, r: clamp(1.5 + w * .28, 1.6, 5) * (.8 + Math.random() * .4) });
 }
+let hSurf = 1e4;                            // 分の筒の水面の高さ
+const intoTube = p => !p.t && p.from === mTube && !p.missed;
+/* 分の筒の口へ落ちた水は、内側の壁を伝って奥の水面まで流れこむ。筒の中だけに見えるよう、筒を描く途中で描く */
+function drawSpillIn(g){
+  const wall = wallOf(hTube); g.lineCap = 'round'; g.strokeStyle = 'rgba(150,214,240,.88)';
+  for (const p of spill) if (intoTube(p)){ const d = Math.hypot(p.vx, p.vy) || 1, l = 11 + p.vy * .012, oy = p.y - p.vy / d * l; g.lineWidth = p.r * 2; g.beginPath(); const on = Math.abs(p.x - wall(1e5, p.y)) < 1; g.moveTo(on ? wall(1e5, oy) : p.x - p.vx / d * l, oy); g.lineTo(p.x, p.y); g.stroke(); }   // on: 壁を伝っている
+}
 function moveSpill(g, dt){
   const open = world(hTube, hTube.M, 0), hRest = hTube.u == null || Math.abs(angle(hTube) - hTube.rest) < .3;
   g.lineCap = 'round'; g.strokeStyle = 'rgba(150,214,240,.88)';
@@ -1193,8 +1220,9 @@ function moveSpill(g, dt){
     } else {
       p.vy += 1400 * dt; p.x += p.vx * dt; p.y += p.vy * dt; const d = Math.hypot(p.vx, p.vy) || 1; ox = p.x - p.vx / d * 11; oy = p.y - p.vy / d * 11;
       if (p.from === hTube) gone = p.y > POND.y + 24;
-      else if (hRest){ if (p.y > open[1]){ gone = true; if (dt && Math.random() < .25) splash(p.x, open[1], 1, 70, open[0] - hTube.half * .8, open[0] + hTube.half * .8, .8); } }
-      else { const top = topAt(hTube, p.x, POND.y + 24); if (p.y >= top){ if (top > POND.y) gone = true; else { const a = angle(hTube); p.lx = hTube.plx + hTube.m * (p.x - hTube.x) * Math.cos(a) - (top - hTube.y) * Math.sin(a); p.t = hTube; p.v = 160; } } }
+      else if (hRest && intoTube(p)){ if (p.y > open[1]){ p.vy = Math.min(p.vy, 640 * rate(hTube)); p.x = wallOf(hTube)(p.x, p.y); } if (p.y < hSurf) continue; gone = true; }
+      else if (p.y > open[1] + 20 && !p.missed && intoTube(p)) gone = true;   // 入ったあとに筒が傾き始めた
+      else { p.missed = true; const top = topAt(hTube, p.x, POND.y + 24); if (p.y >= top){ if (top > POND.y) gone = true; else { const a = angle(hTube); p.lx = hTube.plx + hTube.m * (p.x - hTube.x) * Math.cos(a) - (top - hTube.y) * Math.sin(a); p.t = hTube; p.v = 160; } } }
     }
     if (gone){ spill.splice(i, 1); continue; }
     g.lineWidth = p.r * 2; g.beginPath(); g.moveTo(ox, oy); g.lineTo(p.x, p.y); g.stroke();
@@ -1356,7 +1384,7 @@ function draw(dt){
   plaque(460, 500, 146, 116, num(v.min), FUN(v.min), '分《ふん》の筒《つつ》');
   const mouth = world(hTube, hTube.M, 0), hRest = hTube.u == null || Math.abs(angle(hTube) - hTube.rest) < .3;
   drawTube(hTube, hShow / 60, mTube.u != null ? 1.6 * flowAt(mTube, mTube.u - .3) : 0, yW => {
-    if (hRest) gush(mTube, () => yW, (x, y, f) => { if (dt && Math.random() < f * dt * 60) splash(mouth[0] + 20, mouth[1], 2, 110, mouth[0] - hTube.half * .8, mouth[0] + hTube.half * .8); }, wallOf(hTube));
+    hSurf = yW; if (hRest){ gush(mTube, () => yW, () => {}, wallOf(hTube)); drawSpillIn(g); }
   }, v.min);
   stand(g, hTube, 872, 24, 0, true);
   if (!hRest) gush(mTube, x => topAt(hTube, x, P.y), () => {});
@@ -1606,11 +1634,13 @@ function advance(now){                      // 時間の計算（描画とは独
   const d = clock.running ? Math.min(dt, .05) : 0; live += d; moveFlow(d); return d;
 }
 function frame(){
-  const n = performance.now(), wait = (n - camAt) / 1000, d = advance(n); readout(); if (garden){ moveCam(Math.min(.05, (n - camAt) / 1000)); camAt = n; if (clock === make) drawMaker(d || Math.min(.05, wait)); draw(d); if (clock === wall) drawDials(); } requestAnimationFrame(frame);
+  const n = performance.now(), wait = (n - camAt) / 1000, d = advance(n); lastWait += (wait - lastWait) * .3; readout(); if (garden){ moveCam(Math.min(.05, (n - camAt) / 1000)); camAt = n; if (clock === make) drawMaker(d || Math.min(.05, wait)); draw(d); if (clock === wall) drawDials(); } requestAnimationFrame(frame);
 }
 /* 別のタブやウインドウの裏にいる間も、実時刻から計算して音を鳴らす。裏ではタイマーが1秒おきになるので、チャプンは少し先まで予約する */
+let lastWait = 0;                           // 画面の描きかえの間隔（秒）
+const sluggish = () => document.hidden || lastWait > .12 || performance.now() - camAt > 250;   // 見えていても描画が間引かれているときは、裏と同じように鳴らす
 const inBack = () => {
-  if (!document.hidden) return; advance(performance.now()); readout();
+  if (!sluggish()) return; advance(performance.now()); readout();
   if (!clock.running || !sound.ac) return;
   const gap = clock.speed === 1 ? 1 : .25, first = clock.speed === 1 ? 1 - clock.minute % 1000 / 1000 : 0, now = sound.ac.currentTime;
   for (let at = first; at < 2.1; at += gap) if (now + at > sound.lastDrip + gap * .6) sound.drip(at, gap < 1 ? .6 : 1);
