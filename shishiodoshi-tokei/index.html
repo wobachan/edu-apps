@@ -77,6 +77,7 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
 .make .maker{display:flex;flex-direction:column;gap:12px;padding:14px 16px;background:#1b2620;overflow:auto}
 .maker .set{width:100%}.maker .set>label,.maker .set>button{flex:1}.maker .set>label span,.maker .set>button{width:100%;padding:0 6px}
 .maker p{margin:0;font-size:16px;line-height:1.9;color:var(--soft)}
+.maker .life{font-size:18px;line-height:1.7;color:var(--ink);white-space:nowrap}
 .maker .q{font-size:21px;font-weight:600;line-height:1.75;color:var(--ink)}
 .maker .q span{white-space:nowrap;display:inline-block}
 .made b{letter-spacing:.08em}.made ruby{margin:0 .34em 0 .2em}.made ruby:last-child,.made span ruby{margin-right:0}.made span ruby{margin-left:0}.made span{margin-right:.34em}.maker .q b{font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Noto Sans JP",sans-serif;font-weight:700;letter-spacing:.04em}.made rt{letter-spacing:0}
@@ -121,9 +122,10 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
 /* たての画面の「時刻をつくる」：絵・時計・答えのことば・ボタンを1画面におさめ、残りの高さを絵に使う */
 @media (max-width:820px),(max-aspect-ratio:11/10){
   .make .app{min-height:100vh;min-height:100svh}
-  .make .stage{display:contents}.make .scene{flex:1 1 158px;min-height:158px;aspect-ratio:auto}
+  .make .stage{display:contents}.make .scene{flex:1 1 150px;min-height:150px;aspect-ratio:auto}
   .make .maker{order:3;flex:none;gap:8px;padding:10px 16px 12px;overflow:visible}.make .bar{order:4;position:absolute;top:100%;left:0;width:100%}
   .maker button,.maker .set label span{min-height:44px}
+  .maker .life{font-size:16px;line-height:28px;height:28px;text-align:center}
   .maker .q{font-size:18px;line-height:1.5;text-align:center}.maker .q b{font-size:27px;line-height:1.5}.maker .free:is(p){font-size:15px;line-height:1.7;text-align:center}
   .work{display:grid;grid-template:"dial made" 1fr "dial push" auto "msg msg" auto/calc(var(--c) + 60px) minmax(0,220px);--c:clamp(132px,36vw,176px);gap:8px 12px;justify-content:center;align-items:center}
   .setter{grid-area:dial;grid-template-columns:var(--c) 54px;grid-template-rows:44px 72px 44px;gap:5px 6px}
@@ -133,18 +135,19 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
   .maker .msg{grid-area:msg;font-size:15px;line-height:1.7;height:58px;min-height:0}.maker .msg.ok{font-size:24px;line-height:54px;min-height:0}   /* 高さを決めておく。変わると庭を描き直すことになり、少し止まる */
   .see{grid-template-columns:repeat(3,1fr)}.see button{font-size:clamp(12px,3.4vw,14px);padding:0}.see button:first-child{grid-column:auto}
 }
-@media (max-width:820px) and (max-height:700px),(max-aspect-ratio:11/10) and (max-height:700px){.make .head{display:none}}
-@media (min-width:481px) and (max-width:820px) and (min-height:800px),(min-width:481px) and (max-aspect-ratio:11/10) and (min-height:800px),(max-width:480px) and (min-height:960px){.make .bar{position:static}}
+@media (max-width:820px) and (max-height:700px),(max-aspect-ratio:11/10) and (max-height:700px){.make .head{display:none}.make .scene{flex-basis:136px;min-height:136px}.make .maker{gap:6px;padding-block:8px}}
+@media (min-width:481px) and (max-width:820px) and (min-height:830px),(min-width:481px) and (max-aspect-ratio:11/10) and (min-height:830px),(max-width:480px) and (min-height:960px){.make .bar{position:static}}
 /* 横長で低い画面 */
-@media (min-width:821px) and (min-aspect-ratio:11/10) and (max-height:799px){
+@media (min-width:821px) and (min-aspect-ratio:11/10) and (max-height:869px){
   .make .app{min-height:640px}.make .maker{gap:7px;padding-block:8px}.make .bar{padding-block:8px}
   .maker .set label span,.maker button{min-height:42px}.work{gap:7px}.setter{grid-template-columns:172px 60px;grid-template-rows:42px 80px 42px;row-gap:4px}#knob{width:60px;height:80px}
-  .maker .q{font-size:18px;line-height:1.45}.maker .q b{font-size:27px;line-height:1.5}.made b{font-size:26px;line-height:1.4}.maker .made{line-height:1.6;font-size:14px}
+  .maker .life{font-size:16px;line-height:1.6}.maker .q{font-size:18px;line-height:1.45}.maker .q b{font-size:27px;line-height:1.5}.made b{font-size:26px;line-height:1.4}.maker .made{line-height:1.6;font-size:14px}
   .maker .msg{font-size:15px;line-height:1.7;min-height:3.4em}.maker .msg.ok{font-size:24px;line-height:51px;min-height:51px}
 }
 @media (max-width:480px){
   .sndp input{width:108px}.sndp small{letter-spacing:-.03em}
   .koyomi span{white-space:normal;text-align:center}
+  .maker .made{height:86px;line-height:22px;overflow:visible}.made b{line-height:34px}.made b span{display:block;margin:0;font-size:17px;line-height:25px}   /* せまい画面では、午前・午後を上の行に置く */
   .modes i{display:none}.modes label span{font-size:15px}
   .modes label:first-of-type{flex:1.32}.bar .set>button{font-size:15px;padding:0 1px}
   .wall .dials{gap:6px;padding-inline:8px}figure{font-size:14px}figcaption>span,.pair>span{display:block;padding:0}.pair{margin-top:6px}
@@ -192,6 +195,7 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
       <label><input type="radio" name="lv" value="2"><span><b>5<ruby>分<rt>ふん</rt></ruby>ごと</b></span></label>
       <label><input type="radio" name="lv" value="3"><span><b>1<ruby>分<rt>ぷん</rt></ruby>ごと</b></span></label>
     </fieldset>
+    <p class="life ask" id="ml" aria-live="polite"></p>
     <p class="q ask" id="mq" aria-live="polite"></p>
     <p class="free">ダイヤルを<ruby>回<rt>まわ</rt></ruby>して、<ruby>時<rt>と</rt></ruby><ruby>計<rt>けい</rt></ruby>の<ruby>針<rt>はり</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かそう。</p>
     <div class="work">
@@ -1751,7 +1755,7 @@ function drawMaker(dt){
   // 針は、いまの時刻まで近いほうへなめらかに回る。ダイヤルも同じだけ回る
   if (hand == null) hand = s; const gap = ((s - hand + 43200) % 86400 + 86400) % 86400 - 43200, move = make.running || calm || Math.abs(gap) < .5 ? gap : gap * (1 - Math.exp(-dt * 12)); hand += move;
   if (move || !$('knob').firstChild) drawKnob(knobTurn += move / stepSec() * 14);
-  put('made', hid ? '<b>？時《じ》？分《ふん》</b>&nbsp;' : `<b>${h}時《じ》${m}${FUN(m)}</b>` + (h < 12 ? `<span>午《ご》前《ぜん》</span>${h}` : `<span>午《ご》後《ご》</span>${h - 12}`) + '時《じ》' + m + FUN(m));
+  put('made', hid ? '<b>？時《じ》？分《ふん》</b>&nbsp;' : `<b><span>午《ご》${h < 12 ? '前《ぜん》' : '後《ご》'}</span>${h % 12}時《じ》${m}${FUN(m)}</b>${h}時《じ》${m}${FUN(m)}`);
   const now = h * 60 + m; if (now !== knobAt){ knobAt = now; $('knob').setAttribute('aria-valuenow', now); }
   put('mrun', make.running ? '<b>とめる</b>' : '<b><span>この時《じ》刻《こく》から</span><span>動《うご》かす</span></b>');
   $('bS').style.display = s % 60 || make.running ? '' : 'none'; turn('bS', s % 60 / 60); turn('bM', hand / 3600); turn('bH', hand / 43200);
@@ -1779,18 +1783,56 @@ for (const [id, dir] of [['fwd', 1], ['back', -1]]){
 }
 window.addEventListener('blur', () => { press = null; });
 /* 問題：数字をかくし、時計の針を合わせて時刻をつくる */
+/* その時刻のようす。[ここまで（時, 分）, ひとこと…]。上から順に見て、はじめに当てはまる行を使う */
+const DAYLIFE = [
+  [5, 0, '寝《ね》ています。', '夢《ゆめ》を見《み》ています。', 'ぐっすり寝《ね》ています。'],
+  [6, 0, 'まだ寝《ね》ています。', 'もうすぐ朝《あさ》です。'],
+  [6, 30, '朝《あさ》です。起《お》きましょう。', 'おはようございます。'],
+  [7, 0, '顔《かお》をあらいましょう。', '服《ふく》を着《き》がえましょう。', 'もうすぐ朝《あさ》ご飯《はん》です。'],
+  [7, 30, '朝《あさ》ご飯《はん》を食《た》べましょう。'],
+  [7, 40, '朝《あさ》ご飯《はん》を食《た》べ終《お》わりました。', '歯《は》をみがきましょう。'],
+  [8, 0, '学《がっ》校《こう》へ行《い》きましょう。', '「行《い》ってきます。」'],
+  [8, 15, '学《がっ》校《こう》に着《つ》きます。'],
+  [8, 45, '学《がっ》校《こう》に着《つ》きました。', '朝《あさ》の会《かい》をしています。'],
+  [10, 15, '勉《べん》強《きょう》をしています。', '本《ほん》を読《よ》んでいます。'],
+  [10, 35, '休《やす》み時《じ》間《かん》です。', '外《そと》で遊《あそ》んでいます。'],
+  [11, 30, '勉《べん》強《きょう》をしています。', '歌《うた》を歌《うた》っています。'],
+  [12, 0, 'もうすぐお昼《ひる》ご飯《はん》です。', 'おなかがすいてきました。'],
+  [12, 30, 'お昼《ひる》ご飯《はん》を食《た》べましょう。'],
+  [13, 0, 'お昼《ひる》ご飯《はん》を食《た》べ終《お》わりました。'],
+  [13, 30, '昼《ひる》休《やす》みです。', '外《そと》で遊《あそ》んでいます。'],
+  [14, 30, '午《ご》後《ご》の勉《べん》強《きょう》をしています。', '絵《え》をかいています。'],
+  [15, 0, 'もうすぐおやつです。'],
+  [15, 30, 'おやつを食《た》べましょう。', 'おやつの時《じ》間《かん》です。'],
+  [17, 0, '友《とも》だちと遊《あそ》んでいます。', '宿《しゅく》題《だい》をしています。', '公《こう》園《えん》で遊《あそ》んでいます。'],
+  [17, 30, '家《いえ》に帰《かえ》りましょう。', '夕《ゆう》方《がた》になりました。'],
+  [18, 0, 'もうすぐ晩《ばん》ご飯《はん》です。', '晩《ばん》ご飯《はん》のお手《て》伝《つだ》いをしています。'],
+  [18, 30, '晩《ばん》ご飯《はん》を食《た》べましょう。'],
+  [19, 0, '晩《ばん》ご飯《はん》を食《た》べ終《お》わりました。'],
+  [20, 0, 'おふろに入《はい》りましょう。', '家《いえ》の人《ひと》と話《はな》しています。'],
+  [20, 30, '明日《あした》の用《よう》意《い》をしましょう。', '歯《は》をみがきましょう。'],
+  [21, 0, 'もうすぐ寝《ね》ます。', 'ねむくなってきました。'],
+  [21, 30, '「おやすみなさい。」', 'もう寝《ね》ましょう。'],
+  [24, 0, '寝《ね》ています。', '夢《ゆめ》を見《み》ています。', 'ぐっすり寝《ね》ています。'],
+];
+const lifeAt = min => DAYLIFE.find(r => min < r[0] * 60 + r[1]).slice(2);
 function ask(){
-  const was = quiz.h * 60 + quiz.m, any = n => Math.floor(Math.random() * n);
-  // 針は12時から始める。12時の問題だけは、動かさずに正解にならないように6時から
-  do { quiz.h = 1 + any(12); quiz.m = quiz.lv === 1 ? 0 : quiz.lv === 2 ? 5 * (1 + any(11)) : 1 + any(59); } while (quiz.h * 60 + quiz.m === was);
-  quiz.open = quiz.right = false; setTime(quiz.h === 12 && !quiz.m ? 21600 : 0); say('ダイヤルを回《まわ》して、針《はり》を合《あ》わせよう。');
+  const was = quiz.at, said = quiz.life, any = n => Math.floor(Math.random() * n);
+  let H; do {                                // 1日の中から選ぶ。真夜中（22時〜5時台）は6回に1回くらい
+    H = any(6) ? 6 + any(16) : (22 + any(8)) % 24; quiz.m = quiz.lv === 1 ? 0 : quiz.lv === 2 ? 5 * (1 + any(11)) : 1 + any(59);
+  } while (H * 60 + quiz.m === was);
+  quiz.h = H % 12 || 12; quiz.at = H * 60 + quiz.m;
+  const life = lifeAt(quiz.at), fresh = life.filter(t => t !== said); quiz.life = (fresh.length ? fresh : life)[any(fresh.length || life.length)]; put('ml', quiz.life);
+  // 針は12時から始める。午前の問題は0時、午後の問題は昼の12時から。ちょうど12時の問題だけは、動かさずに正解にならないように6時から
+  quiz.open = quiz.right = false; setTime(quiz.at % 720 ? (H < 12 ? 0 : 43200) : quiz.at * 60 - 21600); say('ダイヤルを回《まわ》して、針《はり》を合《あ》わせよう。');
   put('mq', `<span><b>${quiz.h}時《じ》${quiz.m ? quiz.m + FUN(quiz.m) : ''}</b>を</span> <span>つくりましょう</span>`); put('done', '<b>できた！</b>');
 }
 function answer(){
   sound.unlock(); if (quiz.right) return ask();
   const s = madeSec(), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, okH = h % 12 === quiz.h % 12, okM = m === quiz.m;
   if (okH && okM){
-    quiz.right = quiz.open = true; sound.strike('minute', 0);
+    quiz.right = quiz.open = true; if (s !== quiz.at * 60){ setTime(quiz.at * 60); hand = quiz.at * 60; }   // 午前と午後が逆なら、ひとことの時刻に合わせる（針の形は同じ）
+    sound.strike('minute', 0);
     say('正《せい》解《かい》！', true); put('done', '<b>つぎの問《もん》題《だい》</b>'); return;
   }
   // 近いほうへ回すように伝える。5分ごと・1分ごとでは、長い針が合っているかも知らせる
