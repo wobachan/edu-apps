@@ -43,16 +43,14 @@ button:focus-visible,.set input:focus-visible+span,#vol:focus-visible,#snd:focus
 .speed label:first-of-type span{border-radius:6px 0 0 6px}.speed label:last-of-type span{border-radius:0 6px 6px 0}
 #vol{width:96px;height:44px;accent-color:#e6e0c6}
 .sndbox{position:relative}
-.sndp{position:absolute;z-index:5;right:0;bottom:calc(100% + 10px);width:330px;max-width:calc(100vw - 32px);padding:6px 16px;background:#1b2620;border:1px solid #4b5b4c;border-radius:10px;box-shadow:0 8px 28px #0009}
+.sndp{position:absolute;z-index:5;right:0;bottom:calc(100% + 10px);width:390px;max-width:calc(100vw - 32px);padding:6px 16px;background:#1b2620;border:1px solid #4b5b4c;border-radius:10px;box-shadow:0 8px 28px #0009}
 .sndp[hidden]{display:none}
-.sndp label{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:60px;cursor:pointer}
+.sndp label{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px}
 .sndp label+label{border-top:1px solid var(--line)}
 .sndp b{display:block;font-size:18px;line-height:1.5}.sndp small{display:block;font-size:14px;line-height:1.7;color:var(--soft)}
-.sndp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.sndp i{flex:none;display:flex;align-items:center;justify-content:flex-end;width:74px;height:34px;padding:0 10px;border-radius:17px;background:#3a453d;font:600 14px/1 var(--mincho);font-style:normal;color:var(--ink);position:relative}
-.sndp i::after{content:"OFF"}.sndp i::before{content:"";position:absolute;left:4px;width:26px;height:26px;border-radius:50%;background:#aeb7a6}
-.sndp input:checked+i{background:#e6e0c6;color:#1a241c;justify-content:flex-start}.sndp input:checked+i::after{content:"ON"}.sndp input:checked+i::before{left:auto;right:4px;background:#2f7fae}
-.sndp input:focus-visible+i{outline:3px solid #9fd2e6;outline-offset:2px}
+.sndp .nm{flex:1}
+.sndp input{flex:none;width:122px;height:44px;margin:0;accent-color:#e6e0c6;cursor:pointer}.sndp input:focus-visible{outline:3px solid #9fd2e6;outline-offset:1px;border-radius:6px}
+.sndp output{flex:none;width:1.1em;text-align:center;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}.sndp .off output,.sndp .off b{color:#8d9788}
 .day,#ff{display:none}
 .deep .day{display:table-cell}.deep #ff{display:inline-grid}
 #peep{background:#20485a;border-color:#4d8199}#peep:hover{background:#2a5a70}
@@ -62,6 +60,9 @@ button:focus-visible,.set input:focus-visible+span,#vol:focus-visible,#snd:focus
 .wall .dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.42fr);gap:clamp(8px,2.4vw,40px);grid-template-rows:auto auto auto;row-gap:0;justify-content:center;width:100%;max-width:1010px;margin:0 auto;padding:14px 16px 4px}
 .wall #cmp{display:inline-grid}#cmp[aria-pressed=true]{background:#e6e0c6;color:#1a241c;border-color:#e6e0c6}
 .wall .app{min-height:800px}
+.koyomi{display:none}
+.wall .koyomi{display:flex;flex-wrap:wrap;justify-content:center;align-items:end;gap:2px clamp(16px,2.6vw,40px);padding:10px 16px 0;font-size:clamp(16px,1.35vw,20px);line-height:1.5;font-variant-numeric:tabular-nums}
+.koyomi span{white-space:nowrap}.koyomi small{font-size:.82em;color:var(--soft)}
 figure{display:grid;grid-row:span 3;grid-template-rows:subgrid;margin:0;text-align:center;font-size:clamp(14px,1.2vw,17px);line-height:1.3;font-variant-numeric:tabular-nums}
 figure svg{display:block;width:100%;max-width:172px;margin:0 auto 4px;align-self:end}.main svg{max-width:236px;grid-row:1/3}
 .big{font-size:clamp(30px,3vw,42px);font-weight:600;line-height:1.1;margin-bottom:6px}.big rt{font-size:.36em}
@@ -114,6 +115,7 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
 }
 @media (min-width:821px) and (max-width:1050px){.info{left:10px}th,td{padding-left:8px}}
 @media (max-width:480px){
+  .sndp input{width:108px}.sndp small{letter-spacing:-.03em}
   .modes i{display:none}.modes label span{font-size:15px}
   .modes label:first-of-type{flex:1.5}
   .wall .dials{gap:6px;padding-inline:8px}figure{font-size:14px}figcaption>span,.pair>span{display:block;padding:0}.pair{margin-top:6px}
@@ -139,14 +141,15 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
         <p class="time"><span class="cap" id="cap"></span><span id="hh">00</span><small id="hu"></small><span id="mm">00</span><small id="mu"><ruby>分<rt>ふん</rt></ruby></small><span id="ss">00</span><small><ruby>秒<rt>びょう</rt></ruby></small></p>
       </div>
       <table>
-        <thead><tr><th><span class="sr">項目</span></th><th><ruby>秒<rt>びょう</rt></ruby>の<ruby>筒<rt>つつ</rt></ruby></th><th><ruby>分<rt>ふん</rt></ruby>の<ruby>筒<rt>つつ</rt></ruby></th><th class="day"><ruby>時<rt>じ</rt></ruby>の<ruby>筒<rt>つつ</rt></ruby></th></tr></thead>
+        <thead><tr><th><span class="sr">項目</span></th><th class="day"><ruby>時<rt>じ</rt></ruby>の<ruby>筒<rt>つつ</rt></ruby></th><th><ruby>分<rt>ふん</rt></ruby>の<ruby>筒<rt>つつ</rt></ruby></th><th><ruby>秒<rt>びょう</rt></ruby>の<ruby>筒<rt>つつ</rt></ruby></th></tr></thead>
         <tbody>
-          <tr><th><ruby>現在<rt>げんざい</rt></ruby>の<ruby>水位<rt>すいい</rt></ruby></th><td id="mLv"></td><td id="hLv"></td><td class="day" id="dLv"></td></tr>
-          <tr><th><ruby>傾<rt>かたむ</rt></ruby>いた<ruby>回数<rt>かいすう</rt></ruby></th><td id="mCnt"></td><td id="hCnt"></td><td class="day" id="dCnt"></td></tr>
+          <tr><th><ruby>現在<rt>げんざい</rt></ruby>の<ruby>水位<rt>すいい</rt></ruby></th><td class="day" id="dLv"></td><td id="hLv"></td><td id="mLv"></td></tr>
+          <tr><th><ruby>傾<rt>かたむ</rt></ruby>いた<ruby>回数<rt>かいすう</rt></ruby></th><td class="day" id="dCnt"></td><td id="hCnt"></td><td id="mCnt"></td></tr>
         </tbody>
       </table>
     </div>
   </section>
+  <section class="koyomi" aria-label="暦"><span id="kDate"></span><span id="kMoon"></span><span id="kTerm"></span></section>
   <section class="dials" aria-label="時計">
     <figure id="fH"></figure><figure id="fM"></figure><figure id="fS"></figure><figure id="fA" class="main"></figure>
   </section>
@@ -203,10 +206,10 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
         <input type="range" id="vol" min="0" max="100" value="80">
       </div>
       <div class="sndp" id="sndp" role="group" aria-label="音の設定" hidden>
-        <label><span class="nm"><b><ruby>水路<rt>すいろ</rt></ruby>の<ruby>音<rt>おと</rt></ruby></b><small><ruby>水<rt>みず</rt></ruby>がさらさら<ruby>流<rt>なが</rt></ruby>れる</small></span><input type="checkbox" id="sBrook" checked><i aria-hidden="true"></i></label>
-        <label><span class="nm"><b>チャプン</b><small><ruby>水車<rt>すいしゃ</rt></ruby>の<ruby>水<rt>みず</rt></ruby>が<ruby>落<rt>お</rt></ruby>ちるたび</small></span><input type="checkbox" id="sDrip" checked><i aria-hidden="true"></i></label>
-        <label><span class="nm"><b>カコーン</b><small>ししおどしが<ruby>石<rt>いし</rt></ruby>を<ruby>打<rt>う</rt></ruby>つ</small></span><input type="checkbox" id="sKan" checked><i aria-hidden="true"></i></label>
-        <label><span class="nm"><b>ジャー</b><small><ruby>筒<rt>つつ</rt></ruby>から<ruby>水<rt>みず</rt></ruby>が<ruby>流<rt>なが</rt></ruby>れ<ruby>出<rt>で</rt></ruby>る</small></span><input type="checkbox" id="sPour" checked><i aria-hidden="true"></i></label>
+        <label><span class="nm"><b><ruby>水路<rt>すいろ</rt></ruby>の<ruby>音<rt>おと</rt></ruby></b><small><ruby>水<rt>みず</rt></ruby>がさらさら<ruby>流<rt>なが</rt></ruby>れる</small></span><input type="range" id="sBrook" min="0" max="5" step="1" value="3"><output for="sBrook">3</output></label>
+        <label><span class="nm"><b>チャプン</b><small><ruby>水車<rt>すいしゃ</rt></ruby>の<ruby>水<rt>みず</rt></ruby>が<ruby>落<rt>お</rt></ruby>ちるたび</small></span><input type="range" id="sDrip" min="0" max="5" step="1" value="3"><output for="sDrip">3</output></label>
+        <label><span class="nm"><b>カコーン</b><small>ししおどしが<ruby>石<rt>いし</rt></ruby>を<ruby>打<rt>う</rt></ruby>つ</small></span><input type="range" id="sKan" min="0" max="5" step="1" value="3"><output for="sKan">3</output></label>
+        <label><span class="nm"><b>ジャー</b><small><ruby>筒<rt>つつ</rt></ruby>から<ruby>水<rt>みず</rt></ruby>が<ruby>流<rt>なが</rt></ruby>れ<ruby>出<rt>で</rt></ruby>る</small></span><input type="range" id="sPour" min="0" max="5" step="1" value="3"><output for="sPour">3</output></label>
       </div>
     </div>
   </section>
@@ -273,7 +276,8 @@ class WaterClock {
 const SOUND_FILES = { minute: '', hour: '', day: '' };
 
 const sound = {
-  ac: null, vol: .8, on: { brook: true, drip: true, kan: true, pour: true }, lastDrip: 0,   // 水路の音・チャプン・カコーン・ジャー
+  ac: null, vol: .8, on: { brook: 3, drip: 3, kan: 3, pour: 3 }, lastDrip: 0,   // それぞれ0〜5。3がもとの大きさ、0は鳴らさない
+  level(k){ return (k === 'brook' ? [0, .35, .65, 1, 1.8, 3] : [0, .25, .55, 1, 1.45, 2])[this.on[k]]; },   // 水路の音・チャプン・カコーン・ジャー
   unlock(){
     if (!this.ac){
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -311,7 +315,7 @@ const sound = {
   setVol(v){ this.vol = v; if (this.ac) this.out.gain.setTargetAtTime(v, this.ac.currentTime, .03); },
   flow(on){
     if (!this.ac) return; const t = this.ac.currentTime;
-    this.brook.gain.setTargetAtTime(on && this.on.brook ? .1 : 0, t, .25); this.act.gain.setTargetAtTime(on ? 1 : 0, t, .06);
+    this.brook.gain.setTargetAtTime(on ? .1 * this.level('brook') : 0, t, .25); this.act.gain.setTargetAtTime(on ? 1 : 0, t, .06);
   },
   /* チャプン — 水音の正体は、水に巻きこまれた泡のふるえ。大小たくさんの泡を重ねて作る。
      「チャ」＝水が当たるやわらかい音と細かい泡、「プン」＝少し遅れて鳴る大きな泡。同じ音が続かないよう、10通りを先に作っておく */
@@ -345,32 +349,39 @@ const sound = {
     const ac = this.ac; if (!this.on.drip || !ac || ac.state !== 'running') return;
     const t = ac.currentTime + Math.max(.005, delay); if (t < this.lastDrip + .11) return; this.lastDrip = t;
     let i; do i = Math.random() * this.drips.length | 0; while (i === this.dripWas); this.dripWas = i;   // 続けて同じ音は使わない
-    const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = this.drips[i]; s.playbackRate.value = .95 + Math.random() * .1; v.gain.value = .21 * soft * (.8 + Math.random() * .3);
+    const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = this.drips[i]; s.playbackRate.value = .95 + Math.random() * .1; v.gain.value = .21 * this.level('drip') * soft * (.8 + Math.random() * .3);
     s.connect(v); v.connect(this.act); s.start(t);
   },
   /* ジャー — 筒から水が流れ出る音。大きい筒ほど低く、長い */
   pour(kind, dur){
     const ac = this.ac; if (!this.on.pour || !ac || ac.state !== 'running') return;
-    const t = ac.currentTime + .01, [f, g] = { minute: [1700, .2], hour: [950, .42], day: [430, .95] }[kind], end = t + dur * 1.15 + .12;
+    const t = ac.currentTime + .01, [f, g] = { minute: [1700, .2], hour: [950, .42], day: [430, .95] }[kind], vol = g * this.level('pour'), end = t + dur * 1.15 + .12;
     for (const [m, q, a, lfo] of [[1, .7, 1, 7], [2.3, .9, .5, 11], [.45, .8, .7, 4.3]]){
       const s = ac.createBufferSource(), b = ac.createBiquadFilter(), v = ac.createGain(), o = ac.createOscillator(), og = ac.createGain();
       s.buffer = this.noise; s.loop = true; b.type = 'bandpass'; b.Q.value = q;
       b.frequency.setValueAtTime(f * m * 1.15, t); b.frequency.linearRampToValueAtTime(f * m * .85, end);
       o.frequency.value = lfo; og.gain.value = f * m * .16; o.connect(og); og.connect(b.frequency);
-      v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g * a, t + dur * .28); v.gain.setValueAtTime(g * a, t + dur * .6); v.gain.linearRampToValueAtTime(0, end);
+      v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol * a, t + dur * .28); v.gain.setValueAtTime(vol * a, t + dur * .6); v.gain.linearRampToValueAtTime(0, end);
       s.connect(b); b.connect(v); v.connect(this.act); s.start(t, Math.random() * 2); s.stop(end + .02); o.start(t); o.stop(end + .02);
     }
+  },
+  /* 音量を変えたときに、その音をためしに鳴らす（止まっていても聞こえる） */
+  sample(k){
+    if (!this.ac || !this.on[k]) return; const t = this.ac.currentTime;
+    if (k === 'kan') return this.strike('minute', 0);
+    if (k === 'brook') this.brook.gain.setTargetAtTime(.1 * this.level(k), t, .12); else { this.act.gain.setTargetAtTime(1, t, .01); this.lastDrip = 0; k === 'drip' ? this.drip(.03) : this.pour('minute', 1); }
+    clearTimeout(this.tryEnd); this.tryEnd = setTimeout(() => this.flow(clock.running), 1600);
   },
   strike(kind, delay){                     // カコーン
     if (!this.on.kan) return;
     if (SOUND_FILES[kind]){
-      setTimeout(() => { const a = new Audio(SOUND_FILES[kind]); a.volume = this.vol; a.play().catch(() => {}); }, delay * 1000);
+      setTimeout(() => { const a = new Audio(SOUND_FILES[kind]); a.volume = Math.min(1, this.vol * this.level('kan')); a.play().catch(() => {}); }, delay * 1000);
       return;
     }
     const ac = this.ac; if (!ac || ac.state !== 'running') return;
     const t = ac.currentTime + delay, big = kind !== 'minute', day = kind === 'day';
     const f = day ? 104 : big ? 262 : 560, k = day ? 4.6 : big ? 2.1 : 1, bus = ac.createGain(), wet = ac.createGain();
-    bus.gain.value = big ? .95 : .7; wet.gain.value = day ? 1.5 : big ? .9 : .5;
+    bus.gain.value = (big ? .95 : .7) * this.level('kan'); wet.gain.value = day ? 1.5 : big ? .9 : .5;
     bus.connect(this.out); bus.connect(wet); wet.connect(this.rev);
     const tone = (at, fr, g, dec) => {
       const o = ac.createOscillator(), v = ac.createGain();
@@ -470,7 +481,7 @@ function surface(t, f, a){
    4. 庭（静止画。画面サイズが変わったときだけ描く）
    ============================================================ */
 const cv = document.getElementById('cv'), cx = cv.getContext('2d');
-let W = 0, H = 0, S = 1, OX = 0, OY = 0, V = {}, garden = null, narrow = false;
+let W = 0, H = 0, S = 1, OX = 0, OY = 0, V = {}, garden = null, gardenRaw = null, cellarRaw = null, S0 = 1, narrow = false;
 let spout = [0, 0];
 const CANAL = { x0: -2260, y0: 713, y1: 746 }, SLOPE = -.035;      // 右から左へ、岩の後ろを通って画面の外まで流れる水路と、樋の傾き
 /* 揚水水車：流れに押されて回り、縁の竹筒が水をすくって上の樋へ注ぐ */
@@ -793,13 +804,11 @@ function dropLeaves(g, dt){
   }
 }
 function paintGarden(deep){
-  const out = layer(W, H), g = out.getContext('2d'); g.setTransform(S, 0, 0, S, OX, OY);
+  const far = layer(W, H), near = layer(W, H), g = near.getContext('2d'); g.setTransform(S, 0, 0, S, OX, OY);
   const { x0, y0, x1 } = V, y1 = Math.min(V.y1, 912), vw = x1 - x0;
   // 遠景：朝の光と竹林
-  blur(g, 7 * Math.max(1, S), q => {
+  blur(far.getContext('2d'), 7 * Math.max(1, S), q => {
     q.fillStyle = grad(q, 0, y0, 0, 640, '#8fa77a', '#6d8a62', '#3d5a42'); q.fillRect(x0, y0, vw, y1 - y0);
-    const lt = q.createRadialGradient(1330, 40, 20, 1330, 40, 1000); lt.addColorStop(0, '#fdf6cfee'); lt.addColorStop(.35, '#dbe2a499'); lt.addColorStop(1, '#dbe2a400');
-    q.fillStyle = lt; q.fillRect(x0, y0, vw, y1 - y0);
     seed = 41;
     for (let x = x0 - 30; x < x1 + 40; x += rnd(24, 58)) culm(q, x, y0 - 10, 640, rnd(9, 20), ['#58764c99', '#a9bd7caa', '#6f8c5899'], rnd(80, 130), rnd(-.05, .05));
     for (let i = 0; i < vw * .55; i++){ q.fillStyle = `hsla(${rnd(74, 112)},${rnd(26, 46)}%,${rnd(26, 62)}%,.4)`; q.beginPath(); q.ellipse(rnd(x0, x1), y0 + Math.pow(rnd(), 1.5) * (560 - y0), rnd(10, 34), rnd(4, 10), rnd(-.7, .7), 0, TAU); q.fill(); }
@@ -808,8 +817,6 @@ function paintGarden(deep){
   blur(g, 2.6 * Math.max(1, S), q => {
     seed = 97;
     for (let x = x0 - 30; x < x1 + 40; x += rnd(90, 190)) culm(q, x, y0 - 10, 640, rnd(20, 32), ['#2f4a2c', '#86a05a', '#5d7a42', '#26391f'], rnd(120, 170), rnd(-.045, .045));
-    q.fillStyle = '#fdf6cf12';
-    for (let i = 0; i < 6; i++){ const a = 1500 - i * 170; q.beginPath(); q.moveTo(a, y0); q.lineTo(a + 70, y0); q.lineTo(a - 380, 700); q.lineTo(a - 520, 700); q.fill(); }
     for (let x = x0 - 60; x < x1 + 80; x += 58){
       const top = 548 + Math.sin(x * .011) * 26, R = rnd(62, 88);
       for (let i = 0; i < 90; i++){ const a = rnd(TAU), d = Math.sqrt(rnd()) * R, py = top + 40 + Math.sin(a) * d * .8;
@@ -817,7 +824,7 @@ function paintGarden(deep){
     }
   });
   // 左上は文字のために少し沈める
-  if (!narrow){ const q = g.createRadialGradient(x0 + 120, y0 + 130, 60, x0 + 120, y0 + 130, 860); q.addColorStop(0, '#0f1b13e6'); q.addColorStop(.5, '#0f1b1399'); q.addColorStop(1, '#0f1b1300'); g.fillStyle = q; g.fillRect(x0, y0, vw, y1 - y0); }
+  if (!narrow){ const q = g.createRadialGradient(x0 + 120, y0 + 130, 60, x0 + 120, y0 + 130, 640); q.addColorStop(0, '#0f1b13e6'); q.addColorStop(.5, '#0f1b1399'); q.addColorStop(1, '#0f1b1300'); g.fillStyle = q; g.fillRect(x0, y0, vw, y1 - y0); }
   // 苔の地面
   const gy = x => 648 + Math.sin(x * .006 + 1) * 14 + Math.sin(x * .017) * 5;
   g.beginPath(); g.moveTo(x0, y1); for (let x = x0; x <= x1 + 12; x += 12) g.lineTo(x, gy(x)); g.lineTo(x1, y1); g.closePath();
@@ -854,13 +861,141 @@ function paintGarden(deep){
   stand(g, hTube, 868, 24, 34, false); stand(g, mTube, 550, 13, 17, false);
   strikeStone(g, mTube, 71); strikeStone(g, hTube, 72);
   if (deep) paintDeep(g);
-  return out;
+  return { far, near, cam: { S, OX, OY, V }, out: null, key: 0 };
+}
+/* ---- 太陽と月 ----
+   画面は南向き。左が東、まん中が南、右が西。東経135度・北緯35度（日本標準時の子午線）での位置を、日付と時刻から計算する */
+const PLACE = { lat: rad(35), lng: rad(135) };
+function bodies(ms){                        // ms は世界時。方位 az は南が0で、東が負・西が正
+  const d = ms / 86400000 + 2440587.5 - 2451545, { sin, cos, tan, asin, acos, atan2 } = Math, E = rad(23.4397);
+  const at = (l, b) => {
+    const ra = atan2(sin(l) * cos(E) - tan(b) * sin(E), cos(l)), dec = asin(sin(b) * cos(E) + cos(b) * sin(E) * sin(l)), h = rad(280.16 + 360.9856235 * d) + PLACE.lng - ra;
+    return { ra, dec, alt: asin(sin(PLACE.lat) * sin(dec) + cos(PLACE.lat) * cos(dec) * cos(h)), az: atan2(sin(h), cos(h) * sin(PLACE.lat) - tan(dec) * cos(PLACE.lat)) };
+  };
+  const m = rad(357.5291 + .98560028 * d), sl = m + rad(1.9148 * sin(m) + .02 * sin(2 * m)) + rad(102.9372) + Math.PI, sun = at(sl, 0);
+  const mm = rad(134.963 + 13.064993 * d), ml = rad(218.316 + 13.176396 * d) + rad(6.289 * sin(mm) - 1.274 * sin(mm - 2 * rad(297.85 + 12.190749 * d)) + .658 * sin(2 * rad(297.85 + 12.190749 * d))), mb = rad(5.128) * sin(rad(93.272 + 13.22935 * d)), moon = at(ml, mb);
+  moon.lit = (1 - cos(mb) * cos(ml - sl)) / 2;                                       // 光っている部分の割合
+  moon.age = ((ml - sl) / TAU % 1 + 1) % 1 * 29.53;                                  // 月齢
+  const da = sun.az - moon.az; moon.face = atan2(sin(da) * cos(sun.alt), sin(sun.alt) * cos(moon.alt) - cos(sun.alt) * sin(moon.alt) * cos(da));   // 光っている側の向き（上から右まわり）
+  return { sun, moon };
+}
+/* ---- 暦 ----  月齢・月の名前・二十四節気を日付から計算する。日は「1970年1月1日から何日目か」（日本時間）で表す */
+const sunLng = ms => {                      // 太陽の見かけの黄経（度）
+  const T = (ms / 86400000 + 2440587.5 + 69 / 86400 - 2451545) / 36525, M = rad(357.52911 + 35999.05029 * T);
+  return ((280.46646 + 36000.76983 * T + .0003032 * T * T + (1.914602 - .004817 * T) * Math.sin(M) + .019993 * Math.sin(2 * M) + .000289 * Math.sin(3 * M) - .00569 - .00478 * Math.sin(rad(125.04 - 1934.136 * T))) % 360 + 360) % 360;
+};
+const newMoon = k => {                      // k 番目の新月の瞬間
+  const T = k / 1236.85, { sin } = Math, M = rad(2.5534 + 29.1053567 * k), A = rad(201.5643 + 385.81693528 * k + .0107582 * T * T), F = rad(160.7108 + 390.67050284 * k - .0016118 * T * T), O = rad(124.7746 - 1.56375588 * k), E = 1 - .002516 * T;
+  const j = 2451550.09766 + 29.530588861 * k + .00015437 * T * T - .4072 * sin(A) + .17241 * E * sin(M) + .01608 * sin(2 * A) + .01039 * sin(2 * F) + .00739 * E * sin(A - M) - .00514 * E * sin(A + M) + .00208 * E * E * sin(2 * M) - .00111 * sin(A - 2 * F) - .00057 * sin(A + 2 * F) + .00056 * E * sin(2 * A + M) - .00042 * sin(3 * A) + .00042 * E * sin(M + 2 * F) + .00038 * E * sin(M - 2 * F) - .00024 * E * sin(2 * A - M) - .00017 * sin(O);
+  return (j - 2440587.5) * 86400000 - 69000;
+};
+const TERMS = '春分《しゅんぶん》,清明《せいめい》,穀雨《こくう》,立夏《りっか》,小満《しょうまん》,芒種《ぼうしゅ》,夏至《げし》,小暑《しょうしょ》,大暑《たいしょ》,立秋《りっしゅう》,処暑《しょしょ》,白露《はくろ》,秋分《しゅうぶん》,寒露《かんろ》,霜降《そうこう》,立冬《りっとう》,小雪《しょうせつ》,大雪《たいせつ》,冬至《とうじ》,小寒《しょうかん》,大寒《だいかん》,立春《りっしゅん》,雨水《うすい》,啓蟄《けいちつ》'.split(',');
+const MOONS = { 1: '新月《しんげつ》', 3: '三日月《みかづき》', 13: '十三夜《じゅうさんや》', 15: '十五夜《じゅうごや》', 16: '十六夜《いざよい》', 17: '立待月《たちまちづき》', 18: '居待月《いまちづき》', 19: '寝待月《ねまちづき》', 20: '更待月《ふけまちづき》' };
+function almanacOf(day, zone = 9){
+  const D = 86400000, start = n => n * D - zone * 3600000, dayOf = ms => Math.floor((ms + zone * 3600000) / D), term = n => Math.floor(sunLng(start(n + 1)) / 15);   // その日の終わりまでに入った節気
+  const nm = k => dayOf(newMoon(k)), month = n => { let k = Math.floor((n - 10962) / 29.530588) + 1; while (nm(k) > n) k--; return k; };
+  const k = month(day);
+  const noon = start(day) + D / 2, t = term(day); let from = day, next = day + 1; while (term(from - 1) === t) from--; while (term(next) === t) next++;
+  return { date: day - nm(k) + 1, age: (noon - newMoon(newMoon(k) > noon ? k - 1 : k)) / D, term: t, from, next };   // date は新月の日を1日目とした日数（月の名前に使う）、月齢は正午の値
+}
+let koyomiDay = null;
+function drawKoyomi(){
+  const day = Math.round(skyDay() / 86400000); if (day === koyomiDay) return; koyomiDay = day;      // 日付にはルビをふらない
+  const a = almanacOf(day), d = new Date(day * 86400000), md = n => { const e = new Date(n * 86400000); return `${e.getUTCMonth() + 1}月${e.getUTCDate()}日`; }, w = d.getUTCDay();
+  put('kDate', `${d.getUTCFullYear()}年${md(day)}（${'日月火水木金土'[w]}《${['にち', 'げつ', 'か', 'すい', 'もく', 'きん', 'ど'][w]}》）`);
+  put('kMoon', `<small>月齢《げつれい》</small> ${a.age.toFixed(1)}${MOONS[a.date] ? `<small>（${MOONS[a.date]}）</small>` : ''}`);
+  put('kTerm', `<small>二十四節気《にじゅうしせっき》</small> ${TERMS[a.term]}<small>（${a.from === day ? '今日《きょう》から' : md(a.from) + 'から'}。つぎは${TERMS[(a.term + 1) % 24]} ${md(a.next)}）</small>`);
+}
+/* 空の色。[太陽の高さ(度), 空の上, 空の下, 空の濃さ, 庭を照らす光]  朝は淡い桃色と金色、夕方は赤みを強く */
+const NIGHT = [[-16, [8, 13, 34], [18, 28, 54], .93, [50, 60, 98]], [-10, [16, 24, 56], [42, 50, 90], .89, [66, 76, 116]]];
+const DAY_SKY = [[13, [186, 210, 206], [248, 230, 176], .27, [255, 249, 234]], [28, [190, 218, 216], [224, 232, 194], .15, [255, 255, 255]]];
+const DAWN = [...NIGHT, [-5, [50, 64, 114], [168, 132, 156], .8, [112, 114, 152]], [0, [116, 130, 170], [252, 178, 138], .68, [194, 170, 168]], [5, [172, 190, 196], [255, 212, 146], .5, [252, 224, 190]], ...DAY_SKY];
+const DUSK = [...NIGHT, [-5, [44, 44, 94], [160, 78, 96], .84, [114, 96, 130]], [0, [92, 72, 118], [244, 108, 58], .78, [208, 138, 120]], [5, [160, 134, 138], [255, 156, 78], .64, [255, 198, 150]], ...DAY_SKY];
+let light = null, lightKey = 0, lightAt = 0;
+const hourNow = () => { if (clock !== watch) return clock.poured % DAY / 3600000; const n = new Date(); return n.getHours() + n.getMinutes() / 60 + n.getSeconds() / 3600; };   // ストップウォッチの間は、いまの時刻の空
+function skyDay(){ const n = new Date(); return monthNow ? Date.UTC(n.getFullYear(), Math.floor(monthNow) - 1, 1 + Math.floor((monthNow % 1) * 30)) : Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) + (clock === make ? Math.floor(clock.poured / DAY) * DAY : 0); }
+function makeLight(){
+  const { sun, moon } = bodies(skyDay() + (hourNow() - 9) * 3600000), alt = deg(sun.alt) + .6, T = sun.az < 0 ? DAWN : DUSK;
+  let i = 1; while (i < T.length - 1 && T[i][0] < alt) i++; const A = T[i - 1], B = T[i], k = clamp((alt - A[0]) / (B[0] - A[0])), mix = (a, b) => a.map((v, j) => v + (b[j] - v) * k);
+  const dark = 1 - smooth((alt + 10) / 13), shine = moon.lit * clamp(deg(moon.alt) / 25) * dark, amb = mix(A[4], B[4]).map((v, j) => Math.min(255, v + shine * [30, 34, 38][j]));
+  const soft = amb.map(v => 255 - (255 - v) * .5);      // 筒や水車など、よく見えてほしい物は暗さを半分にする
+  return { sun, moon, alt, dark, top: mix(A[1], B[1]), low: mix(A[2], B[2]), wash: A[3] + (B[3] - A[3]) * k, soft, back: amb.map((v, j) => v / soft[j] * 255), hour: hourNow() };
+}
+const deg = r => r * 180 / Math.PI, rgb = (c, a = 1) => `rgba(${c.map(v => Math.round(v)).join()},${a})`;
+/* 方位と高さを、その視点での画面の位置にする。地平線は生け垣の上 */
+const skySpot = (b, v) => [v.x0 + (v.x1 - v.x0) * (.5 + Math.sin(clamp(deg(b.az) / 118, -1, 1) * Math.PI / 2) * .49), 512 - 500 * Math.sin(b.alt) / Math.sin(rad(80))];
+/* 庭の光を物の絵に当てる。地下(y>918)には当てない */
+function tint(g, v, c){ const x = v.x0 - 9, w = v.x1 - v.x0 + 18; g.fillStyle = rgb(c); g.fillRect(x, v.y0 - 9, w, 888 - v.y0 + 9); const q = g.createLinearGradient(0, 888, 0, 918); q.addColorStop(0, rgb(c)); q.addColorStop(1, '#fff'); g.fillStyle = q; g.fillRect(x, 888, w, 30); }
+function drawMoon(g, L, v){
+  const m = L.moon; if (m.alt < rad(-3) || m.lit < .012) return; const [x, y] = skySpot(m, v), r = 30, a = .4 + .6 * L.dark, red = 1 - clamp(deg(m.alt) / 14);
+  const q = g.createRadialGradient(x, y, r * .7, x, y, 330); q.addColorStop(0, rgb([214, 226, 255], .5 * m.lit * L.dark)); q.addColorStop(.25, rgb([170, 190, 240], .2 * m.lit * L.dark)); q.addColorStop(1, 'rgba(150,170,230,0)'); g.fillStyle = q; g.fillRect(x - 330, y - 330, 660, 660);
+  g.save(); g.translate(x, y); g.rotate(m.face - Math.PI / 2);
+  g.fillStyle = rgb([58, 68, 102], .45 * L.dark); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
+  const e = 1 - 2 * m.lit; g.beginPath(); g.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); g.ellipse(0, 0, Math.abs(e) * r, r, 0, Math.PI / 2, -Math.PI / 2, e > 0); g.closePath();
+  g.fillStyle = rgb([255, 250 - red * 34, 226 - red * 90], a); g.fill(); g.clip(); g.rotate(Math.PI / 2 - m.face);
+  g.fillStyle = rgb([176, 170, 150], .34 * a); for (const [px, py, pr] of [[-9, -9, 9], [5, -12, 6], [11, -3, 7], [-13, 5, 7], [-2, 3, 5], [4, 13, 4]]){ g.beginPath(); g.arc(px, py, pr, 0, TAU); g.fill(); }
+  g.restore();
+}
+let shade = null, edgeLit = null;
+function lit(art, w, h, paint){             // 透けた所はそのままに、絵のある所だけへ光を当てる
+  if (!shade) shade = layer(1, 1); if (shade.width !== w || shade.height !== h){ shade.width = w; shade.height = h; }
+  const t = shade.getContext('2d'); t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = 'copy'; t.drawImage(art, 0, 0); t.globalCompositeOperation = 'multiply'; paint(t);
+  t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = 'destination-in'; t.drawImage(art, 0, 0); t.globalCompositeOperation = 'source-over'; return shade;
+}
+function compose(raw){
+  const L = light, { S, OX, OY, V: v } = raw.cam, w = raw.near.width, h = raw.near.height, at = t => t.setTransform(S, 0, 0, S, OX, OY), vw = v.x1 - v.x0;
+  const out = raw.out = raw.out || layer(w, h), g = out.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.drawImage(raw.far, 0, 0); at(g);
+  // 空
+  let q = g.createLinearGradient(0, Math.min(v.y0, 0), 0, 600); q.addColorStop(0, rgb(L.top, L.wash)); q.addColorStop(.45, rgb(L.top.map((c, i) => c + (L.low[i] - c) * .4), L.wash)); q.addColorStop(1, rgb(L.low, L.wash)); g.fillStyle = q; g.fillRect(v.x0 - 9, v.y0 - 9, vw + 18, 740 - v.y0);
+  if (L.dark > .4){ const k = seed; seed = 515; for (let i = 0; i < 120; i++){ const x = v.x0 + rnd() * vw, y = v.y0 + rnd() * (500 - v.y0), r = rnd(.7, 1.9), a = rnd(.3, .95); g.fillStyle = `rgba(236,242,255,${a * (L.dark - .4) / .6})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } seed = k; }
+  const [sx, sy] = skySpot(L.sun, v), up = smooth((L.alt + 7) / 9), high = clamp((L.alt - 2) / 26), hot = L.sun.az < 0 ? [255, 214, 150] : [255, 168, 88], glow = hot.map((c, i) => c + ([255, 248, 214][i] - c) * high);
+  if (up > 0){
+    const y = Math.min(sy, 560), R = 1000; q = g.createRadialGradient(sx, y, 16, sx, y, R); q.addColorStop(0, rgb(glow, (.95 - .12 * high) * up)); q.addColorStop(.3, rgb(glow, (.5 - .2 * high) * up)); q.addColorStop(1, rgb(glow, 0)); g.fillStyle = q; g.fillRect(v.x0 - 9, v.y0 - 9, vw + 18, 740 - v.y0);
+  }
+  drawMoon(g, L, v);
+  if (L.alt > -3){ g.fillStyle = rgb(high < 1 ? [255, 226 + 26 * high, 170 + 70 * high] : [255, 253, 242]); g.beginPath(); g.arc(sx, sy, 34 - 6 * high, 0, TAU); g.fill(); }
+  // 手前の庭
+  const t = lit(raw.near, w, h, t => { at(t); tint(t, v, L.back); }), tg = t.getContext('2d'); at(tg);
+  if (up > 0){                              // 太陽の側から当たる光
+    const low = up * (1 - high * .75), l = L.sun.az < 0; tg.globalCompositeOperation = 'source-atop';
+    q = tg.createLinearGradient(l ? v.x0 : v.x1, 0, l ? v.x0 + vw * .75 : v.x1 - vw * .75, 0); q.addColorStop(0, rgb(hot, .34 * low)); q.addColorStop(1, rgb(hot, 0)); tg.fillStyle = q; tg.fillRect(v.x0 - 9, v.y0 - 9, vw + 18, 905 - v.y0);
+    tg.globalCompositeOperation = 'source-over';
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); at(g);
+  g.save(); g.beginPath(); g.rect(v.x0 - 9, v.y0 - 9, vw + 18, 905 - v.y0); g.ellipse(POND.x, POND.y, POND.rx + 2, POND.ry + 1, 0, 0, TAU); g.clip('evenodd'); g.globalCompositeOperation = 'screen';
+  if (up > 0 && L.alt > -2){                // 竹の間からさす光
+    const k = smooth((L.alt + 2) / 5), side = clamp((v.x0 + vw / 2 - sx) / vw * 2, -1, 1), aim = Math.PI / 2 - side * (1.12 - .5 * high);
+    q = g.createRadialGradient(sx, sy, 10, sx, sy, 760 - 260 * high); q.addColorStop(0, rgb(glow, .34 * k)); q.addColorStop(.3, rgb(glow, (.17 - .07 * high) * k)); q.addColorStop(1, rgb(glow, 0)); g.fillStyle = q;
+    g.beginPath(); g.arc(sx, sy, 420, 0, TAU); g.globalAlpha = .55; g.fillStyle = (() => { const z = g.createRadialGradient(sx, sy, 10, sx, sy, 420); z.addColorStop(0, rgb(glow, (.7 - .42 * high) * k)); z.addColorStop(1, rgb(glow, 0)); return z; })(); g.fill(); g.globalAlpha = 1; g.fillStyle = q;
+    for (let i = 0; i < 7; i++){ const a = aim + (i - 3) * .19, d = .028 + (i * 7 % 4) * .009; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a - d) * 1600, sy + Math.sin(a - d) * 1600); g.lineTo(sx + Math.cos(a + d) * 1600, sy + Math.sin(a + d) * 1600); g.closePath(); g.fill(); }
+  }
+  const lamp = smooth((4 - L.alt) / 7);     // 夕方になると灯籠に火がともる
+  if (lamp > 0){ q = g.createRadialGradient(210, 516, 4, 210, 516, 210); q.addColorStop(0, `rgba(255,196,104,${.95 * lamp})`); q.addColorStop(.1, `rgba(255,170,80,${.5 * lamp})`); q.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = q; g.fillRect(0, 306, 420, 420); g.fillStyle = `rgba(255,214,130,${.9 * lamp})`; g.fillRect(197, 501, 26, 31); }
+  g.restore();
+  raw.key = lightKey; return out;
+}
+/* 時刻が進んだら光を計算し直す。描き直すのは、いま画面に出ている庭だけ */
+function relight(force){
+  if (!gardenRaw) return; const n = performance.now(), h = hourNow();
+  if (force || !light || Math.abs(h - light.hour) > 1 / 240 && n - lightAt > 90){
+    light = makeLight(); lightKey++; lightAt = n; const e = edgeArt, k = S0 * 1.1;
+    const t = lit(e.c, e.c.width, e.c.height, t => { t.setTransform(k, 0, 0, k, -e.x * k, -e.y * k); tint(t, { x0: e.x, x1: e.x + e.w, y0: e.y }, light.back); });
+    if (!edgeLit || edgeLit.c.width !== t.width || edgeLit.c.height !== t.height) edgeLit = { ...e, c: layer(t.width, t.height) }; const eg = edgeLit.c.getContext('2d'); eg.globalCompositeOperation = 'copy'; eg.drawImage(t, 0, 0);
+  }
+  if ((cam < 1 || !camTo) && gardenRaw.key !== lightKey) garden = compose(gardenRaw);
+  if ((cam > 0 || camTo) && cellarRaw && cellarRaw.key !== lightKey) cellar = compose(cellarRaw);
+}
+/* 筒や水車にも、やわらかく時刻の光を当てる。月のまわりは暗くしない */
+function shadeAll(g){
+  const c = light.soft; if (c[2] > 253) return; g.save(); g.globalCompositeOperation = 'multiply'; const x = V.x0 - 60, w = V.x1 - V.x0 + 120; let q = rgb(c);
+  if (light.moon.alt > rad(-3)){ const [mx, my] = skySpot(light.moon, V); q = g.createRadialGradient(mx, my, 34, mx, my, 120); q.addColorStop(0, '#fff'); q.addColorStop(1, rgb(c)); }
+  g.fillStyle = q; g.fillRect(x, V.y0 - 60, w, 888 - V.y0 + 60); q = g.createLinearGradient(0, 888, 0, 918); q.addColorStop(0, rgb(c)); q.addColorStop(1, '#fff'); g.fillStyle = q; g.fillRect(x, 888, w, 30); g.restore();
 }
 /* 地下の断面 */
 const CAVE = new Path2D('M 318 1000 C 340 930 520 925 700 918 L 1560 918 C 1760 930 1890 1040 1905 1230 C 1925 1420 1900 1600 1870 1760 L 262 1760 C 214 1560 262 1200 318 1000 Z');
-/* モグラの通路：部屋の左下から画面の左の外まで。奥へ少し上がっている */
-const tunnelFloor = x => 1722 - 72 * smooth((230 - x) / 380) + Math.sin(x * .023) * 3, tunnelRoof = x => tunnelFloor(x) - 128 - Math.sin(x * .031) * 6 - Math.sin(x * .011) * 5;
-const BURROW = (() => { let d = ''; for (let x = -3000; x <= 300; x += 20) d += `${d ? 'L' : 'M'} ${x} ${tunnelRoof(x)} `; for (let x = 300; x >= -3000; x -= 20) d += `L ${x} ${tunnelFloor(x)} `; return new Path2D(d + 'Z'); })();
+/* モグラの通路：部屋の左下から画面の左の外まで。奥へ少し上がっている。入口の天井は、大水のいちばん高い水面（POOL.peak）より上まで丸く広げ、土に水が当たらないようにする */
+const tunnelFloor = x => 1722 - 72 * smooth((230 - x) / 380) + Math.sin(x * .023) * 3, tunnelRoof = x => tunnelFloor(x) - 128 - Math.sin(x * .031) * 6 - Math.sin(x * .011) * 5 - 130 * clamp((x + 260) / 500) ** 2 - 110 * clamp((x - 110) / 130) ** 3;
+const BURROW = (() => { let d = ''; for (let x = -3000; x <= 300; x += 10) d += `${d ? 'L' : 'M'} ${x} ${tunnelRoof(x)} `; for (let x = 300; x >= -3000; x -= 20) d += `L ${x} ${tunnelFloor(x)} `; return new Path2D(d + 'Z'); })();
 const UNDER = new Path2D(); UNDER.addPath(CAVE); UNDER.addPath(BURROW);
 const LIP = (() => { let d = 'M -3000 896'; for (let x = -3000; x <= 5000; x += 40) d += ` L ${x} ${918 + Math.sin(x * .021) * 5 + Math.sin(x * .057) * 4}`; return new Path2D(d + ' L 5000 896 Z'); })();
 function paintDeep(g){
@@ -876,7 +1011,7 @@ function paintDeep(g){
   // 空洞
   g.save(); g.lineJoin = 'round'; g.strokeStyle = '#120c08'; g.lineWidth = 34; g.stroke(CAVE); g.lineWidth = 20; g.stroke(BURROW); g.clip(UNDER);
   g.fillStyle = grad(g, 0, 905, 0, 1760, '#33463f', '#1c2a2a', '#0e1718'); g.fillRect(-3000, 900, 5000, 900);
-  { const t = g.createLinearGradient(290, 0, -60, 0); t.addColorStop(0, '#2b201500'); t.addColorStop(1, '#2b2015'); g.fillStyle = t; g.fillRect(-3000, 1480, 3290, 280); }
+  { const t = g.createLinearGradient(240, 0, -80, 0); t.addColorStop(0, '#2b201500'); t.addColorStop(1, '#2b2015'); g.fillStyle = t; g.fillRect(-3000, 1300, 3240, 460); }
   const gl = g.createRadialGradient(1180, 900, 40, 1180, 1000, 800); gl.addColorStop(0, '#a9d3b455'); gl.addColorStop(1, '#a9d3b400'); g.fillStyle = gl; g.fillRect(200, 900, 1800, 900);
   for (let i = 0; i < 240; i++){ g.fillStyle = rnd() < .5 ? `rgba(150,180,165,${rnd(.02, .07)})` : `rgba(0,0,0,${rnd(.06, .2)})`; g.beginPath(); g.ellipse(rnd(240, 1900), rnd(910, 1720), rnd(14, 60), rnd(8, 30), rnd(3), 0, TAU); g.fill(); }
   // 通路の壁に残る爪あとと、踏みかためた床
@@ -897,12 +1032,12 @@ function paintDeep(g){
   rock(g, 455, 1748, 300, 70, 511, .2); rock(g, 1130, 1738, 170, 50, 512, .25); rock(g, 1830, 1750, 220, 110, 513, .2); rock(g, 1250, 1750, 120, 40, 514, .3);
 }
 /* 時の筒が流れ出ると、地下の川があふれて部屋の水位が上がり、しばらくして引く。
-   floodT は流れ出してからの秒数。はじめは左の床がたまり、川と同じ高さになってから全体が上がる */
-const POOL = { calm: RIVER - 14, floor: 1724, peak: 1562, up: 3.2, hold: 4.3, down: 7.2, soak: 9, reach: 1000 };
+   floodT は、流れ出した水が川に落ちてからの秒数（落ちるまではマイナス）。水は落ちた所から左へ広がり、はじめは左の床がたまり、川と同じ高さになってから全体が上がる */
+const POOL = { calm: RIVER - 14, floor: 1724, peak: 1562, land: .9, up: 3, hold: 4, down: 7.2, soak: 9, reach: 1000 };
 let floodT = null;
 function pool(){
   if (floodT == null) return { r: POOL.calm, l: POOL.floor, k: 0 };
-  const k = smooth((floodT - .3) / POOL.up) * (1 - smooth((floodT - POOL.hold) / POOL.down)), join = POOL.calm - 5, a = clamp(k / .22), b = clamp((k - .22) / .78);
+  const k = smooth(floodT / POOL.up) * (1 - smooth((floodT - POOL.hold) / POOL.down)), join = POOL.calm - 5, a = clamp(k / .22), b = clamp((k - .22) / .78);
   return { r: POOL.calm - 5 * a - (join - POOL.peak) * b, l: POOL.floor - (POOL.floor - join) * a - (join - POOL.peak) * b, k };
 }
 /* 時の筒の口：見た目は石で囲んだ池。ふだんは暗い穴で、水面は24時間に近づいたとき（21時間をすぎたころ）だけ奥から上がってくる */
@@ -917,7 +1052,7 @@ function drawMouth(g, f, gone){
 const reachNow = () => floodT == null ? 0 : POOL.reach * smooth((floodT - 1) / 4.2);
 const tunnelWater = (x, l) => { const far = reachNow(), k = (230 - x) / Math.max(1, far); return k >= 1 ? tunnelFloor(x) + 40 : l + (tunnelFloor(x) - l) * k ** 3; };
 function drawSoak(g){                      // 水を吸って黒っぽくなった土と、しみこんでいく水のつぶ
-  if (floodT == null) return;
+  if (floodT == null || floodT < 0) return;
   const far = reachNow(), a = smooth((floodT - 1.6) / 3) * (1 - smooth((floodT - POOL.hold - POOL.down * .7) / POOL.soak)), deep = 90 * smooth((floodT - 1.6) / 8), x1 = Math.max(V.x0 - 20, 230 - far); if (a <= 0 || far < 40) return;
   g.save(); g.lineJoin = g.lineCap = 'round';
   for (const [w, o] of [[1, .3], [.6, .34], [.3, .3]]){
@@ -935,7 +1070,8 @@ function drawFlood(g, q){
   if (q.k < .002) return;
   g.save(); g.clip(UNDER);
   const amp = 1.5 + 4 * q.k, wave = (x, y) => y + (Math.sin(x * .017 + live * 3.1) + Math.sin(x * .041 - live * 4.3) * .5) * amp;
-  const a = Math.max(-2000, Math.floor(V.x0 / 12) * 12 - 24), b = 1912, y = Math.min(q.l, q.r), top = x => wave(x, x < 230 ? tunnelWater(x, q.l) : q.l + (q.r - q.l) * smooth((x - 1092) / 114));   // 川べりの石を越えて左へ流れこむ
+  const a = Math.max(-2000, Math.floor(V.x0 / 12) * 12 - 24), b = 1912, y = Math.min(q.l, q.r), front = 1130 - 960 * smooth(floodT / 1.6), dry = x => floodT < 1.6 ? 70 * smooth((front - x) / 90) : 0,
+    top = x => wave(x, x < 230 ? tunnelWater(x, q.l) + dry(x) : q.l + (q.r - q.l) * smooth((x - 1092) / 114) + dry(x));   // 川べりの石を越えて左へ流れこむ
   const edge = () => { g.beginPath(); for (let x = a; x <= b; x += 12) g.lineTo(x, top(x)); };
   edge(); g.lineTo(b, 1780); g.lineTo(a, 1780); g.closePath(); g.fillStyle = grad(g, 0, y, 0, 1760, 'rgba(110,190,220,.62)', 'rgba(42,111,143,.72)', 'rgba(18,60,82,.8)'); g.fill();
   edge(); g.strokeStyle = 'rgba(236,251,255,.85)'; g.lineWidth = 4; g.stroke();
@@ -950,7 +1086,7 @@ const MOLE = { x: 462, y: 1690, from: 6, to: 18, ringX: 34, ringY: -62, hop: 190
 let moleS = null, moleDir = 1, moleOut = 0, moleUp = 0;    // イスからの道のり、向き（1=出かける）、外に出てからの秒数、顔の出ぐあい
 const moleFar = () => MOLE.hop + MOLE.door - CD.V.x0 + 70;
 function stepMole(dt){
-  const hour = clock.poured % DAY / 3600000, home = hour >= MOLE.from && hour < MOLE.to, far = moleFar();
+  const hour = hourNow(), late = clock === watch && (floodT != null || dayDue || dTube.u != null || clock.poured % DAY > DAY - 1800000 || clock.poured >= DAY && clock.poured % DAY < 20000), home = hour >= MOLE.from && hour < MOLE.to && !late, far = moleFar();   // late: ストップウォッチで24時間の大水が来る前には出かける
   if (moleS == null || !clock.started){ moleS = home ? 0 : far; moleOut = moleUp = 0; }
   const was = moleS; moleS = home ? Math.max(0, Math.min(moleS, far) - MOLE.pace * dt) : Math.min(far, moleS + MOLE.pace * dt);
   if (moleS !== was) moleDir = home ? -1 : 1;
@@ -1082,10 +1218,12 @@ function stand(g, t, ground, w, off, front){
 /* 竹筒の表面（窓つき）を一度だけ描いておく */
 function mouthPath(g, t, grow = 0){ g.beginPath(); g.ellipse(t.M, 0, t.half + grow, t.half * .16 + grow, Math.atan2(1, t.cot), 0, TAU); }
 function windowPath(g, t){ const e = t.w * t.cot; g.beginPath(); g.moveTo(-e, -t.w); g.lineTo(t.L - e, -t.w); g.lineTo(t.L + e, t.w); g.lineTo(e, t.w); g.closePath(); }
+/* 竹の色。筒と、くらべる時計のふちで同じ色を使う。[ふち, 明るい所, 地の色, 中間, 影, 濃い影, 節]  秒＝緑、分＝黄土色、時＝茶色 */
+const BAMBOO = [['#4f7a2c', '#abd077', '#86b553', '#5f8f38', '#3f6827', '#1f3516', '#75a048'], ['#8f6a1c', '#ecca74', '#d6a83e', '#b08327', '#7a5818', '#3d2b0c', '#bb9036'], ['#4f301a', '#b07b50', '#94603a', '#6f4427', '#482b17', '#231309', '#7c4f30']];
 function paintSkin(t){
   const pad = 14, e = t.r * t.cot, bx = -t.T - pad - 10, by = -t.r - pad, w = t.M + e - bx + pad + 10, h = 2 * (t.r + pad), k = S * 1.15;
   const c = layer(w * k, h * k), g = c.getContext('2d'); g.scale(k, k); g.translate(-bx, -by);
-  const r = t.r, old = t.hue, age = ['#6b7f36,#c4d086,#aebc65,#83934a,#56682f,#2a371a', '#7f7a3c,#d3c581,#c9b76c,#a08f4a,#6d6231,#37341b', '#5b4526,#b89a62,#a5844c,#7d6034,#523d20,#2a1d0f'][old].split(',');
+  const r = t.r, old = t.hue, age = BAMBOO[old].slice(0, 6);
   const body = () => { g.beginPath(); g.moveTo(-t.T, -r); g.lineTo(t.M - e, -r); g.lineTo(t.M + e, r); g.lineTo(-t.T, r); g.quadraticCurveTo(-t.T - r * .2, 0, -t.T, -r); g.closePath(); };
   body(); g.fillStyle = grad(g, 0, -r, 0, r, ...age); g.fill();
   g.save(); body(); g.clip(); seed = 300 + old;
@@ -1095,7 +1233,7 @@ function paintSkin(t){
   g.restore();
   for (const x of t.nodes){               // 節
     const b = r * .13, ring = (dx, lw, col) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(x + dx, -r - 1.5); g.quadraticCurveTo(x + dx - b * 2, 0, x + dx, r + 1.5); g.stroke(); };
-    g.lineCap = 'butt'; ring(0, r * .17, ['#93a158', '#a5975a', '#8d7343'][old]); ring(-r * .05, r * .05, '#f1ebbdbb'); ring(r * .08, r * .055, '#2b2c12cc'); ring(-r * .13, r * .03, '#2b2c1277');
+    g.lineCap = 'butt'; ring(0, r * .17, BAMBOO[old][6]); ring(-r * .05, r * .05, '#f1ebbdbb'); ring(r * .08, r * .055, '#2b2c12cc'); ring(-r * .13, r * .03, '#2b2c1277');
     g.fillStyle = grad(g, 0, -r - 2, 0, r + 2, '#0000', '#0000', '#1a1c0c22', '#1a1c0c99'); g.fillRect(x - r * .12, -r, r * .24, 2 * r);
   }
   g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000';
@@ -1284,6 +1422,7 @@ const RUBY = /([一-龥]+)《([ぁ-ん]+)》/g;
 const furi = t => t.replace(RUBY, '<ruby>$1<rt>$2</rt></ruby>');
 const FUN = n => n && [0, 1, 3, 4, 6, 8].includes(n % 10) ? '分《ぷん》' : '分《ふん》';   // 1分=いっぷん、2分=にふん
 const BYO = '秒《びょう》', JIKAN = '時間《じかん》', KAI = '回《かい》';
+const hourUnit = () => clock === watch ? JIKAN : '時《じ》';   // ストップウォッチは長さ（時間）、ほかは時刻（時）
 function drawRuby(t, x, base, size, small, gap){           // 左端 x から描き、幅を返す（x が null なら幅だけ）
   const g = cx; let w = 0, at = 0; const parts = [];
   t.replace(RUBY, (m, k, y, i) => { if (i > at) parts.push([t.slice(at, i), '']); parts.push([k, y]); at = i + m.length; }); if (at < t.length) parts.push([t.slice(at), '']);
@@ -1330,7 +1469,7 @@ function draw(dt){
     if (gone >= .05) gush(hTube, x => topAt(dTube, x, river), () => {});
     gush(dTube, () => river, (x, y, f) => { if (dt && Math.random() < f * dt * 60) splash(x, y, 4, 330, 1420, 1770, 2.6); g.fillStyle = `rgba(240,251,255,${.5 * f})`; g.beginPath(); g.ellipse(x, y, 150 * f, 18 * f, 0, 0, TAU); g.fill(); });
     drawKnock(dTube, dt);
-    plaque(1190, 1598, 256, 176, num(v.hours), JIKAN, '時《じ》の筒《つつ》');
+    plaque(1190, 1598, 256, 176, num(v.hours), hourUnit(), '時《じ》の筒《つつ》');
     drawMole(g, water); drawFlood(g, water);
     g.fillStyle = '#3a4a22'; g.fill(LIP); g.restore();
   }
@@ -1391,9 +1530,9 @@ function draw(dt){
   g.save(); g.beginPath(); g.rect(V.x0, V.y0, V.x1 - V.x0, P.y - V.y0); g.ellipse(P.x, P.y, P.rx, P.ry, 0, 0, TAU); g.clip();   // 手前のふちの向こうへ消える
   gush(hTube, () => P.y + P.ry + 30, () => {}); g.restore();
   moveSpill(g, dt);
-  g.save(); g.beginPath(); g.rect(V.x0, P.y, V.x1 - V.x0, 897 - P.y); g.clip(); stamp(g, edgeArt); g.restore();   // 手前の石
+  g.save(); g.beginPath(); g.rect(V.x0, P.y, V.x1 - V.x0, 897 - P.y); g.clip(); stamp(g, edgeLit); g.restore();   // 手前の石
 
-  drawKnock(mTube, dt); drawKnock(hTube, dt); dropLeaves(g, dt);
+  drawKnock(mTube, dt); drawKnock(hTube, dt); dropLeaves(g, dt); shadeAll(g);
   // しぶき
   g.fillStyle = 'rgba(222,245,255,.85)'; g.beginPath();
   for (let i = drops.length - 1; i >= 0; i--){
@@ -1441,9 +1580,10 @@ function readout(){
   const s = Math.floor(clock.poured / 1000), v = shown();
   if (!masked()){ put('hh', pad(Math.floor(s / 3600) % (clock === watch ? 1e9 : 24))); put('mm', pad(Math.floor(s / 60) % 60)); put('ss', pad(s % 60)); }
   const w = clock !== watch; if (masked()) for (const id of ['hh', 'mm', 'ss']) put(id, '？');
-  put('cap', clock === make ? 'つくった時刻《じこく》' : w ? '現在《げんざい》の時刻《じこく》' : '経過《けいか》時間《じかん》'); put('hu', w ? '時《じ》' : JIKAN);
+  put('cap', clock === make ? 'つくった時刻《じこく》' : w ? '現在《げんざい》の時刻《じこく》' : '経過《けいか》時間《じかん》'); put('hu', hourUnit());
   put('mu', FUN(Math.floor(s / 60) % 60));
-  put('mLv', pad(v.sec) + BYO); put('hLv', pad(v.min) + FUN(v.min)); put('dLv', pad(v.hours) + JIKAN);
+  put('mLv', pad(v.sec) + BYO); put('hLv', pad(v.min) + FUN(v.min)); put('dLv', pad(v.hours) + hourUnit());
+  if (clock === wall) drawKoyomi();
   put('mCnt', clock.minuteTips + KAI); put('hCnt', clock.hourTips + KAI); put('dCnt', clock.dayTips + KAI);
 }
 function buttons(){
@@ -1465,7 +1605,7 @@ function paintCellar(){ if (cellar) return;
   // 移動中に見える上の余白まで含めて、画面より縦長に描いておく
   const keep = { S, OX, OY, V }, h0 = H, up = Math.max(0, Math.ceil((CD.V.y0 - CN.V.y0) * CD.S));
   CP = { S: CD.S, OX: CD.OX, OY: CD.OY + up, V: { ...CD.V, y0: CD.V.y0 - up / CD.S } };
-  H += up; useCam(CP); cellar = paintGarden(true); H = h0; useCam(keep);
+  H += up; useCam(CP); cellarRaw = paintGarden(true); H = h0; useCam(keep); if (light) cellar = compose(cellarRaw); else cellar = cellarRaw.near;
 }
 function moveCam(dt){
   if (cam !== camTo) cam = calm ? camTo : camTo > cam ? Math.min(1, cam + dt / 1.6) : Math.max(0, cam - dt / 1.6);
@@ -1492,7 +1632,9 @@ function dialSVG(k){
   else for (let i = 10; i <= 60; i += 10) n += at(i / 60, 62, i, 23);
   const hand = (id, len, w, tail) => `<path class="hand" id="${id}" d="M100 ${100 + tail}V${100 - len}" stroke-width="${w}"/>`;
   const hands = big ? hand('aH', 46, 8, 10) + hand('aM', 70, 5, 12) + hand('aS', 76, 2, 18) : k === 'S' ? hand('hS', 78, 3, 18) : k === 'M' ? hand('hM', 74, 6, 12) : hand('hH', 52, 9, 10);
-  return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="#2d2114"/><circle cx="100" cy="100" r="95" fill="#8d6b3f"/><circle cx="100" cy="100" r="90" fill="#f6f1e1"/>`
+  const c = BAMBOO['SMH'.indexOf(k)], rim = c ? `<linearGradient id="g${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[1]}"/><stop offset=".35" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient><circle cx="100" cy="100" r="99.5" fill="${c[5]}"/><circle cx="100" cy="100" r="98" fill="url(#g${k})"/>`
+    : '<circle cx="100" cy="100" r="98" fill="#2d2114"/><circle cx="100" cy="100" r="95" fill="#8d6b3f"/>';
+  return `<svg viewBox="0 0 200 200" aria-hidden="true">${rim}<circle cx="100" cy="100" r="90" fill="#f6f1e1"/>`
     + (big ? '' : `<path id="w${k}" fill="#4ba6d0" fill-opacity=".62"/><path id="x${k}" fill="#1f6f9f" fill-opacity=".6"/>`)
     + `<g stroke="#2a241b" fill="none">${q}</g><g fill="#2a241b" font-family="inherit" font-weight="600">${n}</g><g fill="none">${hands}</g><circle cx="100" cy="100" r="5" fill="#2a241b"/></svg>`;
 }
@@ -1510,7 +1652,7 @@ function drawDials(){
   const wm = lv.m / 60; $('wS').setAttribute('d', pie(wm > sec + 1.05 / 60 ? wm : Math.min(wm, sec)));
   $('wM').setAttribute('d', pie(lv.h / 60));
   $('wH').setAttribute('d', pie(lv.d / 12)); $('xH').setAttribute('d', pie(lv.d / 12 - 1));   // 午後は2周目を濃く重ねる
-  put('pS', pad(v.sec) + BYO); put('pM', pad(v.min) + FUN(v.min)); put('pH', pad(v.hours) + JIKAN);
+  put('pS', pad(v.sec) + BYO); put('pM', pad(v.min) + FUN(v.min)); put('pH', pad(v.hours) + hourUnit());
 }
 function paintHands(){
   for (const k of 'SMH'){ $('h' + k).setAttribute('stroke', HAND[k]); $('a' + k).setAttribute('stroke', HAND[k]); if (!cmp){ $('w' + k).removeAttribute('d'); $('x' + k).removeAttribute('d'); } }
@@ -1620,7 +1762,7 @@ function advance(now){                      // 時間の計算（描画とは独
     if (t === mTube && clock.speed < 60 && hTube.u != null && hTube.u < 2.85 && t.u > t.back[0]) t.u = Math.max(was, t.back[0]);
     if (was < t.back[1] && t.u >= t.back[1]){ sound.strike(KIND[i], 0); t.knock = 0; if (t === dTube) quake = 1; }   // 尾が叩き石を打つ
     if (was < t.drain[0] && t.u >= t.drain[0]) sound.pour(KIND[i], (t.drain[1] - t.drain[0]) / rate(t));
-    if (t === dTube && was < t.drain[0] && t.u >= t.drain[0]) floodT = 0;    // 時の筒の水が地下へ流れ出す
+    if (t === dTube && was < t.drain[0] && t.u >= t.drain[0]) floodT = -POOL.land;    // 時の筒の水が地下へ流れ出す
     if (t.u >= t.D) t.u = null;
   } });
   if (clock.running && floodT != null && (floodT += dt) > POOL.hold + POOL.down + POOL.soak) floodT = null;
@@ -1634,7 +1776,7 @@ function advance(now){                      // 時間の計算（描画とは独
   const d = clock.running ? Math.min(dt, .05) : 0; live += d; moveFlow(d); return d;
 }
 function frame(){
-  const n = performance.now(), wait = (n - camAt) / 1000, d = advance(n); lastWait += (wait - lastWait) * .3; readout(); if (garden){ moveCam(Math.min(.05, (n - camAt) / 1000)); camAt = n; if (clock === make) drawMaker(d || Math.min(.05, wait)); draw(d); if (clock === wall) drawDials(); } requestAnimationFrame(frame);
+  const n = performance.now(), wait = (n - camAt) / 1000, d = advance(n); lastWait += (wait - lastWait) * .3; readout(); if (garden){ moveCam(Math.min(.05, (n - camAt) / 1000)); camAt = n; relight(); if (clock === make) drawMaker(d || Math.min(.05, wait)); draw(d); if (clock === wall) drawDials(); } requestAnimationFrame(frame);
 }
 /* 別のタブやウインドウの裏にいる間も、実時刻から計算して音を鳴らす。裏ではタイマーが1秒おきになるので、チャプンは少し先まで予約する */
 let lastWait = 0;                           // 画面の描きかえの間隔（秒）
@@ -1663,12 +1805,13 @@ document.querySelectorAll('[name=speed]').forEach(r => r.onchange = () => { soun
 /* ---- 音の設定（次に開いたときも残る） ---- */
 const SOUNDS = { sBrook: 'brook', sDrip: 'drip', sKan: 'kan', sPour: 'pour' };
 const keepSound = () => { try { localStorage.setItem('shishiodoshi-sound', JSON.stringify({ ...sound.on, vol: sound.vol })); } catch (e){} };
-try { const q = JSON.parse(localStorage.getItem('shishiodoshi-sound')) || {}; for (const k in sound.on) if (typeof q[k] === 'boolean') sound.on[k] = q[k]; if (q.vol >= 0 && q.vol <= 1) sound.vol = q.vol; } catch (e){}
+try { const q = JSON.parse(localStorage.getItem('shishiodoshi-sound')) || {}; for (const k in sound.on){ const v = q[k] === true ? 3 : q[k] === false ? 0 : q[k]; if (Number.isInteger(v) && v >= 0 && v <= 5) sound.on[k] = v; } if (q.vol >= 0 && q.vol <= 1) sound.vol = q.vol; } catch (e){}
 $('vol').value = Math.round(sound.vol * 100);
 $('vol').oninput = e => { sound.setVol(e.target.value / 100); keepSound(); };
 for (const id in SOUNDS){
-  $(id).checked = sound.on[SOUNDS[id]];
-  $(id).onchange = e => { sound.on[SOUNDS[id]] = e.target.checked; sound.unlock(); sound.flow(clock.running); keepSound(); };
+  const e = $(id), k = SOUNDS[id], show = () => { e.nextElementSibling.textContent = sound.on[k]; e.parentElement.classList.toggle('off', !sound.on[k]); };
+  e.value = sound.on[k]; show();
+  e.oninput = () => { sound.on[k] = +e.value; show(); sound.unlock(); sound.flow(clock.running); sound.sample(k); keepSound(); };
 }
 const openSound = on => { $('sndp').hidden = !on; $('snd').setAttribute('aria-expanded', on); };
 $('snd').onclick = () => openSound($('sndp').hidden);
@@ -1684,8 +1827,8 @@ function fit(){
   CD = frameBox(narrow ? cmp || clock === make ? [285, 0, 1500, 1740] : [330, 430, 1400, 1310] : [-clamp((W / H * 1740 - 1800) / 2, 0, 230), 0, 1800, 1740]); useCam(CN);
   spout = [world(mTube, mTube.M, 0, mTube.rest)[0] + 30, 108];
   if (!FLOW.parcels.length) primeFlow();
-  garden = paintGarden(); paintWheel(); edgeArt = sprite(780, 740, 770, 190, pondEdge); paintSkin(mTube); paintSkin(hTube); useCam(CD); paintSkin(dTube); useCam(CN);
-  cellar = null; clearTimeout(prep); if (cam || camTo) paintCellar(); else prep = setTimeout(paintCellar, 1500);   // 地下は後から用意する
+  gardenRaw = paintGarden(); paintWheel(); S0 = S; edgeArt = sprite(780, 740, 770, 190, pondEdge); paintSkin(mTube); paintSkin(hTube); useCam(CD); paintSkin(dTube); useCam(CN);
+  cellar = cellarRaw = null; relight(true); clearTimeout(prep); if (cam || camTo) paintCellar(); else prep = setTimeout(paintCellar, 1500);   // 地下は後から用意する
   camAt = performance.now(); moveCam(0); draw(0);
 }
 /* 日付が変わったら庭を描き直す（流したままでも季節が進む） */
@@ -1694,7 +1837,7 @@ const repaint = () => { W = 0; fit(); };
 let dayWas = new Date().toDateString();
 setInterval(() => { const d = new Date().toDateString(); if (d !== dayWas && !document.hidden){ dayWas = d; repaint(); } }, 60000);
 const ro = new ResizeObserver(fit); ro.observe(cv);
-window.shishi = { WaterClock, get clock(){ return clock; }, mTube, hTube, dTube, sound, drops, FLOW, depthAt, runLen, SEC, lv, pool, spill, quiz, fallen, month: v => { monthNow = v; repaint(); }, angle, peep, paint: () => { cellar = null; const t = performance.now(); paintCellar(); return performance.now() - t; } };   // 動作確認用
+window.shishi = { WaterClock, get clock(){ return clock; }, mTube, hTube, dTube, sound, drops, FLOW, depthAt, runLen, SEC, lv, pool, spill, quiz, fallen, bodies, almanacOf, get light(){ return light; }, relight, month: v => { monthNow = v; repaint(); }, angle, peep, paint: () => { cellar = null; const t = performance.now(); paintCellar(); return performance.now() - t; } };   // 動作確認用
 const h = window.claude && window.claude.hot;                 // 公開ページの更新時に時刻を引き継ぐ
 const boot = d => { if (d && d.poured){ clock.pour(d.poured); clock.base = clock.poured; clock.started = true; tubes.forEach(t => { t.u = null; }); } fit(); buttons(); requestAnimationFrame(frame); };
 if (h && h.snapshot) h.snapshot(() => ({ poured: watch.poured }));
