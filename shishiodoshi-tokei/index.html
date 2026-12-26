@@ -933,15 +933,20 @@ function makeLight(){
 const deg = r => r * 180 / Math.PI, rgb = (c, a = 1) => `rgba(${c.map(v => Math.round(v)).join()},${a})`;
 /* 横は way（時間に合わせて同じ速さ）で、出入りの場所は季節の方位に合わせる。方位をそのまま使うと、高く昇る月が真南で急に動いて見える。
    横の位置と高さを、その視点での画面の位置にする。日の出・日の入りの瞬間（中心が地平線の下0.83度）に、丸の上のはしが生け垣から見えかくれする */
-const skySpot = (b, v) => [v.x0 + (v.x1 - v.x0) * (.5 + (.3 + .19 * Math.sin(clamp(deg(b.side) / 118) * Math.PI / 2)) * clamp(b.way, -1.06, 1.06)), 512 + 63 * (1 - smooth((deg(b.alt) + .83) / 5)) - 500 * Math.sin(b.alt) / Math.sin(rad(80))];
+const skySpot = (b, v) => [v.x0 + (v.x1 - v.x0) * (.5 + (.3 + .19 * Math.sin(clamp(deg(b.side) / 118) * Math.PI / 2)) * clamp(b.way, -1.06, 1.06)), 583 - 26 * (deg(b.alt) + .83)];
+/* 画面に入るのは空の低い所だけ。昇って1時間ほどで竹の葉に隠れ、高い間は光だけがさし、沈む1〜2時間前にまた見えてくる。
+   hide: 奥の竹や葉のうしろに入った割合、gone: まったく見えなくなった割合 */
+const cover = b => { const a = deg(b.alt), up = b.way < 0; return { hide: smooth((a - (up ? 6 : 12)) / 5), gone: smooth((a - (up ? 9 : 16)) / 5) }; };
+const above = (y, v) => Math.max(y, v.y0 - 150);       // 光のもと。高い間は画面の上の外
 /* 庭の光を物の絵に当てる。地下(y>918)には当てない */
 function tint(g, v, c){ const x = v.x0 - 9, w = v.x1 - v.x0 + 18; g.fillStyle = rgb(c); g.fillRect(x, v.y0 - 9, w, 888 - v.y0 + 9); const q = g.createLinearGradient(0, 888, 0, 918); q.addColorStop(0, rgb(c)); q.addColorStop(1, '#fff'); g.fillStyle = q; g.fillRect(x, 888, w, 30); }
-function drawMoon(g, L, v){
+function drawMoon(g, L, v, front){       // front: 奥の竹より手前にもう一度描き、低い間は形がはっきり見えるようにする
   const m = L.moon; const seen = 1 - smooth((L.alt + 6) / 6) * (1 - smooth((m.lit - .12) / .3));   // 細い月は、空が明るい間は見えない
-  if (m.alt < rad(-2) || m.lit < .012 || seen < .02) return; const [x, y] = skySpot(m, v), r = 30, a = (.4 + .6 * L.dark) * seen, red = 1 - clamp(deg(m.alt) / 14);
-  const q = g.createRadialGradient(x, y, r * .7, x, y, 330); q.addColorStop(0, rgb([214, 226, 255], .5 * m.lit * L.dark)); q.addColorStop(.25, rgb([170, 190, 240], .2 * m.lit * L.dark)); q.addColorStop(1, 'rgba(150,170,230,0)'); g.fillStyle = q; g.fillRect(x - 330, y - 330, 660, 660);
+  if (m.alt < rad(-2) || m.lit < .012 || seen < .02) return; const [x, y] = skySpot(m, v), { hide, gone } = cover(m), r = 30, show = front ? .92 * (1 - hide) : 1 - gone, a = (.4 + .6 * L.dark) * seen * show, red = 1 - clamp(deg(m.alt) / 14);
+  if (!front){ const ly = above(y, v), R = 330 + 470 * gone, k = m.lit * L.dark * (1 - .35 * gone), q = g.createRadialGradient(x, ly, r * .7, x, ly, R); q.addColorStop(0, rgb([214, 226, 255], .5 * k)); q.addColorStop(.25, rgb([170, 190, 240], (.2 + .12 * gone) * k)); q.addColorStop(1, 'rgba(150,170,230,0)'); g.fillStyle = q; g.fillRect(x - R, ly - R, R * 2, R * 2); }
+  if (show < .01) return;
   g.save(); g.translate(x, y); g.rotate(m.face - Math.PI / 2);
-  g.fillStyle = rgb([58, 68, 102], .45 * L.dark * seen); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
+  g.fillStyle = rgb([58, 68, 102], .45 * L.dark * seen * show); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
   const e = 1 - 2 * m.lit; g.beginPath(); g.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); g.ellipse(0, 0, Math.abs(e) * r, r, 0, Math.PI / 2, -Math.PI / 2, e > 0); g.closePath();
   g.fillStyle = rgb([255, 250 - red * 34, 226 - red * 90], a); g.fill(); g.clip(); g.rotate(Math.PI / 2 - m.face);
   g.fillStyle = rgb([176, 170, 150], .34 * a); for (const [px, py, pr] of [[-9, -9, 9], [5, -12, 6], [11, -3, 7], [-13, 5, 7], [-2, 3, 5], [4, 13, 4]]){ g.beginPath(); g.arc(px, py, pr, 0, TAU); g.fill(); }
@@ -959,14 +964,16 @@ function compose(raw){
   // 空
   let q = g.createLinearGradient(0, Math.min(v.y0, 0), 0, 600); q.addColorStop(0, rgb(L.top, L.wash)); q.addColorStop(.45, rgb(L.top.map((c, i) => c + (L.low[i] - c) * .4), L.wash)); q.addColorStop(1, rgb(L.low, L.wash)); g.fillStyle = q; g.fillRect(v.x0 - 9, v.y0 - 9, vw + 18, 740 - v.y0);
   if (L.dark > .4){ const k = seed; seed = 515; for (let i = 0; i < 120; i++){ const x = v.x0 + rnd() * vw, y = v.y0 + rnd() * (500 - v.y0), r = rnd(.7, 1.9), a = rnd(.3, .95); g.fillStyle = `rgba(236,242,255,${a * (L.dark - .4) / .6})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } seed = k; }
-  const [sx, sy] = skySpot(L.sun, v), up = smooth((L.alt + 7) / 9), high = clamp((L.alt - 2) / 26), hot = L.sun.az < 0 ? [255, 214, 150] : [255, 168, 88], glow = hot.map((c, i) => c + ([255, 248, 214][i] - c) * high);
+  const [sx, sy] = skySpot(L.sun, v), { hide, gone } = cover(L.sun), ly = above(sy, v), up = smooth((L.alt + 7) / 9), high = clamp((L.alt - 2) / 26), hot = L.sun.az < 0 ? [255, 214, 150] : [255, 168, 88], glow = hot.map((c, i) => c + ([255, 248, 214][i] - c) * high);
   if (up > 0){
-    const y = Math.min(sy, 560), R = 1000; q = g.createRadialGradient(sx, y, 16, sx, y, R); q.addColorStop(0, rgb(glow, (.95 - .12 * high) * up)); q.addColorStop(.3, rgb(glow, (.5 - .2 * high) * up)); q.addColorStop(1, rgb(glow, 0)); g.fillStyle = q; g.fillRect(v.x0 - 9, v.y0 - 9, vw + 18, 740 - v.y0);
+    const y = Math.min(ly, 560), R = 1000; q = g.createRadialGradient(sx, y, 16, sx, y, R); q.addColorStop(0, rgb(glow, (.95 - .12 * high) * up)); q.addColorStop(.3, rgb(glow, (.5 - .2 * high) * up)); q.addColorStop(1, rgb(glow, 0)); g.fillStyle = q; g.fillRect(v.x0 - 9, v.y0 - 9, vw + 18, 740 - v.y0);
   }
   drawMoon(g, L, v);
-  const core = smooth((L.alt + .9) / 1.8);  // 竹林ごしの太陽は、丸い輪郭ではなく、にじんだ強い光に見える
-  if (core > 0){ const R = 150 - 30 * high; q = g.createRadialGradient(sx, sy, 0, sx, sy, R); const c = [255, 236 + 17 * high, 196 + 46 * high]; q.addColorStop(0, rgb(c, core)); q.addColorStop(.18, rgb(c, .9 * core)); q.addColorStop(.45, rgb(c, .42 * core)); q.addColorStop(1, rgb(c, 0)); g.fillStyle = q; g.fillRect(sx - R, sy - R, R * 2, R * 2); }
+  // 太陽：まわりはにじんだ強い光。低い間だけ、ふちのやわらかい丸が見える
+  const c = [255, 236 + 17 * high, 196 + 46 * high], ball = (R, a, ...st) => { if (a < .01) return; const q = g.createRadialGradient(sx, sy, 0, sx, sy, R); for (const [p, o] of st) q.addColorStop(p, rgb(c, o * a)); g.fillStyle = q; g.fillRect(sx - R, sy - R, R * 2, R * 2); }, rise = smooth((L.alt + .9) / 1.2);
+  ball(150, rise * (1 - gone), [0, .9], [.18, .8], [.45, .4], [1, 0]); ball(40, rise * (1 - gone), [0, 1], [.78, 1], [1, 0]);
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(lit(raw.veil, w, h, t => { at(t); tint(t, v, L.back); }), 0, 0); at(g);
+  drawMoon(g, L, v, true); ball(40, .8 * rise * (1 - hide), [0, 1], [.78, 1], [1, 0]);
   // 手前の庭
   const t = lit(raw.near, w, h, t => { at(t); tint(t, v, L.back); }), tg = t.getContext('2d'); at(tg);
   if (up > 0){                              // 太陽の側から当たる光
@@ -978,9 +985,9 @@ function compose(raw){
   g.save(); g.beginPath(); g.rect(v.x0 - 9, v.y0 - 9, vw + 18, 905 - v.y0); g.ellipse(POND.x, POND.y, POND.rx + 2, POND.ry + 1, 0, 0, TAU); g.clip('evenodd'); g.globalCompositeOperation = 'screen';
   if (L.alt > -.2){                // 竹の間からさす光
     const k = smooth((L.alt + .2) / 4), side = clamp((v.x0 + vw / 2 - sx) / vw * 2, -1, 1), aim = Math.PI / 2 - side * (1.12 - .5 * high);
-    q = g.createRadialGradient(sx, sy, 10, sx, sy, 760 - 260 * high); q.addColorStop(0, rgb(glow, .34 * k)); q.addColorStop(.3, rgb(glow, (.17 - .07 * high) * k)); q.addColorStop(1, rgb(glow, 0)); g.fillStyle = q;
-    g.beginPath(); g.arc(sx, sy, 420, 0, TAU); g.globalAlpha = .55; g.fillStyle = (() => { const z = g.createRadialGradient(sx, sy, 10, sx, sy, 420); z.addColorStop(0, rgb(glow, (.7 - .42 * high) * k)); z.addColorStop(1, rgb(glow, 0)); return z; })(); g.fill(); g.globalAlpha = 1; g.fillStyle = q;
-    for (let i = 0; i < 7; i++){ const a = aim + (i - 3) * .19, d = .028 + (i * 7 % 4) * .009; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a - d) * 1600, sy + Math.sin(a - d) * 1600); g.lineTo(sx + Math.cos(a + d) * 1600, sy + Math.sin(a + d) * 1600); g.closePath(); g.fill(); }
+    q = g.createRadialGradient(sx, ly, 10, sx, ly, 760 + 640 * gone); q.addColorStop(0, rgb(glow, .34 * k)); q.addColorStop(.3, rgb(glow, (.17 - .07 * high) * k)); q.addColorStop(1, rgb(glow, 0)); g.fillStyle = q;
+    g.beginPath(); g.arc(sx, ly, 420, 0, TAU); g.globalAlpha = .55; g.fillStyle = (() => { const z = g.createRadialGradient(sx, ly, 10, sx, ly, 420); z.addColorStop(0, rgb(glow, (.7 - .42 * high) * k)); z.addColorStop(1, rgb(glow, 0)); return z; })(); g.fill(); g.globalAlpha = 1; g.fillStyle = q;
+    for (let i = 0; i < 7; i++){ const a = aim + (i - 3) * .19, d = .028 + (i * 7 % 4) * .009; g.beginPath(); g.moveTo(sx, ly); g.lineTo(sx + Math.cos(a - d) * 1600, ly + Math.sin(a - d) * 1600); g.lineTo(sx + Math.cos(a + d) * 1600, ly + Math.sin(a + d) * 1600); g.closePath(); g.fill(); }
   }
   const lamp = smooth((4 - L.alt) / 7);     // 夕方になると灯籠に火がともる
   if (lamp > 0){ q = g.createRadialGradient(210, 516, 4, 210, 516, 210); q.addColorStop(0, `rgba(255,196,104,${.95 * lamp})`); q.addColorStop(.1, `rgba(255,170,80,${.5 * lamp})`); q.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = q; g.fillRect(0, 306, 420, 420); g.fillStyle = `rgba(255,214,130,${.9 * lamp})`; g.fillRect(197, 501, 26, 31); }
@@ -1001,7 +1008,7 @@ function relight(force){
 /* 筒や水車にも、やわらかく時刻の光を当てる。月のまわりは暗くしない */
 function shadeAll(g){
   const c = light.soft; if (c[2] > 253) return; g.save(); g.globalCompositeOperation = 'multiply'; const x = V.x0 - 60, w = V.x1 - V.x0 + 120; let q = rgb(c);
-  if (light.moon.alt > rad(-3)){ const [mx, my] = skySpot(light.moon, V); q = g.createRadialGradient(mx, my, 34, mx, my, 120); q.addColorStop(0, '#fff'); q.addColorStop(1, rgb(c)); }
+  if (light.moon.alt > rad(-3)){ const [mx, my] = skySpot(light.moon, V); q = g.createRadialGradient(mx, my, 34, mx, my, 120), k = 1 - cover(light.moon).gone; q.addColorStop(0, rgb(c.map(v => v + (255 - v) * k))); q.addColorStop(1, rgb(c)); }
   g.fillStyle = q; g.fillRect(x, V.y0 - 60, w, 888 - V.y0 + 60); q = g.createLinearGradient(0, 888, 0, 918); q.addColorStop(0, rgb(c)); q.addColorStop(1, '#fff'); g.fillStyle = q; g.fillRect(x, 888, w, 30); g.restore();
 }
 /* 地下の断面 */
