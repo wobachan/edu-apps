@@ -804,7 +804,7 @@ function dropLeaves(g, dt){
   }
 }
 function paintGarden(deep){
-  const far = layer(W, H), near = layer(W, H), g = near.getContext('2d'); g.setTransform(S, 0, 0, S, OX, OY);
+  const far = layer(W, H), veil = layer(W, H), near = layer(W, H), g = near.getContext('2d'); g.setTransform(S, 0, 0, S, OX, OY);
   const { x0, y0, x1 } = V, y1 = Math.min(V.y1, 912), vw = x1 - x0;
   // 遠景：朝の光と竹林
   blur(far.getContext('2d'), 7 * Math.max(1, S), q => {
@@ -812,6 +812,15 @@ function paintGarden(deep){
     seed = 41;
     for (let x = x0 - 30; x < x1 + 40; x += rnd(24, 58)) culm(q, x, y0 - 10, 640, rnd(9, 20), ['#58764c99', '#a9bd7caa', '#6f8c5899'], rnd(80, 130), rnd(-.05, .05));
     for (let i = 0; i < vw * .55; i++){ q.fillStyle = `hsla(${rnd(74, 112)},${rnd(26, 46)}%,${rnd(26, 62)}%,.4)`; q.beginPath(); q.ellipse(rnd(x0, x1), y0 + Math.pow(rnd(), 1.5) * (560 - y0), rnd(10, 34), rnd(4, 10), rnd(-.7, .7), 0, TAU); q.fill(); }
+  });
+  // 太陽や月の手前に重なる、奥の竹と葉。すき間から光がもれる
+  blur(veil.getContext('2d'), 3.6 * Math.max(1, S), q => {
+    seed = 611;
+    for (let x = x0 - 30; x < x1 + 40; x += rnd(30, 84)) culm(q, x, y0 - 10, 640, rnd(9, 17), ['#4a6a40c8', '#93ab69c8', '#64834fc8', '#3f5c36c8'], rnd(90, 140), rnd(-.05, .05));
+    for (let i = 0; i < vw * .16; i++){           // 葉のかたまり。上ほど多い
+      const cx = rnd(x0, x1), cy = y0 + Math.pow(rnd(), 1.35) * (590 - y0), n = 5 + rnd() * 6;
+      for (let j = 0; j < n; j++){ q.fillStyle = `hsla(${rnd(84, 112)},${rnd(24, 38)}%,${rnd(27, 44)}%,${rnd(.4, .75)})`; q.beginPath(); q.ellipse(cx + rnd(-26, 26), cy + rnd(-16, 16), rnd(9, 22), rnd(2, 4.4), rnd(.2, 1.2) * (rnd() < .5 ? -1 : 1), 0, TAU); q.fill(); }
+    }
   });
   // 中景：竹と生け垣
   blur(g, 2.6 * Math.max(1, S), q => {
@@ -861,22 +870,22 @@ function paintGarden(deep){
   stand(g, hTube, 868, 24, 34, false); stand(g, mTube, 550, 13, 17, false);
   strikeStone(g, mTube, 71); strikeStone(g, hTube, 72);
   if (deep) paintDeep(g);
-  return { far, near, cam: { S, OX, OY, V }, out: null, key: 0 };
+  return { far, veil, near, cam: { S, OX, OY, V }, out: null, key: 0 };
 }
 /* ---- 太陽と月 ----
    画面は南向き。左が東、まん中が南、右が西。東経135度・北緯35度（日本標準時の子午線）での位置を、日付と時刻から計算する */
 const PLACE = { lat: rad(35), lng: rad(135) };
-function bodies(ms){                        // ms は世界時。方位 az は南が0で、東が負・西が正
+function bodies(ms){                        // ms は世界時。方位 az は南が0で、東が負・西が正。way は昇るとき-1、真南で0、沈むとき1で、時間とともに同じ速さで進む
   const d = ms / 86400000 + 2440587.5 - 2451545, { sin, cos, tan, asin, acos, atan2 } = Math, E = rad(23.4397);
   const at = (l, b) => {
-    const ra = atan2(sin(l) * cos(E) - tan(b) * sin(E), cos(l)), dec = asin(sin(b) * cos(E) + cos(b) * sin(E) * sin(l)), h = rad(280.16 + 360.9856235 * d) + PLACE.lng - ra;
-    return { ra, dec, alt: asin(sin(PLACE.lat) * sin(dec) + cos(PLACE.lat) * cos(dec) * cos(h)), az: atan2(sin(h), cos(h) * sin(PLACE.lat) - tan(dec) * cos(PLACE.lat)) };
+    const ra = atan2(sin(l) * cos(E) - tan(b) * sin(E), cos(l)), dec = asin(sin(b) * cos(E) + cos(b) * sin(E) * sin(l)), h = rad(280.16 + 360.9856235 * d) + PLACE.lng - ra, half = acos(Math.max(-1, Math.min(1, -tan(PLACE.lat) * tan(dec))));
+    return { ra, dec, way: atan2(sin(h), cos(h)) / half, side: acos(-sin(dec) / cos(PLACE.lat)), alt: asin(sin(PLACE.lat) * sin(dec) + cos(PLACE.lat) * cos(dec) * cos(h)), az: atan2(sin(h), cos(h) * sin(PLACE.lat) - tan(dec) * cos(PLACE.lat)) };
   };
   const m = rad(357.5291 + .98560028 * d), sl = m + rad(1.9148 * sin(m) + .02 * sin(2 * m)) + rad(102.9372) + Math.PI, sun = at(sl, 0);
   const mm = rad(134.963 + 13.064993 * d), ml = rad(218.316 + 13.176396 * d) + rad(6.289 * sin(mm) - 1.274 * sin(mm - 2 * rad(297.85 + 12.190749 * d)) + .658 * sin(2 * rad(297.85 + 12.190749 * d))), mb = rad(5.128) * sin(rad(93.272 + 13.22935 * d)), moon = at(ml, mb);
   moon.lit = (1 - cos(mb) * cos(ml - sl)) / 2;                                       // 光っている部分の割合
   moon.age = ((ml - sl) / TAU % 1 + 1) % 1 * 29.53;                                  // 月齢
-  const da = sun.az - moon.az; moon.face = atan2(sin(da) * cos(sun.alt), sin(sun.alt) * cos(moon.alt) - cos(sun.alt) * sin(moon.alt) * cos(da));   // 光っている側の向き（上から右まわり）
+  const da = sun.ra - moon.ra; moon.face = rad(55) * Math.max(-1, Math.min(1, moon.way)) - atan2(cos(sun.dec) * sin(da), sin(sun.dec) * cos(moon.dec) - cos(sun.dec) * sin(moon.dec) * cos(da));   // 光っている側の向き（上から右まわり）。昇るときは左へ、沈むときは右へかたむく
   return { sun, moon };
 }
 /* ---- 暦 ----  月齢・月の名前・二十四節気を日付から計算する。日は「1970年1月1日から何日目か」（日本時間）で表す */
@@ -922,15 +931,17 @@ function makeLight(){
   return { sun, moon, alt, dark, top: mix(A[1], B[1]), low: mix(A[2], B[2]), wash: A[3] + (B[3] - A[3]) * k, soft, back: amb.map((v, j) => v / soft[j] * 255), hour: hourNow() };
 }
 const deg = r => r * 180 / Math.PI, rgb = (c, a = 1) => `rgba(${c.map(v => Math.round(v)).join()},${a})`;
-/* 方位と高さを、その視点での画面の位置にする。地平線は生け垣の上 */
-const skySpot = (b, v) => [v.x0 + (v.x1 - v.x0) * (.5 + Math.sin(clamp(deg(b.az) / 118, -1, 1) * Math.PI / 2) * .49), 512 - 500 * Math.sin(b.alt) / Math.sin(rad(80))];
+/* 横は way（時間に合わせて同じ速さ）で、出入りの場所は季節の方位に合わせる。方位をそのまま使うと、高く昇る月が真南で急に動いて見える。
+   横の位置と高さを、その視点での画面の位置にする。日の出・日の入りの瞬間（中心が地平線の下0.83度）に、丸の上のはしが生け垣から見えかくれする */
+const skySpot = (b, v) => [v.x0 + (v.x1 - v.x0) * (.5 + (.3 + .19 * Math.sin(clamp(deg(b.side) / 118) * Math.PI / 2)) * clamp(b.way, -1.06, 1.06)), 512 + 63 * (1 - smooth((deg(b.alt) + .83) / 5)) - 500 * Math.sin(b.alt) / Math.sin(rad(80))];
 /* 庭の光を物の絵に当てる。地下(y>918)には当てない */
 function tint(g, v, c){ const x = v.x0 - 9, w = v.x1 - v.x0 + 18; g.fillStyle = rgb(c); g.fillRect(x, v.y0 - 9, w, 888 - v.y0 + 9); const q = g.createLinearGradient(0, 888, 0, 918); q.addColorStop(0, rgb(c)); q.addColorStop(1, '#fff'); g.fillStyle = q; g.fillRect(x, 888, w, 30); }
 function drawMoon(g, L, v){
-  const m = L.moon; if (m.alt < rad(-3) || m.lit < .012) return; const [x, y] = skySpot(m, v), r = 30, a = .4 + .6 * L.dark, red = 1 - clamp(deg(m.alt) / 14);
+  const m = L.moon; const seen = 1 - smooth((L.alt + 6) / 6) * (1 - smooth((m.lit - .12) / .3));   // 細い月は、空が明るい間は見えない
+  if (m.alt < rad(-2) || m.lit < .012 || seen < .02) return; const [x, y] = skySpot(m, v), r = 30, a = (.4 + .6 * L.dark) * seen, red = 1 - clamp(deg(m.alt) / 14);
   const q = g.createRadialGradient(x, y, r * .7, x, y, 330); q.addColorStop(0, rgb([214, 226, 255], .5 * m.lit * L.dark)); q.addColorStop(.25, rgb([170, 190, 240], .2 * m.lit * L.dark)); q.addColorStop(1, 'rgba(150,170,230,0)'); g.fillStyle = q; g.fillRect(x - 330, y - 330, 660, 660);
   g.save(); g.translate(x, y); g.rotate(m.face - Math.PI / 2);
-  g.fillStyle = rgb([58, 68, 102], .45 * L.dark); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
+  g.fillStyle = rgb([58, 68, 102], .45 * L.dark * seen); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
   const e = 1 - 2 * m.lit; g.beginPath(); g.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); g.ellipse(0, 0, Math.abs(e) * r, r, 0, Math.PI / 2, -Math.PI / 2, e > 0); g.closePath();
   g.fillStyle = rgb([255, 250 - red * 34, 226 - red * 90], a); g.fill(); g.clip(); g.rotate(Math.PI / 2 - m.face);
   g.fillStyle = rgb([176, 170, 150], .34 * a); for (const [px, py, pr] of [[-9, -9, 9], [5, -12, 6], [11, -3, 7], [-13, 5, 7], [-2, 3, 5], [4, 13, 4]]){ g.beginPath(); g.arc(px, py, pr, 0, TAU); g.fill(); }
@@ -953,7 +964,9 @@ function compose(raw){
     const y = Math.min(sy, 560), R = 1000; q = g.createRadialGradient(sx, y, 16, sx, y, R); q.addColorStop(0, rgb(glow, (.95 - .12 * high) * up)); q.addColorStop(.3, rgb(glow, (.5 - .2 * high) * up)); q.addColorStop(1, rgb(glow, 0)); g.fillStyle = q; g.fillRect(v.x0 - 9, v.y0 - 9, vw + 18, 740 - v.y0);
   }
   drawMoon(g, L, v);
-  if (L.alt > -3){ g.fillStyle = rgb(high < 1 ? [255, 226 + 26 * high, 170 + 70 * high] : [255, 253, 242]); g.beginPath(); g.arc(sx, sy, 34 - 6 * high, 0, TAU); g.fill(); }
+  const core = smooth((L.alt + .9) / 1.8);  // 竹林ごしの太陽は、丸い輪郭ではなく、にじんだ強い光に見える
+  if (core > 0){ const R = 150 - 30 * high; q = g.createRadialGradient(sx, sy, 0, sx, sy, R); const c = [255, 236 + 17 * high, 196 + 46 * high]; q.addColorStop(0, rgb(c, core)); q.addColorStop(.18, rgb(c, .9 * core)); q.addColorStop(.45, rgb(c, .42 * core)); q.addColorStop(1, rgb(c, 0)); g.fillStyle = q; g.fillRect(sx - R, sy - R, R * 2, R * 2); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(lit(raw.veil, w, h, t => { at(t); tint(t, v, L.back); }), 0, 0); at(g);
   // 手前の庭
   const t = lit(raw.near, w, h, t => { at(t); tint(t, v, L.back); }), tg = t.getContext('2d'); at(tg);
   if (up > 0){                              // 太陽の側から当たる光
@@ -963,8 +976,8 @@ function compose(raw){
   }
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); at(g);
   g.save(); g.beginPath(); g.rect(v.x0 - 9, v.y0 - 9, vw + 18, 905 - v.y0); g.ellipse(POND.x, POND.y, POND.rx + 2, POND.ry + 1, 0, 0, TAU); g.clip('evenodd'); g.globalCompositeOperation = 'screen';
-  if (up > 0 && L.alt > -2){                // 竹の間からさす光
-    const k = smooth((L.alt + 2) / 5), side = clamp((v.x0 + vw / 2 - sx) / vw * 2, -1, 1), aim = Math.PI / 2 - side * (1.12 - .5 * high);
+  if (L.alt > -.2){                // 竹の間からさす光
+    const k = smooth((L.alt + .2) / 4), side = clamp((v.x0 + vw / 2 - sx) / vw * 2, -1, 1), aim = Math.PI / 2 - side * (1.12 - .5 * high);
     q = g.createRadialGradient(sx, sy, 10, sx, sy, 760 - 260 * high); q.addColorStop(0, rgb(glow, .34 * k)); q.addColorStop(.3, rgb(glow, (.17 - .07 * high) * k)); q.addColorStop(1, rgb(glow, 0)); g.fillStyle = q;
     g.beginPath(); g.arc(sx, sy, 420, 0, TAU); g.globalAlpha = .55; g.fillStyle = (() => { const z = g.createRadialGradient(sx, sy, 10, sx, sy, 420); z.addColorStop(0, rgb(glow, (.7 - .42 * high) * k)); z.addColorStop(1, rgb(glow, 0)); return z; })(); g.fill(); g.globalAlpha = 1; g.fillStyle = q;
     for (let i = 0; i < 7; i++){ const a = aim + (i - 3) * .19, d = .028 + (i * 7 % 4) * .009; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a - d) * 1600, sy + Math.sin(a - d) * 1600); g.lineTo(sx + Math.cos(a + d) * 1600, sy + Math.sin(a + d) * 1600); g.closePath(); g.fill(); }
