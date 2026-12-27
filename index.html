@@ -759,7 +759,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
                 <div class="tag">さんすう　１〜５<ruby>年<rt>ねん</rt></ruby>　<ruby>図形<rt>ずけい</rt></ruby></div>
 
-                <h2><ruby>三角<rt>さんかく</rt></ruby>パズル　タイムアタック</h2>
+                <h2><ruby>三角<rt>さんかく</rt></ruby>パズル　<span style="display:inline-block">タイムアタック</span></h2>
 
                 <p><ruby>三角<rt>さんかく</rt></ruby>の　<ruby>板<rt>いた</rt></ruby>を　<ruby>回<rt>まわ</rt></ruby>して　うら<ruby>返<rt>がえ</rt></ruby>して、かげ<ruby>絵<rt>え</rt></ruby>に　ぴったり　はめよう。タングラムも　あるよ</p>
 
@@ -1641,7 +1641,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             document.getElementById('visitTotal').textContent=d.total.toLocaleString('ja-JP');
             document.getElementById('visitToday').textContent=d.today.toLocaleString('ja-JP');
             if(typeof d.month==='number'){   /* 古いスクリプトのままなら「この1か月」は出さない */
-                document.getElementById('visitMonth').textContent=d.month.toLocaleString('ja-JP');
+                /* カウンターを付けたのは 12/18 で、それより前は数えていない。アナリティクスを見て決めた 158 に合わせて120を足す（12/28）。
+                   30日間から外れる日の分だけ毎日へり、2027/1/16 に 0 になる（そのあとは消してよい） */
+                var passed=Math.floor((Date.now()+9*3600000)/86400000)-Date.UTC(2026,11,28)/86400000;
+                var before=Math.round(120*Math.min(19,Math.max(0,19-passed))/19);
+                document.getElementById('visitMonth').textContent=(d.month+before).toLocaleString('ja-JP');
                 document.getElementById('visitMonthBox').hidden=false;
             }
             document.getElementById('visitBar').hidden=false;
