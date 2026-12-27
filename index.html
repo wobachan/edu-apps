@@ -1368,17 +1368,18 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
    カードの data-kyoka="国語 英語" data-nen="4 5 6" を見る（空白で区切っていくつでも）。
    付け忘れたカードは、いつも出す。
    「公開」は data-new="公開日" を見て、31日以内のカードだけ出す（data-new のないカードは出さない）。
-   選んだものは URL に残す（index.html?kyoka=算数&nen=3）。アプリから戻っても、そのまま。 */
+   教科と学年は、いくつでも選べる（5年と6年なら、どちらかに当てはまるカードを出す）。公開は1つだけ。
+   選んだものは URL に残す（index.html?kyoka=算数&nen=5,6）。アプリから戻っても、そのまま。 */
 (function(){
-    var now={kyoka:'',nen:'',kokai:''}, bar=document.getElementById('shibori');
+    var now={kyoka:[],nen:[],kokai:[]}, bar=document.getElementById('shibori');
     var rows=[].slice.call(bar.querySelectorAll('.shibori-row'));
 
     function hit(card,key){
         var v=card.getAttribute('data-'+key);
-        return !now[key] || !v || v.split(' ').indexOf(now[key])>=0;
+        return !now[key].length || !v || v.split(' ').some(function(x){ return now[key].indexOf(x)>=0; });
     }
     function isNew(card){
-        if(!now.kokai) return true;
+        if(!now.kokai.length) return true;
         var p=(card.getAttribute('data-new')||'').split('-');
         if(p.length!==3) return false;
         var t=new Date(); t.setHours(0,0,0,0);
@@ -1386,10 +1387,12 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         return days>=0 && days<=31;
     }
     function show(){
-        var any=false, on=now.kyoka||now.nen||now.kokai, title=null, titleHas=false;
+        var any=false, on=now.kyoka.length||now.nen.length||now.kokai.length, title=null, titleHas=false;
         rows.forEach(function(row){
+            var sel=now[row.getAttribute('data-key')];
             row.querySelectorAll('button').forEach(function(b){
-                b.setAttribute('aria-pressed', String(b.getAttribute('data-v')===now[row.getAttribute('data-key')]));
+                var v=b.getAttribute('data-v');
+                b.setAttribute('aria-pressed', String(v ? sel.indexOf(v)>=0 : !sel.length));   /* 何も選んでいなければ「ぜんぶ」 */
             });
         });
         function closeTitle(){ if(title) title.classList.toggle('shibori-off',!!on&&!titleHas); }
@@ -1411,14 +1414,19 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
     var q=new URLSearchParams(location.search);
     rows.forEach(function(row){
-        var key=row.getAttribute('data-key'), v=q.get(key)||'';
+        var key=row.getAttribute('data-key'), first=(q.get(key)||'').split(',');
         row.querySelectorAll('button').forEach(function(b){
-            if(b.getAttribute('data-v')===v) now[key]=v;
+            var v=b.getAttribute('data-v');
+            if(v && first.indexOf(v)>=0) now[key].push(v);
             b.addEventListener('click',function(){
-                now[key]=b.getAttribute('data-v');
+                var i=now[key].indexOf(v);
+                if(!v) now[key]=[];                       /* ぜんぶ */
+                else if(key==='kokai') now[key]=[v];      /* 公開は1つだけ */
+                else if(i>=0) now[key].splice(i,1);       /* もう一度押したら外す */
+                else now[key]=now[key].concat(v).sort();
                 show();
                 var u=new URL(location.href);
-                if(now[key]) u.searchParams.set(key,now[key]); else u.searchParams.delete(key);
+                if(now[key].length) u.searchParams.set(key,now[key].join(',')); else u.searchParams.delete(key);
                 try{ history.replaceState(null,'',u); }catch(e){}
             });
         });
