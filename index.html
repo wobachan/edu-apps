@@ -444,8 +444,8 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
     margin-top:10px; box-shadow:0 2px 8px rgba(0,0,0,.08);
 }
 .shibori-row{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
-.shibori-row + .shibori-row{ margin-top:12px; }
-.shibori-name{ width:5em; font-weight:900; color:#444; }
+.shibori-top{ display:flex; flex-wrap:wrap; gap:12px 36px; margin-bottom:12px; }   /* 教科と公開を横に並べる */
+.shibori-name{ width:3.5em; font-weight:900; color:#444; }
 .shibori button{
     min-width:60px; min-height:48px; padding:6px 14px;
     font:inherit; font-size:18px; font-weight:bold; line-height:1.5;
@@ -486,6 +486,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
 <!-- 教科・学年でしぼる（カードの data-kyoka・data-nen を見る。動きは下のスクリプト） -->
 <div class="shibori" id="shibori">
+    <div class="shibori-top">
     <div class="shibori-row" role="group" aria-label="教科でしぼる" data-key="kyoka">
         <span class="shibori-name"><ruby>教科<rt>きょうか</rt></ruby></span>
         <button type="button" data-v="" aria-pressed="true">ぜんぶ</button>
@@ -493,6 +494,12 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <button type="button" data-v="国語" aria-pressed="false"><ruby>国語<rt>こくご</rt></ruby></button>
         <button type="button" data-v="社会" aria-pressed="false"><ruby>社会<rt>しゃかい</rt></ruby></button>
         <button type="button" data-v="英語" aria-pressed="false"><ruby>英語<rt>えいご</rt></ruby></button>
+    </div>
+    <div class="shibori-row" role="group" aria-label="公開した日でしぼる" data-key="kokai">
+        <span class="shibori-name"><ruby>公開<rt>こうかい</rt></ruby></span>
+        <button type="button" data-v="" aria-pressed="true">ぜんぶ</button>
+        <button type="button" data-v="1" aria-pressed="false">１か<ruby>月<rt>げつ</rt></ruby><ruby>以内<rt>いない</rt></ruby></button>
+    </div>
     </div>
     <div class="shibori-row" role="group" aria-label="学年でしぼる" data-key="nen">
         <span class="shibori-name"><ruby>学年<rt>がくねん</rt></ruby></span>
@@ -1360,17 +1367,26 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 /* 教科・学年でしぼる
    カードの data-kyoka="国語 英語" data-nen="4 5 6" を見る（空白で区切っていくつでも）。
    付け忘れたカードは、いつも出す。
+   「公開」は data-new="公開日" を見て、31日以内のカードだけ出す（data-new のないカードは出さない）。
    選んだものは URL に残す（index.html?kyoka=算数&nen=3）。アプリから戻っても、そのまま。 */
 (function(){
-    var now={kyoka:'',nen:''}, bar=document.getElementById('shibori');
+    var now={kyoka:'',nen:'',kokai:''}, bar=document.getElementById('shibori');
     var rows=[].slice.call(bar.querySelectorAll('.shibori-row'));
 
     function hit(card,key){
         var v=card.getAttribute('data-'+key);
         return !now[key] || !v || v.split(' ').indexOf(now[key])>=0;
     }
+    function isNew(card){
+        if(!now.kokai) return true;
+        var p=(card.getAttribute('data-new')||'').split('-');
+        if(p.length!==3) return false;
+        var t=new Date(); t.setHours(0,0,0,0);
+        var days=Math.round((t-new Date(+p[0],+p[1]-1,+p[2]))/86400000);
+        return days>=0 && days<=31;
+    }
     function show(){
-        var any=false, on=now.kyoka||now.nen, title=null, titleHas=false;
+        var any=false, on=now.kyoka||now.nen||now.kokai, title=null, titleHas=false;
         rows.forEach(function(row){
             row.querySelectorAll('button').forEach(function(b){
                 b.setAttribute('aria-pressed', String(b.getAttribute('data-v')===now[row.getAttribute('data-key')]));
@@ -1382,7 +1398,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             if(el.classList.contains('section-title')){ closeTitle(); title=el; titleHas=false; return; }
             var has=false;
             el.querySelectorAll('.card').forEach(function(c){
-                var ok=hit(c,'kyoka')&&hit(c,'nen');
+                var ok=hit(c,'kyoka')&&hit(c,'nen')&&isNew(c);
                 c.classList.toggle('shibori-off',!ok);
                 if(ok) has=true;
             });
