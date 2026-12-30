@@ -56,6 +56,9 @@ canvas { display:block; position:fixed; top:0; left:0; visibility:hidden; }
   filter: drop-shadow(0 4px 20px rgba(0,0,0,.5));
   animation: heroImgPop 3s ease-in-out infinite;
 }
+/* 低い画面では ロゴを 小さくして、上の バーに かくれないようにする */
+@media (max-height:900px){.ts-hero-img{max-height:min(42vh,340px,calc(100vh - 520px));}}
+@media (max-height:720px){.ts-hero-img{max-height:max(120px,calc(100vh - 465px));}}
 @keyframes heroImgPop{
   0%,100%{transform:scale(1) translateY(0);}
   50%{transform:scale(1.015) translateY(-5px);}
