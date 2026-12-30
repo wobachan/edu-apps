@@ -3345,7 +3345,7 @@ function showTitle(){
     btn.onclick = e => {
       e.stopPropagation();
       const g = btn.dataset.g, m = btn.dataset.m, pc = btn.dataset.p, tu = btn.dataset.t;
-      if (pc !== undefined) { playerCount = +pc; applyStage(); }
+      if (pc !== undefined) { playerCount = +pc; applyStage(); state = newState(); }
       else if (tu !== undefined) tutWant = (tu === 'yes');
       else if (g !== undefined) stageIdx = +g;
       else gameMode = m;
