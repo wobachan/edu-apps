@@ -289,6 +289,12 @@ h1{
     display: none;
 }
 
+/* カードの名前（動画は h3、アプリは h4。大きさは同じ） */
+.card h3, .card h4{
+    font-size:1.5em;
+    margin:.83em 0;
+}
+
 @media (max-width: 768px) {
 
     /* タイトルを2行に */
@@ -326,7 +332,7 @@ h1{
     }
 
     /* カードタイトル */
-    .card h2 {
+    .card h3, .card h4 {
         font-size: 1.3rem;
     }
 
@@ -540,11 +546,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             <!-- ごうぴい -->
             <a class="card" data-kyoka="算数" data-nen="1" data-new="2026-06-23" href="gopijupi/">
 
-                <img src="gopijupi.png" class="game-image">
+                <img src="gopijupi.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　１<ruby>年<rt>ねん</rt></ruby>　かず　いくつといくつ</div>
 
-                <h2>はしれ！<span style="display:inline-block">ごうぴい＆</span><span style="display:inline-block">じゅうぴい</span></h2>
+                <h4>はしれ！<span style="display:inline-block">ごうぴい＆</span><span style="display:inline-block">じゅうぴい</span></h4>
 
                 <p>5はいくつといくつ？あといくつで10？を<ruby>楽<rt>たの</rt></ruby>しく！</p>
 
@@ -554,11 +560,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             <!-- かずつなぎ -->
             <a class="card" data-kyoka="算数" data-nen="1" data-new="2026-06-23" href="kazutsunagi/">
 
-                <img src="kazutsunagi.png" class="game-image">
+                <img src="kazutsunagi.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　１<ruby>年<rt>ねん</rt></ruby>　かず　いくつといくつ・たしざん</div>
 
-                <h2>かずつなぎ</h2>
+                <h4>かずつなぎ</h4>
 
                 <p>つないで　けして　<ruby>数<rt>かず</rt></ruby>パズル。いくつと　いくつ、たしざんの　<ruby>新<rt>しん</rt></ruby>タイプの　<ruby>遊<rt>あそ</rt></ruby>び！</p>
 
@@ -569,11 +575,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
              <!-- まじんの　いびき -->
             <a class="card" data-kyoka="算数" data-nen="1" data-new="2026-08-18" href="ibiki/">
 
-                <img src="ibiki.png" class="game-image">
+                <img src="ibiki.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　１<ruby>年<rt>ねん</rt></ruby>　かず　いくつといくつ・たしざん</div>
 
-                <h2>まじんの　いびき</h2>
+                <h4>まじんの　いびき</h4>
 
                 <p>くずれる～！<ruby>石<rt>いし</rt></ruby>をすばやく<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせて<ruby>脱出<rt>だっしゅつ</rt></ruby>だ！</p>
 
@@ -584,11 +590,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             <!-- ぴったんこボックス -->
             <a class="card" data-kyoka="算数" data-nen="1" data-new="2026-11-02" href="pittanko-box/">
 
-                <img src="pittanko-box.png" class="game-image">
+                <img src="pittanko-box.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　１<ruby>年<rt>ねん</rt></ruby>　かず　いくつといくつ・たしざん</div>
 
-                <h2>ぴったんこボックス</h2>
+                <h4>ぴったんこボックス</h4>
 
                 <p>はこに　ブロックを　ぴったり　いれたら　きえるよ！（<ruby>奇数<rt>きすう</rt></ruby>・<ruby>偶数<rt>ぐうすう</rt></ruby>とそのたし<ruby>算<rt>ざん</rt></ruby>の<ruby>素地<rt>そじ</rt></ruby>）</p>
 
@@ -597,11 +603,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             <!-- ぐらぐらバナナ -->
             <a class="card" data-kyoka="算数" data-nen="1" data-new="2026-06-24" href="guragura-banana/">
 
-                <img src="guragura-banana.png" class="game-image">
+                <img src="guragura-banana.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　１<ruby>年<rt>ねん</rt></ruby>　かず　いくつといくつ</div>
 
-                <h2>ぐらぐらバナナ</h2>
+                <h4>ぐらぐらバナナ</h4>
 
                 <p><ruby>半分<rt>はんぶん</rt></ruby>にわけて　バランスとれるかな</p>
 
@@ -610,11 +616,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
        <!-- くりあがりせんたい　１０つくるンジャー -->
             <a class="card" data-kyoka="算数" data-nen="1" data-new="2026-07-05" href="kuriagarisentai/">
 
-                <img src="kuriagarisentai.png" class="game-image">
+                <img src="kuriagarisentai.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　１<ruby>年<rt>ねん</rt></ruby>　かず　たしざん（２）</div>
 
-                <h2>くりあがりせんたい<br><span style="white-space:nowrap">10つくるンジャー</span></h2>
+                <h4>くりあがりせんたい<br><span style="white-space:nowrap">10つくるンジャー</span></h4>
 
                 <p>１０のまとまりを つくって、<span style="display:inline-block">モンスターを やっつけよう！</span></p>
 
@@ -624,11 +630,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- ししおどし時計 -->
             <a class="card" data-kyoka="算数" data-nen="1 2 3" data-new="2026-12-26" href="shishiodoshi-tokei/">
 
-                <img src="shishiodoshi-tokei.png" class="game-image">
+                <img src="shishiodoshi-tokei.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　１〜３<ruby>年<rt>ねん</rt></ruby>　<ruby>時計<rt>とけい</rt></ruby>・<ruby>時間<rt>じかん</rt></ruby></div>
 
-                <h2>ししおどし<ruby>時計<rt>どけい</rt></ruby></h2>
+                <h4>ししおどし<ruby>時計<rt>どけい</rt></ruby></h4>
 
                 <p><ruby>秒<rt>びょう</rt></ruby>・<ruby>分<rt>ふん</rt></ruby>・<ruby>時間<rt>じかん</rt></ruby>の　しくみを　<ruby>見<rt>み</rt></ruby>てみよう。カコーン。チャプン。<ruby>心<rt>こころ</rt></ruby><ruby>安<rt>やす</rt></ruby>らぐ　BGMにも　おすすめ。タイマーにもなる！</p>
 
@@ -637,11 +643,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- 九九チョコ -->
             <a class="card" data-kyoka="算数" data-nen="2" data-new="2026-08-10" href="kuku-choco/">
 
-                <img src="kuku-choco.png" class="game-image">
+                <img src="kuku-choco.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　２<ruby>年<rt>ねん</rt></ruby>　かけ<ruby>算<rt>ざん</rt></ruby></div>
 
-                <h2><ruby>九九<rt>くく</rt></ruby>チョコ<span style="display:inline-block">～あまくて にがい</span> <span style="display:inline-block">じんとりバトル～</span></h2>
+                <h4><ruby>九九<rt>くく</rt></ruby>チョコ<span style="display:inline-block">～あまくて にがい</span> <span style="display:inline-block">じんとりバトル～</span></h4>
 
                 <p><ruby>自信作<rt>じしんさく</rt></ruby>できました。いたチョコをおく！あいてのチョコをとかす！</p>
 
@@ -651,11 +657,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- 穴 -->
             <a class="card" data-kyoka="算数" data-nen="3" data-new="2026-10-13" href="ana/">
 
-                <img src="ana.png" class="game-image">
+                <img src="ana.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　３<ruby>年<rt>ねん</rt></ruby>　わり<ruby>算<rt>ざん</rt></ruby>・かけ<ruby>算<rt>ざん</rt></ruby></div>
 
-                <h2><ruby>穴<rt>あな</rt></ruby>（あな）</h2>
+                <h4><ruby>穴<rt>あな</rt></ruby>（あな）</h4>
 
                 <p>あなが　あくぞー！みんなを　<ruby>島<rt>しま</rt></ruby>へ　にがして　なかよく　<ruby>分<rt>わ</rt></ruby>けよう</p>
 
@@ -663,11 +669,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
             <a class="card" data-kyoka="算数" data-nen="3" data-new="2026-11-02" href="zutsuwake-nouen/">
 
-                <img src="zutsuwake-nouen.png" class="game-image">
+                <img src="zutsuwake-nouen.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　３<ruby>年<rt>ねん</rt></ruby>　わり<ruby>算<rt>ざん</rt></ruby></div>
 
-                <h2>ずつ<ruby>分<rt>わ</rt></ruby>け<ruby>農園<rt>のうえん</rt></ruby>　<ruby>直売店<rt>ちょくばいてん</rt></ruby></h2>
+                <h4>ずつ<ruby>分<rt>わ</rt></ruby>け<ruby>農園<rt>のうえん</rt></ruby>　<ruby>直売店<rt>ちょくばいてん</rt></ruby></h4>
 
                 <p><span style="display:inline-block">ここは、あなたの<ruby>農場<rt>のうじょう</rt></ruby>です。</span><span style="display:inline-block"><ruby>何<rt>なに</rt></ruby>を <ruby>育<rt>そだ</rt></ruby>てる？</span> <span style="display:inline-block"><ruby>何<rt>なに</rt></ruby>を <ruby>出荷<rt>しゅっか</rt></ruby>する？</span></p>
 
@@ -677,11 +683,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- 倍数・約数おたすけ表 -->
             <a class="card" data-kyoka="算数" data-nen="5" data-new="2026-12-06" href="baisu-otasuke/">
 
-                <img src="baisu-otasuke.png" class="game-image">
+                <img src="baisu-otasuke.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　５<ruby>年<rt>ねん</rt></ruby>　<ruby>倍数<rt>ばいすう</rt></ruby>・<ruby>約数<rt>やくすう</rt></ruby></div>
 
-                <h2><ruby>倍数<rt>ばいすう</rt></ruby>・<ruby>約数<rt>やくすう</rt></ruby>おたすけ<ruby>表<rt>ひょう</rt></ruby></h2>
+                <h4><ruby>倍数<rt>ばいすう</rt></ruby>・<ruby>約数<rt>やくすう</rt></ruby>おたすけ<ruby>表<rt>ひょう</rt></ruby></h4>
 
                 <p>１〜１００の<ruby>表<rt>ひょう</rt></ruby>に　△□○◇の　<ruby>印<rt>しるし</rt></ruby>。<ruby>光<rt>ひか</rt></ruby>らせて　<ruby>公倍数<rt>こうばいすう</rt></ruby>・<ruby>公約数<rt>こうやくすう</rt></ruby>を　<ruby>見<rt>み</rt></ruby>つけよう</p>
 
@@ -691,11 +697,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- 算数おかし屋　分数堂 -->
             <a class="card" data-kyoka="算数" data-nen="3 4 5" data-new="2026-10-13" href="bunsudo/">
 
-                <img src="bunsudo.png" class="game-image">
+                <img src="bunsudo.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　３〜５<ruby>年<rt>ねん</rt></ruby>　<ruby>分数<rt>ぶんすう</rt></ruby>・<ruby>約分<rt>やくぶん</rt></ruby></div>
 
-                <h2><ruby>算数<rt>さんすう</rt></ruby>おかし<ruby>屋<rt>や</rt></ruby>　<ruby>分数堂<rt>ぶんすうどう</rt></ruby></h2>
+                <h4><ruby>算数<rt>さんすう</rt></ruby>おかし<ruby>屋<rt>や</rt></ruby>　<ruby>分数堂<rt>ぶんすうどう</rt></ruby></h4>
 
                 <p>のれんを　くぐって　おかし<ruby>屋<rt>や</rt></ruby>へ！<ruby>大<rt>おお</rt></ruby>きいのは　どっち？　<ruby>正解<rt>せいかい</rt></ruby>したら　ケーキを　<ruby>食<rt>た</rt></ruby>べられるよ</p>
 
@@ -705,11 +711,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- 分数メーカー -->
             <a class="card" data-kyoka="算数" data-nen="3 4 5 6" data-new="2026-10-14" href="bunsu-maker/">
 
-                <img src="bunsu-maker.png" class="game-image">
+                <img src="bunsu-maker.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　３〜６<ruby>年<rt>ねん</rt></ruby>　<ruby>分数<rt>ぶんすう</rt></ruby>・<ruby>通分<rt>つうぶん</rt></ruby></div>
 
-                <h2><ruby>分数<rt>ぶんすう</rt></ruby>メーカー</h2>
+                <h4><ruby>分数<rt>ぶんすう</rt></ruby>メーカー</h4>
 
                 <p><ruby>分数<rt>ぶんすう</rt></ruby>を　テープ<ruby>図<rt>ず</rt></ruby>や　<ruby>数直線<rt>すうちょくせん</rt></ruby>で　ならべて　くらべよう。<ruby>通分<rt>つうぶん</rt></ruby>も　ボタン１つ</p>
 
@@ -717,11 +723,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
             <a class="card" data-kyoka="算数" data-nen="6" data-new="2026-10-15" href="hi-maker/">
 
-                <img src="hi-maker.png" class="game-image">
+                <img src="hi-maker.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　６<ruby>年<rt>ねん</rt></ruby>　<ruby>等<rt>ひと</rt></ruby>しい<ruby>比<rt>ひ</rt></ruby></div>
 
-                <h2><ruby>等<rt>ひと</rt></ruby>しい<ruby>比<rt>ひ</rt></ruby>メーカー</h2>
+                <h4><ruby>等<rt>ひと</rt></ruby>しい<ruby>比<rt>ひ</rt></ruby>メーカー</h4>
 
                 <p><ruby>比<rt>ひ</rt></ruby>を　テープ<ruby>図<rt>ず</rt></ruby>で　あらわそう。<ruby>大<rt>おお</rt></ruby>きい<ruby>数<rt>かず</rt></ruby>にしても　<ruby>簡単<rt>かんたん</rt></ruby>にしても　<ruby>比<rt>ひ</rt></ruby>は　<ruby>同<rt>おな</rt></ruby>じ</p>
 
@@ -729,11 +735,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
             <a class="card" data-kyoka="算数" data-nen="2 3 4 5" data-new="2026-11-02" href="toubun-toaster/">
 
-                <img src="toubun-toaster.png" class="game-image">
+                <img src="toubun-toaster.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　２〜５<ruby>年<rt>ねん</rt></ruby>　<ruby>分数<rt>ぶんすう</rt></ruby></div>
 
-                <h2><ruby>等分<rt>とうぶん</rt></ruby>トースター</h2>
+                <h4><ruby>等分<rt>とうぶん</rt></ruby>トースター</h4>
 
                 <p>パンや　ピザを　<ruby>同<rt>おな</rt></ruby>じ<ruby>大<rt>おお</rt></ruby>きさに　<ruby>切<rt>き</rt></ruby>って　<ruby>焼<rt>や</rt></ruby>こう。ちゅうもん・よみとり・じぶんで<ruby>切<rt>き</rt></ruby>る</p>
 
@@ -742,11 +748,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- 巨大福笑い -->
             <a class="card" data-kyoka="算数" data-nen="3 4 5" data-new="2026-12-18" href="kyodai-fukuwarai/">
 
-                <img src="kyodai-fukuwarai.png" class="game-image">
+                <img src="kyodai-fukuwarai.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　３〜５<ruby>年<rt>ねん</rt></ruby>　<ruby>分数<rt>ぶんすう</rt></ruby>・<ruby>小数<rt>しょうすう</rt></ruby>・<ruby>長<rt>なが</rt></ruby>さ</div>
 
-                <h2><ruby>巨大<rt>きょだい</rt></ruby><ruby>福笑<rt>ふくわら</rt></ruby>い</h2>
+                <h4><ruby>巨大<rt>きょだい</rt></ruby><ruby>福笑<rt>ふくわら</rt></ruby>い</h4>
 
                 <p><ruby>分数<rt>ぶんすう</rt></ruby>、<ruby>小数<rt>しょうすう</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさ、<ruby>長<rt>なが</rt></ruby>さの<ruby>単位<rt>たんい</rt></ruby><ruby>換算<rt>かんさん</rt></ruby>などを<ruby>楽<rt>たの</rt></ruby>しく<ruby>学<rt>まな</rt></ruby>ぼう</p>
 
@@ -755,11 +761,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- 三角パズル　タイムアタック -->
             <a class="card" data-kyoka="算数" data-nen="1 2 3 4 5" data-new="2026-12-06" href="sankaku-puzzle/">
 
-                <img src="sankaku-puzzle.png" class="game-image">
+                <img src="sankaku-puzzle.png" class="game-image" alt="">
 
                 <div class="tag">さんすう　１〜５<ruby>年<rt>ねん</rt></ruby>　<ruby>図形<rt>ずけい</rt></ruby></div>
 
-                <h2><ruby>三角<rt>さんかく</rt></ruby>パズル　<span style="display:inline-block">タイムアタック</span></h2>
+                <h4><ruby>三角<rt>さんかく</rt></ruby>パズル　<span style="display:inline-block">タイムアタック</span></h4>
 
                 <p><ruby>三角<rt>さんかく</rt></ruby>の　<ruby>板<rt>いた</rt></ruby>を　<ruby>回<rt>まわ</rt></ruby>して　うら<ruby>返<rt>がえ</rt></ruby>して、かげ<ruby>絵<rt>え</rt></ruby>に　ぴったり　はめよう。タングラムも　あるよ</p>
 
@@ -783,11 +789,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
          <!-- マジマジ！ローマ字マシーン -->
             <a class="card" data-kyoka="国語" data-nen="3 4 5 6" data-new="2026-07-27" href="majimaji/">
 
-                <img src="majimaji.png" class="game-image">
+                <img src="majimaji.png" class="game-image" alt="">
 
                 <div class="tag"><ruby>国語<rt>こくご</rt></ruby>　ローマ<ruby>字<rt>じ</rt></ruby></div>
 
-                <h2>マジマジ！<span style="display:inline-block">ローマ<ruby>字<rt>じ</rt></ruby>マシーン</span></h2>
+                <h4>マジマジ！<span style="display:inline-block">ローマ<ruby>字<rt>じ</rt></ruby>マシーン</span></h4>
 
                 <p><ruby>令和<rt>れいわ</rt></ruby>７<ruby>年<rt>ねん</rt></ruby><ruby>新<rt>あたら</rt></ruby>しいローマ<ruby>字<rt>じ</rt></ruby>のつづり<ruby>方<rt>かた</rt></ruby>ルール<ruby>対応<rt>たいおう</rt></ruby></p>
 
@@ -797,11 +803,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
          <!-- シャボンdeヘボン式（に近い新ルール） -->
             <a class="card" data-kyoka="国語 英語" data-nen="4 5 6" data-new="2026-07-27" href="shabon/">
 
-                <img src="shabon.png" class="game-image">
+                <img src="shabon.png" class="game-image" alt="">
 
                 <div class="tag"><ruby>国語<rt>こくご</rt></ruby>・<ruby>英語<rt>えいご</rt></ruby>　ローマ<ruby>字<rt>じ</rt></ruby></div>
 
-                <h2>シャボンdeヘボン<ruby>式<rt>しき</rt></ruby><span style="display:inline-block">（に<ruby>近<rt>ちか</rt></ruby>い<ruby>新<rt>しん</rt></ruby>ルール）</span></h2>
+                <h4>シャボンdeヘボン<ruby>式<rt>しき</rt></ruby><span style="display:inline-block">（に<ruby>近<rt>ちか</rt></ruby>い<ruby>新<rt>しん</rt></ruby>ルール）</span></h4>
 
                 <p><ruby>令和<rt>れいわ</rt></ruby>７<ruby>年<rt>ねん</rt></ruby>、どう<ruby>変<rt>か</rt></ruby>わった？に<ruby>特化<rt>とっか</rt></ruby>。<ruby>令和<rt>れいわ</rt></ruby>８<ruby>年<rt>ねん</rt></ruby>の<ruby>小<rt>しょう</rt></ruby>４<ruby>以上<rt>いじょう</rt></ruby>の<ruby>方<rt>かた</rt></ruby>へ。<ruby>大人<rt>おとな</rt></ruby>もぜひ！</p>
 
@@ -813,11 +819,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             <!-- アルファベットゲット -->
             <a class="card" data-kyoka="英語" data-nen="3 4 5 6" data-new="2026-06-25" href="alphabet-get/">
 
-                <img src="alphabet-get.png" class="game-image">
+                <img src="alphabet-get.png" class="game-image" alt="">
 
                 <div class="tag"><ruby>英語<rt>えいご</rt></ruby>　アルファベット</div>
 
-                <h2>アルファベットゲット！</h2>
+                <h4>アルファベットゲット！</h4>
 
                 <p><ruby>大文字<rt>おおもじ</rt></ruby>・<ruby>小文字<rt>こもじ</rt></ruby>を<ruby>対応<rt>たいおう</rt></ruby>させる　どのアイテムでゲットする？</p>
 
@@ -828,11 +834,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
        <!-- 都道府県とり合戦 -->
             <a class="card" data-kyoka="社会" data-nen="4" data-new="2026-12-25" href="ken-tori/">
 
-                <img src="ken-tori.png" class="game-image">
+                <img src="ken-tori.png" class="game-image" alt="">
 
                 <div class="tag"><ruby>社会<rt>しゃかい</rt></ruby>　４<ruby>年<rt>ねん</rt></ruby>　<ruby>都道府県<rt>とどうふけん</rt></ruby></div>
 
-                <h2><ruby>都<rt>と</rt></ruby><ruby>道<rt>どう</rt></ruby><ruby>府<rt>ふ</rt></ruby><ruby>県<rt>けん</rt></ruby>とり<ruby>合<rt>がっ</rt></ruby><ruby>戦<rt>せん</rt></ruby></h2>
+                <h4><ruby>都<rt>と</rt></ruby><ruby>道<rt>どう</rt></ruby><ruby>府<rt>ふ</rt></ruby><ruby>県<rt>けん</rt></ruby>とり<ruby>合<rt>がっ</rt></ruby><ruby>戦<rt>せん</rt></ruby></h4>
 
                 <p><ruby>名産<rt>めいさん</rt></ruby>や<ruby>名所<rt>めいしょ</rt></ruby>をヒントに、<ruby>地図<rt>ちず</rt></ruby>の<ruby>都道府県<rt>とどうふけん</rt></ruby>をとりあおう。ふたりでも、コンピューターとでも</p>
 
@@ -842,11 +848,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
        <!-- テディベア敬語 -->
             <a class="card" data-kyoka="国語" data-nen="5 6" data-new="2026-07-09" href="keigo/">
 
-                <img src="keigo.png" class="game-image">
+                <img src="keigo.png" class="game-image" alt="">
 
                 <div class="tag"><ruby>国語<rt>こくご</rt></ruby>　５・６<ruby>年生<rt>ねんせい</rt></ruby>　<ruby>敬語<rt>けいご</rt></ruby>（けいご）</div>
 
-                <h2>テディベア<ruby>敬語<rt>けいご</rt></ruby></h2>
+                <h4>テディベア<ruby>敬語<rt>けいご</rt></ruby></h4>
 
                 <p>ツリーハウスを<ruby>作<rt>つく</rt></ruby>りながら<ruby>敬語<rt>けいご</rt></ruby>を<ruby>学<rt>まな</rt></ruby>ぼう</p>
 
@@ -884,11 +890,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             <!-- わだおばチャンネル -->
             <a class="card" data-kyoka="算数" data-nen="2" data-new="2026-06-25" data-yt-video="0VxxwyWTiEw" data-yt-list="PL4DKHW_cU6KQdtpfWBi1Fe5RYgfN-RuWf" href="https://www.youtube.com/watch?v=0VxxwyWTiEw&list=PL4DKHW_cU6KQdtpfWBi1Fe5RYgfN-RuWf">
 
-                <img src="wadaobachannel-kuku.png" class="game-image">
+                <img src="wadaobachannel-kuku.png" class="game-image" alt="">
 
                 <div class="tag"><ruby>算数<rt>さんすう</rt></ruby></div>
 
-                <h2><ruby>九九<rt>くく</rt></ruby>の<ruby>歌<rt>うた</rt></ruby>　<span style="display:inline-block">オリジナルソング</span></h2>
+                <h3><ruby>九九<rt>くく</rt></ruby>の<ruby>歌<rt>うた</rt></ruby>　<span style="display:inline-block">オリジナルソング</span></h3>
 
                 <p>「こんなのほしかった！」を　じつげん</p>
 
@@ -897,11 +903,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
         <a class="card" data-kyoka="社会" data-nen="4" data-new="2026-06-25" data-yt-video="BytqmBZXdwQ" data-yt-list="PL4DKHW_cU6KSw-GqNVTtFfr32trN27Rs2" href="https://www.youtube.com/watch?v=BytqmBZXdwQ&list=PL4DKHW_cU6KSw-GqNVTtFfr32trN27Rs2">
 
-                <img src="wadaobachannel-todo.png" class="game-image">
+                <img src="wadaobachannel-todo.png" class="game-image" alt="">
 
                 <div class="tag"><ruby>社会<rt>しゃかい</rt></ruby></div>
 
-                <h2><ruby>都道府県<rt>とどうふけん</rt></ruby>の<ruby>歌<rt>うた</rt></ruby></h2>
+                <h3><ruby>都道府県<rt>とどうふけん</rt></ruby>の<ruby>歌<rt>うた</rt></ruby></h3>
 
                 <p><ruby>地方<rt>ちほう</rt></ruby>ごとに　<ruby>個性的<rt>こせいてき</rt></ruby>な<ruby>曲<rt>きょく</rt></ruby>たち</p>
 
@@ -911,11 +917,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
         <a class="card" data-kyoka="社会" data-nen="6" data-new="2026-06-25" data-yt-video="Bfy_dgdhtSM" data-yt-list="PLdt1jAA5562k" href="https://www.youtube.com/watch?v=Bfy_dgdhtSM&list=PLdt1jAA5562k">
 
-                <img src="wadaobachannel-rekishi.png" class="game-image">
+                <img src="wadaobachannel-rekishi.png" class="game-image" alt="">
 
                 <div class="tag"><ruby>社会<rt>しゃかい</rt></ruby></div>
 
-                <h2><ruby>歴史<rt>れきし</rt></ruby><ruby>時代<rt>じだい</rt></ruby><ruby>覚<rt>おぼ</rt></ruby>え<ruby>歌<rt>うた</rt></ruby></h2>
+                <h3><ruby>歴史<rt>れきし</rt></ruby><ruby>時代<rt>じだい</rt></ruby><ruby>覚<rt>おぼ</rt></ruby>え<ruby>歌<rt>うた</rt></ruby></h3>
 
                 <p><ruby>縄文<rt>じょうもん</rt></ruby>～<ruby>弥生<rt>やよい</rt></ruby>～<ruby>古墳<rt>こふん</rt></ruby>…　テクノ<ruby>調<rt>ちょう</rt></ruby>！</p>
 
@@ -924,11 +930,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
         <a class="card" data-kyoka="社会" data-nen="6" data-new="2026-12-03" data-yt-video="N3IN0JPV_5k" href="https://www.youtube.com/shorts/N3IN0JPV_5k">
 
-                <div class="sq-thumb"><i style="background-image:url('https://i.ytimg.com/vi/N3IN0JPV_5k/mqdefault.jpg')"></i><span><img src="https://i.ytimg.com/vi/N3IN0JPV_5k/mqdefault.jpg" alt="歴史人物覚え歌（１）の動画"></span></div>
+                <div class="sq-thumb"><i style="background-image:url('https://i.ytimg.com/vi/N3IN0JPV_5k/mqdefault.jpg')"></i><span><img src="https://i.ytimg.com/vi/N3IN0JPV_5k/mqdefault.jpg" alt=""></span></div>
 
                 <div class="tag"><ruby>社会<rt>しゃかい</rt></ruby></div>
 
-                <h2><span style="display:inline-block"><ruby>歴史<rt>れきし</rt></ruby><ruby>人物<rt>じんぶつ</rt></ruby></span><span style="display:inline-block"><ruby>覚<rt>おぼ</rt></ruby>え<ruby>歌<rt>うた</rt></ruby>（１）</span><span style="display:inline-block"><ruby>縄文<rt>じょうもん</rt></ruby>～<ruby>平安<rt>へいあん</rt></ruby></span></h2>
+                <h3><span style="display:inline-block"><ruby>歴史<rt>れきし</rt></ruby><ruby>人物<rt>じんぶつ</rt></ruby></span><span style="display:inline-block"><ruby>覚<rt>おぼ</rt></ruby>え<ruby>歌<rt>うた</rt></ruby>（１）</span><span style="display:inline-block"><ruby>縄文<rt>じょうもん</rt></ruby>～<ruby>平安<rt>へいあん</rt></ruby></span></h3>
 
                 <p>「むらからくにへ　<ruby>都<rt>みやこ</rt></ruby>は<ruby>京<rt>きょう</rt></ruby>へ」</p>
 
@@ -937,11 +943,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
         <a class="card" data-kyoka="社会" data-nen="6" data-new="2026-12-18" data-yt-video="susHwyY0WUQ" href="https://www.youtube.com/shorts/susHwyY0WUQ">
 
-                <img src="https://i.ytimg.com/vi/susHwyY0WUQ/mqdefault.jpg" class="game-image" alt="歴史人物覚え歌（２）の動画">
+                <img src="https://i.ytimg.com/vi/susHwyY0WUQ/mqdefault.jpg" class="game-image" alt="">
 
                 <div class="tag"><ruby>社会<rt>しゃかい</rt></ruby></div>
 
-                <h2><span style="display:inline-block"><ruby>歴史<rt>れきし</rt></ruby><ruby>人物<rt>じんぶつ</rt></ruby></span><span style="display:inline-block"><ruby>覚<rt>おぼ</rt></ruby>え<ruby>歌<rt>うた</rt></ruby>（２）</span><span style="display:inline-block"><ruby>平安<rt>へいあん</rt></ruby><ruby>後期<rt>こうき</rt></ruby>～</span></h2>
+                <h3><span style="display:inline-block"><ruby>歴史<rt>れきし</rt></ruby><ruby>人物<rt>じんぶつ</rt></ruby></span><span style="display:inline-block"><ruby>覚<rt>おぼ</rt></ruby>え<ruby>歌<rt>うた</rt></ruby>（２）</span><span style="display:inline-block"><ruby>平安<rt>へいあん</rt></ruby><ruby>後期<rt>こうき</rt></ruby>～</span></h3>
 
                 <p>「<ruby>天下<rt>てんか</rt></ruby>ノンストップ」（<ruby>武士<rt>ぶし</rt></ruby>の<ruby>世<rt>よ</rt></ruby>の<ruby>中<rt>なか</rt></ruby>）</p>
 
@@ -950,11 +956,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
         <a class="card" data-kyoka="社会" data-nen="6" data-new="2026-12-25" data-yt-video="bRtl4URAjKU" href="https://www.youtube.com/shorts/bRtl4URAjKU">
 
-                <div class="sq-thumb"><i style="background-image:url('https://i.ytimg.com/vi/bRtl4URAjKU/mqdefault.jpg')"></i><span><img src="https://i.ytimg.com/vi/bRtl4URAjKU/mqdefault.jpg" alt="歴史人物覚え歌（３）の動画"></span></div>
+                <div class="sq-thumb"><i style="background-image:url('https://i.ytimg.com/vi/bRtl4URAjKU/mqdefault.jpg')"></i><span><img src="https://i.ytimg.com/vi/bRtl4URAjKU/mqdefault.jpg" alt=""></span></div>
 
                 <div class="tag"><ruby>社会<rt>しゃかい</rt></ruby></div>
 
-                <h2><span style="display:inline-block"><ruby>歴史<rt>れきし</rt></ruby><ruby>人物<rt>じんぶつ</rt></ruby></span><span style="display:inline-block"><ruby>覚<rt>おぼ</rt></ruby>え<ruby>歌<rt>うた</rt></ruby>（３）</span><span style="display:inline-block"><ruby>江戸<rt>えど</rt></ruby><ruby>時代<rt>じだい</rt></ruby></span></h2>
+                <h3><span style="display:inline-block"><ruby>歴史<rt>れきし</rt></ruby><ruby>人物<rt>じんぶつ</rt></ruby></span><span style="display:inline-block"><ruby>覚<rt>おぼ</rt></ruby>え<ruby>歌<rt>うた</rt></ruby>（３）</span><span style="display:inline-block"><ruby>江戸<rt>えど</rt></ruby><ruby>時代<rt>じだい</rt></ruby></span></h3>
 
                 <p>「<ruby>江戸<rt>えど</rt></ruby>の<ruby>町<rt>まち</rt></ruby>に<ruby>花<rt>はな</rt></ruby>がさく」</p>
 
@@ -963,11 +969,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
         <a class="card" data-kyoka="英語" data-nen="5 6" data-new="2026-12-03" data-yt-list="PLNOLNwGeu8Dk" href="https://www.youtube.com/playlist?list=PLNOLNwGeu8Dk">
 
-                <div class="sq-thumb"><i style="background-image:url('https://i.ytimg.com/vi/n24g5uMK3Dc/mqdefault.jpg')"></i><span><img src="https://i.ytimg.com/vi/n24g5uMK3Dc/mqdefault.jpg" alt="5W1Hソングの動画"></span></div>
+                <div class="sq-thumb"><i style="background-image:url('https://i.ytimg.com/vi/n24g5uMK3Dc/mqdefault.jpg')"></i><span><img src="https://i.ytimg.com/vi/n24g5uMK3Dc/mqdefault.jpg" alt=""></span></div>
 
                 <div class="tag"><ruby>英語<rt>えいご</rt></ruby></div>
 
-                <h2><ruby>英語<rt>えいご</rt></ruby>の<ruby>歌<rt>うた</rt></ruby></h2>
+                <h3><ruby>英語<rt>えいご</rt></ruby>の<ruby>歌<rt>うた</rt></ruby></h3>
 
                 <p>「５W1Hソング」　これから<ruby>増<rt>ふ</rt></ruby>える<ruby>予定<rt>よてい</rt></ruby></p>
 
@@ -976,11 +982,11 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
         <a class="card" data-kyoka="国語" data-nen="2" data-new="2026-12-03" data-yt-list="PLKvA_eD_E5oI" href="https://www.youtube.com/playlist?list=PLKvA_eD_E5oI">
 
-                <div class="sq-thumb w43"><i style="background-image:url('https://i.ytimg.com/vi/ae-g1XE6-eQ/mqdefault.jpg')"></i><span><img src="https://i.ytimg.com/vi/ae-g1XE6-eQ/mqdefault.jpg" alt="２年生のかん字の歌の動画"></span></div>
+                <div class="sq-thumb w43"><i style="background-image:url('https://i.ytimg.com/vi/ae-g1XE6-eQ/mqdefault.jpg')"></i><span><img src="https://i.ytimg.com/vi/ae-g1XE6-eQ/mqdefault.jpg" alt=""></span></div>
 
                 <div class="tag"><ruby>国語<rt>こくご</rt></ruby></div>
 
-                <h2>２<ruby>年生<rt>ねんせい</rt></ruby>のかん<ruby>字<rt>じ</rt></ruby>の<ruby>歌<rt>うた</rt></ruby></h2>
+                <h3>２<ruby>年生<rt>ねんせい</rt></ruby>のかん<ruby>字<rt>じ</rt></ruby>の<ruby>歌<rt>うた</rt></ruby></h3>
 
                 <p>２<ruby>年生<rt>ねんせい</rt></ruby>で　ならう　かん<ruby>字<rt>じ</rt></ruby>を　<ruby>歌<rt>うた</rt></ruby>で　おぼえよう</p>
 
