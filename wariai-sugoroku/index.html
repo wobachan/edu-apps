@@ -1041,7 +1041,7 @@ function rituDai(t,k){
  const w=k/t,p=Math.round(w*100),y=Math.abs(w*100-p)<1e-9?'':rb('[約|やく]'),gc=(a,b)=>b?gc(b,a%b):a,g=gc(k,t),v=+(w*1000).toFixed(6),
   n=x=>String(+x.toFixed(4)),ww=x=>x?wari(x):'0<ruby>割<rt>わり</rt></ruby>',ju=Math.floor(p/10),ic=p%10;
  return {
-  shiki:{n:'式',a:warizan(t,k),x:[`<span class="im">${t}</span> ÷ <span class="ik">${k}</span>`,`<span class="im">${t}</span> − <span class="ik">${k}</span>`,`<span class="im">${t}</span> × <span class="ik">${k}</span>`],z:` ＝ <span class="iw">${Number.isInteger(v)?n(w):(Math.floor(w*1000)/1000).toFixed(3)+'…'}</span>`},
+  shiki:{n:'式',a:warizan(t,k),must:t>1?(t===k?`1 ÷ ${t}`:`<span class="im">${t}</span> ÷ <span class="ik">${k}</span>`):'',x:[`<span class="im">${t}</span> − <span class="ik">${k}</span>`,`<span class="im">${t}</span> × <span class="ik">${k}</span>`],z:` ＝ <span class="iw">${Number.isInteger(v)?n(w):(Math.floor(w*1000)/1000).toFixed(3)+'…'}</span>`},
   sho:{n:'小数',a:y+dec(p),x:[y+n(p/10),y+n(p/1000),y+dec(100-p)]},
   hya:{n:'[百分率|ひゃく.ぶん.りつ]',a:y+p+'%',x:[y+n(p/10)+'%',y+(100-p)+'%',y+n(p/100)+'%']},
   bu:{n:'[歩合|ぶ.あい]',a:y+ww(p),x:[ic&&ic!==ju&&p<100?y+ww(ic*10+ju):y+p+'<ruby>割<rt>わり</rt></ruby>',y+ww(100-p),y+n(p/100)+'<ruby>割<rt>わり</rt></ruby>']},
@@ -1055,7 +1055,7 @@ function rituQuiz(el,t,k,keys,done){
  const next=()=>{
   el.querySelectorAll('.sl').forEach(e=>e.classList.remove('ima'));
   if(!k||i>=keys.length){R.innerHTML='';el.classList.add('zen');if(done)done();return}
-  const d=D[keys[i]],s=el.querySelector(`[data-q="${keys[i]}"]`),c=[d.a,...shuffle([...new Set(d.x)].filter(x=>x!==d.a)).slice(0,2)];
+  const d=D[keys[i]],s=el.querySelector(`[data-q="${keys[i]}"]`),c=[d.a,...(d.must?[d.must]:[]),...shuffle([...new Set(d.x)].filter(x=>x!==d.a))].slice(0,3); // must＝必ず 入れる（式は 割る数と 割られる数が 逆の わり算）
   s.classList.add('ima');
   R.innerHTML=`<p>${rb(d.n+(keys[i]==='shiki'?'は どれ？':'で 表すと？'))}</p><div class="re">${shuffle(c.map((h,j)=>[h,j])).map(([h,j])=>`<button class="fk f-${keys[i]}" data-j="${j}">${FKATA[keys[i]]()}<span class="fj">${h}</span></button>`).join('')}</div>`;
   R.querySelectorAll('button').forEach(b=>b.onclick=()=>{
