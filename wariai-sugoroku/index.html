@@ -991,8 +991,8 @@ const ZEN=[ // id, 絵, 名前, 都道府県番号, 場所, せつめい, 出典
 ];
 const WAZA={svgElephant:'ゾウの 歯',svgLeaf:'植物の 葉',svgTonbo:'トンボの なかま',svgFish:'魚'}; // 標本での 名前（まとめて のせている ものだけ）
 const TAI={
- mine:{n:'[美祢|み.ね]市 調査[隊|たい]',d:'山口県[美祢|み.ね]市の [化石|か.せき]',L:MINE.flatMap((m,k)=>m.c.map(([f,n,t,q])=>({id:f.name,f,n:WAZA[f.name]||n,b:k===1?'[大嶺|おお.みね]':'[秋吉台|あき.よし.だい]',k:k===1?0:1,t,s:q.split(' ').map(a=>MSRC[a])})))},
- zen:{n:'全国 調査[隊|たい]',d:'[美祢|み.ね]市には 出てこない [化石|か.せき]',L:ZEN.map(([id,f,n,p,b,t,sn,su,lo,la,o])=>({id,f,n,b,t,p,s:[[sn,su]],lo,la,o}))}
+ mine:{n:'[美祢|み.ね] 調査チーム',d:'山口県[美祢|み.ね]市の [化石|か.せき]',L:MINE.flatMap((m,k)=>m.c.map(([f,n,t,q])=>({id:f.name,f,n:WAZA[f.name]||n,b:k===1?'[大嶺|おお.みね]':'[秋吉台|あき.よし.だい]',k:k===1?0:1,t,s:q.split(' ').map(a=>MSRC[a])})))},
+ zen:{n:'全国 調査チーム',d:'[美祢|み.ね]市には 出てこない [化石|か.せき]',L:ZEN.map(([id,f,n,p,b,t,sn,su,lo,la,o])=>({id,f,n,b,t,p,s:[[sn,su]],lo,la,o}))}
 };
 const PT=(lo,la)=>{const m=a=>Math.log(Math.tan(Math.PI/4+a*Math.PI/360))*180/Math.PI;return [(lo-128.3)*60,(m(45.75)-m(la))*60]};
 const TORETA=()=>new Set(String(LS.get('wariaiHyohon')||'').split(',').filter(Boolean));
@@ -1034,7 +1034,7 @@ function hyoKesu(ok){
  if(ok){try{localStorage.removeItem('wariaiHyohon')}catch(e){}const k=document.querySelector('.tab.on')===document.querySelectorAll('.tab')[1]?'zen':'mine';return hyohon(k)}
  document.getElementById('hkesu').innerHTML=`<span class="kq">${rb('本当に 消す？ 元に もどせないよ')}</span> <button class="kbtn red" onclick="hyoKesu(1)">${rb('消す')}</button> <button class="kbtn" onclick="hyohon()">やめる</button>`;
 }
-/* 正解率の クイズ（t問中 k問）：帯の図を 見て、式→小数→百分率→歩合→分数 を 1つずつ 3つから 選ぶ */
+/* 正解率の クイズ（t問中 k問）：帯の図を 見て、式→小数→分数→百分率→歩合 を 1つずつ 3つから 選ぶ */
 const bunsu=(a,b)=>`<span class="bun"><span>${a}</span><span>${b}</span></span>`;
 const warizan=(t,k)=>`<span class="ik">${k}</span> ÷ <span class="im">${t}</span>`;
 function rituDai(t,k){
@@ -1072,7 +1072,7 @@ const FKATA={
  sho:svgAmmonite,hya:svgNimai,bu:svgFern,bun:svgTonbo
 };
 const HIBI='<svg class="hibi" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M54 2L44 26L58 42L42 62L54 78L46 98M44 26L26 34M58 42L78 38M42 62L24 72" fill="none" stroke="#4a2d12" stroke-width="3.500" stroke-linejoin="round"/></svg>';
-const RKEYS=['shiki','sho','hya','bu','bun'];
+const RKEYS=['shiki','sho','bun','hya','bu'];
 function seikaiHTML(p){
  const t=p.tries,k=p.ok,w=k/t*100;
  return `<div class="skr" style="--c:${p.col}" data-t="${t}" data-k="${k}"><div class="skt">${p.icon} ${rb('[正解率|せい.かい.りつ]は？')}</div>
@@ -1114,7 +1114,7 @@ function setup(mode,opp){
  <h2>${rb(mode==='coop'?'[協力|きょう.りょく]（二人で）':opp==='cpu'?'[対戦|たい.せん]（コンピューターと）':'[対戦|たい.せん]（二人で）')}</h2>
  ${opp==='cpu'?`<div class="opt"><label>${rb('相手')}</label>${chip('cpu','easy','<span class="pi t1"><i class="kyo k1">🦕</i></span> のんびり')}${chip('cpu','smart','<span class="pi t1"><i class="kyo k1">🦕</i></span> かしこい')}</div>`:''}
  <div class="opt"><label>${rb('ステージ')}</label>${[1,2,3,4].map(k=>`<button class="chip stg${SET.stage===k?' on':''}" onclick="SET.stage=${k};${k===4?'SET.calc=true;':''}LS.set('wariaiStage',${k});setup('${mode}','${opp}')">${rb(`${STAGES[k].n}<small>${STAGES[k].d}</small>`)}</button>`).join('')}</div>
- <div class="opt"><label>${rb('調査[隊|たい]')}</label>${['mine','zen'].map(k=>`<button class="chip stg${SET.tai===k?' on':''}" onclick="SET.tai='${k}';LS.set('wariaiTai','${k}');setup('${mode}','${opp}')">${rb(`${TAI[k].n}<small>${TAI[k].d}</small>`)}</button>`).join('')}</div>
+ <div class="opt"><label>調査チーム</label>${['mine','zen'].map(k=>`<button class="chip stg${SET.tai===k?' on':''}" onclick="SET.tai='${k}';LS.set('wariaiTai','${k}');setup('${mode}','${opp}')">${rb(`${TAI[k].n}<small>${TAI[k].d}</small>`)}</button>`).join('')}</div>
  <div class="opt"><label>${rb('長さ')}</label>${chip('len',30,'短い（30マス）')}${chip('len',42,'長い（42マス）')}</div>
  <div class="opt"><label>${rb('点の 計算')}</label>${[[true,'✏️ 自分で 計算','何点か 考えて 答える'],[false,'👀 おまかせ','計算の [結果|けっ.か]を 見るだけ']].map(([v,n,d])=>`<button class="chip stg${SET.calc===v?' on':''}" onclick="SET.calc=${v};setup('${mode}','${opp}')">${rb(`${n}<small>${d}</small>`)}</button>`).join('')}</div>
  ${mode==='coop'?`<p class="note">${rb('二人の 合計点を できるだけ [増|ふ]やそう。')}${best?rb(`<br>これまでの [最高|さい.こう]：${best}点`):''}</p>`:''}
@@ -1733,7 +1733,7 @@ function ritsu(t,k){
   k?[1700,()=>{sfx.tap();add(`<div class="fig">${zuHTML({p,f:'%',mn:rb('[問題|もん.だい]の 数'),kn:rb('[正解|せい.かい]の 数'),mv:t,kv:k,toi:true,tan:'問'})}</div>`);animBars()}]:null,
   [k?2600:1300,()=>{sfx.tap();add(`<span class="ik">${k}</span> ÷ <span class="im">${t}</span> ＝ <span class="iw">${ws}</span>`,'shiki')}],
   [1500,()=>{sfx.roll();add(`<span class="q">${sq('□')}%</span>`,'r3').id='rq'}],
-  [1900,()=>{sfx.fan();document.getElementById('rq').innerHTML=`<span class="q">${sq('□')}%</span><span class="yaj">→</span><b class="pon">${ji?'':rb('[約|やく]')}${p}%！！</b>`;if(k)later(()=>{const e=add('<div class="ritk"></div>');rituQuiz(e.firstChild,t,k,['bu','bun'],()=>document.getElementById('owari').scrollIntoView({block:'end',behavior:'smooth'}));e.scrollIntoView({block:'end',behavior:'smooth'})},1500);const o=document.getElementById('owari');o.style.display='';o.scrollIntoView({block:'end',behavior:'smooth'})}]
+  [1900,()=>{sfx.fan();document.getElementById('rq').innerHTML=`<span class="q">${sq('□')}%</span><span class="yaj">→</span><b class="pon">${ji?'':rb('[約|やく]')}${p}%！！</b>`;if(k)later(()=>{const e=add('<div class="ritk"></div>');rituQuiz(e.firstChild,t,k,['bun','bu'],()=>document.getElementById('owari').scrollIntoView({block:'end',behavior:'smooth'}));e.scrollIntoView({block:'end',behavior:'smooth'})},1500);const o=document.getElementById('owari');o.style.display='';o.scrollIntoView({block:'end',behavior:'smooth'})}]
  ].filter(Boolean);
  let at=0;S.forEach(([d,f])=>{at+=d;later(f,at)});
 }
