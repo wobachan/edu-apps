@@ -55,8 +55,7 @@ button:focus-visible,.set input:focus-visible+span,#vol:focus-visible,#snd:focus
 .day,#ff{display:none}
 .deep .day{display:table-cell}.deep #ff{display:inline-grid}
 #peep{background:#20485a;border-color:#4d8199}#peep:hover{background:#2a5a70}
-.modes{position:absolute;z-index:2;left:31vw;top:clamp(8px,1.6vh,18px)}
-.modes label span{background:#26332ae6}
+.modes{flex:none;justify-content:center;padding:8px 16px;background:var(--ground)}   /* 絵の外に置く。重ねると、低い画面で秒の筒がかくれる */
 .dials,#cmp,.wall .sw,.wall #ff{display:none}
 .wall .dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.42fr);gap:clamp(8px,2.4vw,40px);grid-template-rows:auto auto auto;row-gap:0;justify-content:center;width:100%;max-width:1010px;margin:0 auto;padding:14px 16px 4px}
 .wall #cmp{display:inline-grid}#cmp[aria-pressed=true]{background:#e6e0c6;color:#1a241c;border-color:#e6e0c6}
@@ -102,10 +101,10 @@ figcaption>span,.pair>span{display:inline-block;padding:0 5px;white-space:nowrap
 @media (min-width:821px) and (min-aspect-ratio:11/10){
   .make .app{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) clamp(310px,28vw,350px);min-height:700px}
   .make .stage{grid-area:2/1}.make .maker{grid-area:1/2/3/3}.make .bar{grid-area:3/1/4/3}
-  .make .modes{position:static;grid-area:1/1;justify-content:center;padding:8px 16px}
+  .make .modes{grid-area:1/1}
 }
 @media (max-width:1050px),(max-aspect-ratio:11/10){
-  .modes{position:static;justify-content:center;padding:10px 16px 0;background:var(--ground)}
+  .modes{padding:10px 16px 0}
 }
 @media (max-width:820px),(max-aspect-ratio:11/10){
   .wall .app{min-height:100%}
