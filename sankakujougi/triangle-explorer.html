@@ -327,6 +327,31 @@ body{font-family:'Nunito',Arial,sans-serif;background:var(--forest);min-height:1
 .think-next-btn{background:linear-gradient(180deg,#a080d0,#6040a0);color:white;border:none;border-radius:14px;padding:10px 24px;font-size:clamp(13px,2vw,17px);font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 #3a2070;display:none;flex-shrink:0;}
 .think-next-btn:active{transform:translateY(3px);}
 
+/* ═══ スマホ（せまい画面）：図の下に 道具を ならべる ═══ */
+#puzzleCanvas,#comboCanvas,#thinkCanvas{max-width:100%;height:auto;}
+@media (max-width:640px){
+  .game-header{padding:5px 8px;gap:6px;}
+  .header-scroll{padding:3px 10px;}
+  .header-title{font-size:12px;white-space:nowrap;}
+  .back-btn{padding:5px 8px;font-size:12px;white-space:nowrap;}
+  .header-right{gap:4px;}
+  .score-gem{padding:3px 6px;white-space:nowrap;}
+  .rank-badge{padding:2px 6px;font-size:9px;white-space:nowrap;}
+  .rank-badge span{font-size:14px;}
+  .stage-canvas{padding:6px;overflow-y:auto;}
+  .pz-header,.combo-header,.think-header{padding:6px 10px;}
+  .pz-main,.combo-main,.think-main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;}
+  .pz-canvas-wrap{border-width:3px;}
+  .pz-tray{min-height:0;align-items:center;padding:6px;gap:2px;overflow:hidden;}
+  #trayCanvas{height:min(230px,30vh);width:auto;}
+  .combo-board-wrap{padding:6px;}
+  .combo-tray{flex:none;padding:8px;}
+  #comboTrayCanvas{display:none;}
+  .combo-tray .tray-label{display:none;}
+  .combo-tray .tray-hint{font-size:13px;}
+  .owl-box{flex:none;flex-direction:row;}
+}
+
 /* ═══ EFFECTS ═══ */
 .cel-msg{font-size:clamp(36px,7vw,72px);font-weight:900;color:var(--gold);text-shadow:4px 4px 0 var(--amber),0 0 40px rgba(245,200,66,.8);animation:bigpop .6s cubic-bezier(.17,.67,.58,1.5) forwards;opacity:0;pointer-events:none;}
 @keyframes bigpop{0%{opacity:0;transform:scale(.3) rotate(-10deg)}70%{opacity:1;transform:scale(1.1) rotate(3deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
@@ -422,8 +447,8 @@ body{font-family:'Nunito',Arial,sans-serif;background:var(--forest);min-height:1
             <line x1="46" y1="34" x2="40" y2="42"/><line x1="34" y1="60" x2="28" y2="68"/><line x1="22" y1="84" x2="16" y2="92"/>
           </g>
           <text x="20" y="96" font-family="Nunito,sans-serif" font-weight="900" font-size="9.5" fill="white" text-anchor="middle" opacity=".9">90°</text>
-          <text x="72" y="102" font-family="Nunito,sans-serif" font-weight="900" font-size="9.5" fill="white" text-anchor="middle" opacity=".9">30°</text>
-          <text x="14" y="24" font-family="Nunito,sans-serif" font-weight="900" font-size="9.5" fill="white" text-anchor="middle" opacity=".9">60°</text>
+          <text x="66" y="101" font-family="Nunito,sans-serif" font-weight="900" font-size="9.5" fill="white" text-anchor="middle" opacity=".9">60°</text>
+          <text x="20" y="41" font-family="Nunito,sans-serif" font-weight="900" font-size="9.5" fill="white" text-anchor="middle" opacity=".9">30°</text>
           <ellipse cx="28" cy="75" rx="6" ry="7" fill="white"/>
           <ellipse cx="40" cy="58" rx="6" ry="7" fill="white"/>
           <circle cx="29" cy="75" r="3" fill="#082060"/><circle cx="41" cy="58" r="3" fill="#082060"/>
@@ -515,7 +540,7 @@ body{font-family:'Nunito',Arial,sans-serif;background:var(--forest);min-height:1
           <div class="combo-tray">
             <div class="tray-label">🔺 つかえる かたち</div>
             <canvas id="comboTrayCanvas" width="160" height="160"></canvas>
-            <div class="tray-hint">ドラッグして　うごかそう！<br>右クリックで　回転！</div>
+            <div class="tray-hint">ドラッグで　うごく<br>タップ（クリック）で　まわる</div>
           </div>
           <div class="combo-hint-box">💡 角と角を　くっつけると　角度が　たされるよ！</div>
           <div class="progress-dots" id="comboDots"></div>
@@ -683,7 +708,7 @@ function goTitle(){
 // validCorner: which corner of the ruler to match ('90','45a','45b','30','60')
 
 const PZ_PUZZLES = [
-  { name:'直角二等辺三角形', emoji:'📐', holeAngle:45, holeX:60, holeY:240, holeDir:-Math.PI/2,
+  { name:'直角二等辺三角形', emoji:'📐', holeAngle:45, holeX:260, holeY:240, holeDir:Math.PI,
     valid:['45'], desc:'直角二等辺三角形の　45°の かどを　はめよう！',
     imagePath:'assets/isosceles.png', draw:drawIso },
   { name:'正方形', emoji:'🟦', holeAngle:90, holeX:55, holeY:55, holeDir:0,
@@ -692,31 +717,31 @@ const PZ_PUZZLES = [
   { name:'長方形', emoji:'▬', holeAngle:90, holeX:55, holeY:65, holeDir:0,
     valid:['45','30'], desc:'長方形の　かどの　90°を　はめよう！',
     imagePath:'assets/rectangle.png', draw:drawRectangle },
-  { name:'正三角形', emoji:'🔺', holeAngle:60, holeX:60, holeY:250, holeDir:-Math.PI*2/3,
+  { name:'正三角形', emoji:'🔺', holeAngle:60, holeX:40, holeY:255, holeDir:-Math.PI/3,
     valid:['30'], desc:'正三角形の　60°の かどを　はめよう！',
     imagePath:'assets/equilateral.png', draw:drawEquilateral },
-  { name:'犬の耳', emoji:'🐶', holeAngle:45, holeX:100, holeY:80, holeDir:-Math.PI/4,
+  { name:'犬の耳', emoji:'🐶', holeAngle:45, holeX:100, holeY:35, holeDir:Math.PI/4,
     valid:['45'], desc:'犬の　耳の　45°を　はめよう！',
     imagePath:'assets/dog.png', draw:drawDog },
-  { name:'猫の耳', emoji:'🐱', holeAngle:60, holeX:202, holeY:63, holeDir:Math.atan2(43,-25),
+  { name:'猫の耳', emoji:'🐱', holeAngle:60, holeX:202, holeY:63, holeDir:Math.PI/3,
     valid:['30'], desc:'ネコの　耳の　60°を　はめよう！',
     imagePath:'assets/cat.png', draw:drawCat },
-  { name:'怪獣の牙', emoji:'👾', holeAngle:30, holeX:155, holeY:210, holeDir:-Math.PI/2-Math.PI/12,
+  { name:'怪獣の牙', emoji:'👾', holeAngle:30, holeX:155, holeY:165, holeDir:-Math.PI/2-Math.PI/12,
     valid:['30'], desc:'かいじゅうの　きばの　30°を　はめよう！',
     imagePath:'assets/monster.png', draw:drawMonster },
-  { name:'ひよこのくちばし', emoji:'🐣', holeAngle:30, holeX:210, holeY:155, holeDir:0,
+  { name:'ひよこのくちばし', emoji:'🐣', holeAngle:30, holeX:254, holeY:118, holeDir:Math.PI-Math.PI/12,
     valid:['30'], desc:'ひよこの　くちばしの　30°を　はめよう！',
     imagePath:'assets/chick.png', draw:drawChick },
-  { name:'トリケラトプスの角', emoji:'🦕', holeAngle:60, holeX:62, holeY:148, holeDir:-Math.PI+Math.PI/6,
+  { name:'トリケラトプスの角', emoji:'🦕', holeAngle:60, holeX:30, holeY:100, holeDir:Math.PI/12,
     valid:['30'], desc:'トリケラトプスの　つのの　60°を　はめよう！',
     imagePath:'assets/triceratops.png', draw:drawTriceratops },
-  { name:'ステゴサウルスの突起', emoji:'🦴', holeAngle:60, holeX:165, holeY:130, holeDir:Math.PI/2-Math.PI/6,
+  { name:'ステゴサウルスの突起', emoji:'🦴', holeAngle:60, holeX:165, holeY:130, holeDir:Math.PI/3,
     valid:['30'], desc:'ステゴサウルスの　せなかの　60°を　はめよう！',
     imagePath:'assets/stego.png', draw:drawStego },
-  { name:'角刈り', emoji:'💈', holeAngle:90, holeX:100, holeY:110, holeDir:0,
+  { name:'角刈り', emoji:'💈', holeAngle:90, holeX:82, holeY:100, holeDir:0,
     valid:['45','30'], desc:'角刈りの　90°を　はめよう！',
     imagePath:'assets/crewcut.png', draw:drawCrewcut },
-  { name:'急な坂道', emoji:'⛰️', holeAngle:45, holeX:55, holeY:240, holeDir:-Math.PI/4,
+  { name:'急な坂道', emoji:'⛰️', holeAngle:45, holeX:70, holeY:240, holeDir:-Math.PI/4,
     valid:['45'], desc:'急な坂道の　45°を　はめよう！',
     imagePath:'assets/slope.png', draw:drawSlope },
   { name:'扇子の開き具合', emoji:'🪭', holeAngle:45, holeX:160, holeY:230, holeDir:-Math.PI/2-22.5*Math.PI/180,
@@ -725,13 +750,13 @@ const PZ_PUZZLES = [
   { name:'野球バットの傾き', emoji:'⚾', holeAngle:45, holeX:118, holeY:210, holeDir:-Math.PI/4,
     valid:['45'], desc:'バットの　45°の　かたむきを　はめよう！',
     imagePath:'assets/batter.png', draw:drawBatter },
-  { name:'ゴルフドライバーの角度', emoji:'⛳', holeAngle:30, holeX:80, holeY:220, holeDir:-Math.PI/2-Math.PI/6,
+  { name:'ゴルフドライバーの角度', emoji:'⛳', holeAngle:30, holeX:80, holeY:220, holeDir:-Math.PI/2,
     valid:['30'], desc:'ゴルフクラブの　30°を　はめよう！',
     imagePath:'assets/golfer.png', draw:drawGolfer },
-  { name:'上体起こしの膝', emoji:'🏃', holeAngle:90, holeX:200, holeY:240, holeDir:Math.PI/2,
+  { name:'上体起こしの膝', emoji:'🏃', holeAngle:90, holeX:200, holeY:240, holeDir:Math.PI,
     valid:['45','30'], desc:'ひざの　90°を　はめよう！',
     imagePath:'assets/situp.png', draw:drawSitup },
-  { name:'♯の斜め線の傾き', emoji:'🎵', holeAngle:60, holeX:110, holeY:170, holeDir:-Math.PI/3,
+  { name:'♯の斜め線の傾き', emoji:'🎵', holeAngle:60, holeX:125, holeY:163.5, holeDir:-Math.PI/2,
     valid:['30'], desc:'♯の　ならびの　60°を　はめよう！',
     imagePath:'assets/sharp.png', draw:drawSharp },
 ];
@@ -867,6 +892,9 @@ function drawFanHole(ctx,x,y,angleDeg,dir,solved){
   ctx.restore();
 }
 
+// 問題データの 角の場所・大きさ・向きで 印を つける
+function drawPzHole(ctx,n,solved){const q=PZ_PUZZLES[n];drawFanHole(ctx,q.holeX,q.holeY,q.holeAngle,q.holeDir,solved);}
+
 // ── Illustration draw functions (340×300 canvas) ──
 // Each calls drawWithImage first; the old canvas code becomes the fallback.
 function drawIso(ctx,W,H,solved){
@@ -880,9 +908,9 @@ function _drawIsoFallback(ctx,W,H,solved){
   ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox+s,oy);ctx.lineTo(ox,oy-s);ctx.closePath();
   ctx.fill();ctx.stroke();
   ctx.font='bold 14px Nunito,sans-serif';ctx.fillStyle='rgba(0,0,0,.7)';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText('45°',ox+s*.55,oy+18);ctx.fillText('45°',ox-22,oy-s*.55);ctx.fillText('90°',ox+22,oy-18);
+  ctx.fillText('90°',ox+22,oy-18);
   ctx.restore();
-  drawFanHole(ctx,ox,oy,45,-Math.PI/2,solved);
+  drawPzHole(ctx,0,solved);
 }
 
 function drawSquare(ctx,W,H,solved){
@@ -895,7 +923,7 @@ function _drawSquareFallback(ctx,W,H,solved){
   ctx.beginPath();ctx.rect(ox,oy,s,s);ctx.fill();ctx.stroke();
   ctx.font='bold 20px Nunito,sans-serif';ctx.fillStyle='rgba(0,0,0,.5)';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillText('正方形',ox+s/2,oy+s/2);
-  drawFanHole(ctx,ox,oy,90,0,solved);
+  drawPzHole(ctx,1,solved);
 }
 
 function drawRectangle(ctx,W,H,solved){
@@ -908,7 +936,7 @@ function _drawRectFallback(ctx,W,H,solved){
   ctx.beginPath();ctx.rect(ox,oy,sw,sh);ctx.fill();ctx.stroke();
   ctx.font='bold 20px Nunito,sans-serif';ctx.fillStyle='rgba(0,0,0,.5)';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillText('長方形',ox+sw/2,oy+sh/2);
-  drawFanHole(ctx,ox,oy,90,0,solved);
+  drawPzHole(ctx,2,solved);
 }
 
 function drawEquilateral(ctx,W,H,solved){
@@ -920,8 +948,8 @@ function _drawEquiFallback(ctx,W,H,solved){
   ctx.fillStyle='rgba(61,140,80,.3)';ctx.strokeStyle='#3d8c50';ctx.lineWidth=4;
   ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox+base,oy);ctx.lineTo(cx,oy-h);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.font='bold 13px Nunito,sans-serif';ctx.fillStyle='rgba(0,0,0,.6)';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText('60°',ox+30,oy-18);ctx.fillText('60°',ox+base-28,oy-18);ctx.fillText('60°',cx,oy-h+22);
-  drawFanHole(ctx,ox,oy,60,-Math.PI*2/3,solved);
+  ctx.fillText('60°',ox+base-34,oy-16);ctx.fillText('60°',cx,oy-h+22);
+  drawPzHole(ctx,3,solved);
 }
 
 function drawDog(ctx,W,H,solved){
@@ -933,12 +961,12 @@ function _drawDogFallback(ctx,W,H,solved){
   ctx.beginPath();ctx.ellipse(160,200,100,70,0,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.arc(160,120,60,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.fillStyle='#b09060';
-  ctx.beginPath();ctx.moveTo(100,80);ctx.lineTo(100,30);ctx.lineTo(145,80);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(100,80);ctx.lineTo(100,35);ctx.lineTo(145,80);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.moveTo(220,80);ctx.lineTo(250,40);ctx.lineTo(255,90);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle='#111';ctx.beginPath();ctx.arc(143,112,7,0,Math.PI*2);ctx.fill();
   ctx.beginPath();ctx.arc(177,112,7,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#222';ctx.beginPath();ctx.ellipse(160,130,12,8,0,0,Math.PI*2);ctx.fill();
-  drawFanHole(ctx,100,80,45,-Math.PI/4,solved);
+  drawPzHole(ctx,4,solved);
 }
 
 function drawCat(ctx,W,H,solved){
@@ -967,8 +995,7 @@ function _drawCatFallback(ctx,W,H,solved){
   ctx.fillStyle='rgba(255,255,255,0.5)';ctx.beginPath();ctx.arc(145,127,3,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(181,127,3,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#e06080';ctx.beginPath();ctx.moveTo(160,148);ctx.lineTo(155,143);ctx.lineTo(165,143);ctx.closePath();ctx.fill();
   ctx.strokeStyle='#b04060';ctx.lineWidth=2;ctx.beginPath();ctx.arc(155,151,5,0.2,Math.PI-0.2);ctx.stroke();ctx.beginPath();ctx.arc(165,151,5,0.2,Math.PI-0.2);ctx.stroke();
-  const dirLeft=Math.atan2(ebL[1]-ey,ebL[0]-ex);
-  drawFanHole(ctx,ex,ey,60,dirLeft,solved);
+  drawPzHole(ctx,5,solved);
 }
 
 function drawMonster(ctx,W,H,solved){
@@ -985,9 +1012,9 @@ function _drawMonsterFallback(ctx,W,H,solved){
   ctx.fillStyle='#ff0';ctx.beginPath();ctx.arc(140,88,12,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(180,88,12,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#111';ctx.beginPath();ctx.arc(140,88,6,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(180,88,6,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='white';ctx.strokeStyle='#aaa';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(143,122);ctx.lineTo(155,165);ctx.lineTo(168,122);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(143.5,122);ctx.lineTo(155,165);ctx.lineTo(166.5,122);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.moveTo(168,122);ctx.lineTo(178,158);ctx.lineTo(192,122);ctx.closePath();ctx.fill();ctx.stroke();
-  drawFanHole(ctx,155,165,30,-Math.PI/2-Math.PI/12,solved);
+  drawPzHole(ctx,6,solved);
 }
 
 function drawChick(ctx,W,H,solved){
@@ -1001,11 +1028,11 @@ function _drawChickFallback(ctx,W,H,solved){
   ctx.fillStyle='#e8b800';ctx.beginPath();ctx.ellipse(100,210,40,28,-.3,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.fillStyle='#111';ctx.beginPath();ctx.arc(165,108,7,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='white';ctx.beginPath();ctx.arc(167,106,3,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#e07000';ctx.lineWidth=4;ctx.lineCap='round';
-  const bx=210,by=155,blen=38,rad30=30*Math.PI/180;
-  ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+blen,by-8);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+blen*Math.cos(-rad30),by+blen*Math.sin(-rad30)+4);ctx.stroke();
-  drawFanHole(ctx,bx,by,30,0,solved);
+  // くちばし：さきの かどが 30°
+  const bx=254,by=118,blen=48,h15=Math.PI/12;
+  ctx.fillStyle='#f08a20';ctx.strokeStyle='#c06000';ctx.lineWidth=2.5;ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx-blen*Math.cos(h15),by-blen*Math.sin(h15));ctx.lineTo(bx-blen*Math.cos(h15),by+blen*Math.sin(h15));ctx.closePath();ctx.fill();ctx.stroke();
+  drawPzHole(ctx,7,solved);
 }
 
 function drawTriceratops(ctx,W,H,solved){
@@ -1018,10 +1045,10 @@ function _drawTriceFallback(ctx,W,H,solved){
   ctx.fillStyle='#4a9a5a';ctx.beginPath();ctx.ellipse(155,175,90,60,0,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.fillStyle='#8a6a30';
   ctx.beginPath();ctx.moveTo(75,170);ctx.lineTo(40,145);ctx.lineTo(78,200);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(62,148);ctx.lineTo(30,100);ctx.lineTo(92,142);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(45.5,158);ctx.lineTo(30,100);ctx.lineTo(88,115.5);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle='#111';ctx.beginPath();ctx.arc(112,162,8,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='white';ctx.beginPath();ctx.arc(114,160,3,0,Math.PI*2);ctx.fill();
-  drawFanHole(ctx,62,148,60,-Math.PI+Math.PI/6,solved);
+  drawPzHole(ctx,8,solved);
 }
 
 function drawStego(ctx,W,H,solved){
@@ -1043,10 +1070,10 @@ function _drawStegoFallback(ctx,W,H,solved){
     ctx.beginPath();ctx.roundRect(lx-9,oy+44,18,28,4);ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.ellipse(lx,oy+72,12,6,0,0,Math.PI*2);ctx.fill();ctx.stroke();
   }
-  const plateData=[{x:ox+75,y:oy-52,w:16,h:48},{x:ox+105,y:oy-72,w:20,h:65},{x:ox+135,y:oy-80,w:22,h:72},{x:ox+165,y:oy-70,w:20,h:62},{x:ox+195,y:oy-52,w:16,h:46}];
+  const plateData=[{x:ox+75,y:oy-52,w:16,h:48},{x:ox+105,y:oy-72,w:20,h:65},{x:ox+135,y:oy-80,w:20.8,h:72},{x:ox+165,y:oy-70,w:20,h:62},{x:ox+195,y:oy-52,w:16,h:46}];
   ctx.fillStyle='#a05a20';ctx.strokeStyle='#6a3008';ctx.lineWidth=2;
   plateData.forEach(p=>{ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+p.w,p.y+p.h*0.5);ctx.lineTo(p.x,p.y+p.h);ctx.lineTo(p.x-p.w,p.y+p.h*0.5);ctx.closePath();ctx.fill();ctx.stroke();});
-  const pp=plateData[2];drawFanHole(ctx,pp.x,pp.y,60,Math.PI/2-Math.PI/6,solved);
+  drawPzHole(ctx,9,solved);
 }
 
 function drawCrewcut(ctx,W,H,solved){
@@ -1061,7 +1088,7 @@ function _drawCrewcutFallback(ctx,W,H,solved){
   ctx.fillStyle='#c8a878';ctx.beginPath();ctx.moveTo(216,100);ctx.lineTo(238,100);ctx.lineTo(238,140);ctx.closePath();ctx.fill();
   ctx.fillStyle='#111';ctx.beginPath();ctx.arc(138,180,8,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(182,180,8,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle='#8a5030';ctx.lineWidth=3;ctx.beginPath();ctx.arc(160,210,20,0.1,Math.PI-.1);ctx.stroke();
-  drawFanHole(ctx,100,110,90,0,solved);
+  drawPzHole(ctx,10,solved);
 }
 
 function drawSlope(ctx,W,H,solved){
@@ -1071,14 +1098,14 @@ function _drawSlopeFallback(ctx,W,H,solved){
   bg(ctx,W,H);
   ctx.fillStyle='#1a4a7a';ctx.fillRect(0,0,340,210);
   ctx.fillStyle='#5a8a3a';ctx.strokeStyle='#3a6020';ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(30,240);ctx.lineTo(280,240);ctx.lineTo(280,60);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(70,240);ctx.lineTo(280,240);ctx.lineTo(280,30);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2;ctx.setLineDash([12,8]);
-  ctx.beginPath();ctx.moveTo(55,240);ctx.lineTo(280,80);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(95,240);ctx.lineTo(280,55);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='#f5d020';ctx.beginPath();ctx.arc(60,55,28,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='white';ctx.strokeStyle='#c00';ctx.lineWidth=3;
   ctx.beginPath();ctx.rect(200,90,50,34);ctx.fill();ctx.stroke();
   ctx.fillStyle='#c00';ctx.font='bold 11px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('急勾配',225,107);
-  drawFanHole(ctx,55,240,45,-Math.PI/4,solved);
+  drawPzHole(ctx,11,solved);
 }
 
 function drawFan(ctx,W,H,solved){
@@ -1097,7 +1124,7 @@ function _drawFanFallback(ctx,W,H,solved){
   ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx+fr*Math.cos(fstart),fy+fr*Math.sin(fstart));ctx.stroke();
   ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx+fr*Math.cos(fend),fy+fr*Math.sin(fend));ctx.stroke();
   ctx.fillStyle='#f5c842';ctx.beginPath();ctx.arc(fx,fy,10,0,Math.PI*2);ctx.fill();
-  drawFanHole(ctx,fx,fy,45,fstart,solved);
+  drawPzHole(ctx,12,solved);
 }
 
 function drawBatter(ctx,W,H,solved){
@@ -1126,7 +1153,7 @@ function _drawBatterFallback(ctx,W,H,solved){
   ctx.fillStyle='#c8a070';ctx.strokeStyle='#8a6040';ctx.lineWidth=2;ctx.beginPath();ctx.arc(150,185,18,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.fillStyle='#111';ctx.beginPath();ctx.arc(141,182,4,0,Math.PI*2);ctx.fill();
   ctx.font='bold 18px Nunito,sans-serif';ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('3',150,210);
-  drawFanHole(ctx,bx,by,45,-Math.PI/4,solved);
+  drawPzHole(ctx,13,solved);
 }
 
 function drawGolfer(ctx,W,H,solved){
@@ -1146,7 +1173,7 @@ function _drawGolferFallback(ctx,W,H,solved){
   const gx=80,gy=220,glen=165,gang=-Math.PI/2+30*Math.PI/180;
   ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+glen*Math.cos(gang),gy+glen*Math.sin(gang));ctx.stroke();
   ctx.fillStyle='#aaa';ctx.beginPath();ctx.ellipse(gx,gy,14,8,.3,0,Math.PI*2);ctx.fill();
-  drawFanHole(ctx,gx,gy,30,-Math.PI/2-Math.PI/6,solved);
+  drawPzHole(ctx,14,solved);
 }
 
 function drawSitup(ctx,W,H,solved){
@@ -1163,7 +1190,7 @@ function _drawSitupFallback(ctx,W,H,solved){
   ctx.fillStyle='#c8a878';ctx.strokeStyle='#8a6040';ctx.lineWidth=3;ctx.beginPath();ctx.arc(270,85,22,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.strokeStyle='#c8a878';ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(245,120);ctx.lineTo(215,145);ctx.stroke();ctx.beginPath();ctx.moveTo(215,145);ctx.lineTo(200,140);ctx.stroke();
   ctx.strokeStyle='rgba(0,0,0,.2)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(180,240);ctx.lineTo(180,220);ctx.lineTo(200,220);ctx.stroke();
-  drawFanHole(ctx,200,240,90,Math.PI/2,solved);
+  drawPzHole(ctx,15,solved);
 }
 
 function drawSharp(ctx,W,H,solved){
@@ -1179,7 +1206,7 @@ function _drawSharpFallback(ctx,W,H,solved){
     const dx=bw*Math.cos(tilt),dy=-bw*Math.sin(tilt);
     ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(bx2,by);ctx.lineTo(bx2+dx,by+dy);ctx.stroke();
   }
-  drawFanHole(ctx,110,170,60,-Math.PI/3,solved);
+  drawPzHole(ctx,16,solved);
 }
 
 // ── Ruler drawing — キャラクター風リッチ版 ──
@@ -1298,12 +1325,12 @@ function drawRuler30(ctx,x,y,angle,alpha,glow){
 
   // Angle labels
   const off=16;
-  function lp(vx,vy){const dx=cx-vx,dy=cy-vy,d=Math.hypot(dx,dy)||1;return[vx+dx/d*off,vy+dy/d*off];}
+  function lp(vx,vy,o=off){const dx=cx-vx,dy=cy-vy,d=Math.hypot(dx,dy)||1;return[vx+dx/d*o,vy+dy/d*o];}
   ctx.font='bold 11px Nunito,sans-serif';ctx.fillStyle='white';
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.shadowColor='rgba(0,0,0,0.5)';ctx.shadowBlur=3;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
-  const l0=lp(0,0),l1=lp(s,0),l2=lp(0,h);
-  ctx.fillText('90°',l0[0],l0[1]);ctx.fillText('30°',l1[0],l1[1]);ctx.fillText('60°',l2[0],l2[1]);
+  const l0=lp(0,0),l1=lp(s,0),l2=lp(0,h,36);   // 30°は とがっているので 文字を 内がわへ
+  ctx.fillText('90°',l0[0],l0[1]);ctx.fillText('60°',l1[0],l1[1]);ctx.fillText('30°',l2[0],l2[1]);
 
   // Face
   ctx.shadowColor='transparent';
@@ -1337,65 +1364,22 @@ function rulerCornerOffsets(type, angle){
       y: rx*Math.sin(angle)+ry*Math.cos(angle),
     };
   });
-  // index 0=90°, 1=30°or45°(short), 2=60°or45°(tall)
+  // index 0=90°, 1=60°or45°, 2=30°or45°
 }
 
-// For each puzzle: which corner index of which ruler type matches the hole angle
-// 45-45-90: corner 0=90°, 1=45°(right), 2=45°(bottom)
-// 30-60-90: corner 0=90°, 1=30°, 2=60°
-const CORNER_FOR_ANGLE = {
-  '45': { '45':1, '90':0 },   // ruler45: 45°→corner1or2, 90°→corner0
-  '30': { '30':1, '60':2, '90':0 },
-};
+// 定規の かど：deg＝大きさ、start＝かどを はさむ辺の 始まりの向き（そこから 時計回りに deg だけ ひらく）
+function rulerCornerInfo(type){
+  const rad=Math.PI/180;
+  return type==='45'
+    ? [{deg:90,start:0},{deg:45,start:135*rad},{deg:45,start:-90*rad}]
+    : [{deg:90,start:0},{deg:60,start:120*rad},{deg:30,start:-90*rad}];
+}
 
-// Given puzzle, returns {cornerIdx, snapAngle} where snapAngle orients the ruler
-// so that the correct corner points toward holeDir bisector
+// 問題の 角Ａに ぴったり重なる かどと 回転（定規の辺＝角Ａの辺）
 function getPuzzleSnapInfo(puzzle){
-  const type = puzzle.valid[0]; // primary ruler
-  const deg  = puzzle.holeAngle;
-  const dir  = puzzle.holeDir;
-  const rad  = deg*Math.PI/180;
-  const mid  = dir + rad/2; // bisector of the angle hole (angle A faces this direction)
-
-  // Which corner of the ruler has this angle?
-  let cornerIdx=0;
-  if(type==='45'){
-    cornerIdx = (deg===90)?0:1; // both 45° corners behave the same
-  } else {
-    if(deg===90) cornerIdx=0;
-    else if(deg===30) cornerIdx=1;
-    else cornerIdx=2; // 60°
-  }
-
-  // The corner must point TOWARD mid (away from the figure)
-  // In local coords, the corner-to-centroid direction is the "inward" direction.
-  // We need the corner's outward direction = opposite of inward = toward mid.
-  // Local corner positions (before rotation):
-  const s = type==='45'?88:80;
-  const h = type==='45'?s:s*Math.tan(Math.PI/3);
-  const pts=[[0,0],[s,0],[0,h]];
-  const cx=(pts[0][0]+pts[1][0]+pts[2][0])/3, cy=(pts[0][1]+pts[1][1]+pts[2][1])/3;
-  const [pvx,pvy]=pts[cornerIdx];
-  // Local outward direction of this corner:
-  const localOutAngle=Math.atan2(pvy-cy, pvx-cx);
-  // We want localOutAngle + snapAngle = mid (pointing away from figure center)
-  // But actually we want the TWO EDGES from this corner to straddle the hole's angle.
-  // The bisector of the corner in local space (for 45° corner of 45-45-90):
-  // corner 0 (90°): bisector points toward (-1,-1) normalized = 225° = -3π/4 from +x
-  // corner 1 (45°): bisector toward (1,-1) normalized
-  // corner 2 (45°): bisector toward (-1,1) normalized
-  // For 30-60-90:
-  // corner 0 (90°): toward (-1,-1) ~ -3π/4
-  // corner 1 (30°): toward (1,-1) ~ atan2(-tan30/2,1)
-  // corner 2 (60°): toward (-1, something)
-  const bisectorLocal = Math.atan2(pvy-cy, pvx-cx); // outward from centroid
-  // snapAngle such that bisectorLocal + snapAngle = mid + π (corner points away from shape center toward outside)
-  // Actually the corner should point INTO the angle-A vertex, so the corner tip = holeX/Y.
-  // The corner outward local direction should equal "mid + π" (pointing FROM the figure TOWARD outside)
-  // meaning the corner bisector world direction = mid (away from shape, toward the label "A")
-  const snapAngle = mid - bisectorLocal;
-
-  return {cornerIdx, snapAngle, type};
+  const type=puzzle.valid[0], info=rulerCornerInfo(type);
+  const cornerIdx=info.findIndex(c=>c.deg===puzzle.holeAngle);
+  return {cornerIdx, snapAngle:puzzle.holeDir-info[cornerIdx].start, type};
 }
 
 // ── Puzzle state ──
@@ -1495,7 +1479,7 @@ function drawRulerAtCorner(ctx, type, cornerIdx, sx, sy, angle, alpha, glow){
 function renderDragOverlay(){
   const cv=$('dragOverlay');cv.width=window.innerWidth;cv.height=window.innerHeight;
   const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
-  if(!pzDrag&&!cbDrag)return;
+  if(!pzDrag)return;
   if(pzDrag){
     const snap=pzPuzzle._snap;
     if(pzDrag.snapping){
@@ -1504,15 +1488,11 @@ function renderDragOverlay(){
       const scaleX=r.width/pc.width, scaleY=r.height/pc.height;
       const hsx=r.left+pzPuzzle.holeX*scaleX;
       const hsy=r.top +pzPuzzle.holeY*scaleY;
-      drawRulerAtCorner(ctx, snap.type, snap.cornerIdx, hsx, hsy, snap.snapAngle, 0.92, true);
+      drawRulerAtCorner(ctx, pzDrag.rulerType, snap.cornerIdx, hsx, hsy, snap.snapAngle, 0.92, true);
     }else{
       // Draw ruler with target corner following mouse
       drawRulerAtCorner(ctx, pzDrag.rulerType, snap.cornerIdx, pzDrag.sx, pzDrag.sy, pzDragAngle, 0.82, false);
     }
-  }
-  if(cbDrag){
-    if(cbDrag.type==='45')drawRuler45(ctx,cbDrag.sx,cbDrag.sy,cbDrag.angle,.85,cbDrag.glow);
-    else drawRuler30(ctx,cbDrag.sx,cbDrag.sy,cbDrag.angle,.85,cbDrag.glow);
   }
 }
 
@@ -1628,8 +1608,10 @@ function renderComboTray(){
   const cv=$('comboTrayCanvas');if(!cv)return;
   const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
   ctx.clearRect(0,0,W,H);
-  drawRuler45(ctx,W/2,H*0.3,0,1,false);
-  drawRuler30(ctx,W/2,H*0.75,0,1,false);
+  ctx.save();ctx.scale(.62,.62);
+  drawRuler45(ctx,W*.32/.62,H*.4/.62,0,1,false);
+  drawRuler30(ctx,W*.74/.62,H*.4/.62,0,1,false);
+  ctx.restore();
 }
 
 function renderCombo(){
@@ -1638,9 +1620,7 @@ function renderCombo(){
   ctx.fillStyle='#0d2018';ctx.beginPath();ctx.roundRect(0,0,W,H,12);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.04)';
   for(let x=20;x<W;x+=26)for(let y=20;y<H;y+=26){ctx.beginPath();ctx.arc(x,y,1.2,0,Math.PI*2);ctx.fill();}
-  // draw rulers (not dragged ones are drawn here; dragged one is on overlay)
   cbRulers.forEach((r,i)=>{
-    if(cbDrag&&cbDrag.idx===i)return;
     if(r.type==='45')drawRuler45(ctx,r.x,r.y,r.angle,1,false);
     else drawRuler30(ctx,r.x,r.y,r.angle,1,false);
   });
@@ -1648,71 +1628,40 @@ function renderCombo(){
   updateAngleDisplay();
 }
 
+// 2まいの かどが くっつき、辺も ぴったり そろっているか。そろっていれば 角度の合計を かえす
+// 辺の長さが 近いと 両はしの かどが 同時に そろうので、めあての 角度に なるほうを 先に えらぶ
+function findJoin(){
+  const [a,b]=cbRulers, TAU=Math.PI*2, near=8*Math.PI/180;
+  const corners=r=>{const o=rulerCornerOffsets(r.type,r.angle);return rulerCornerInfo(r.type).map((c,i)=>
+    ({x:r.x+o[i].x,y:r.y+o[i].y,deg:c.deg,from:c.start+r.angle,to:c.start+r.angle+c.deg*Math.PI/180}));};
+  const same=(p,q)=>Math.abs(((p-q)%TAU+TAU*1.5)%TAU-Math.PI)<near;
+  const want=CB_TARGETS[cbTargetOrder[cbTargetIdx%cbTargetOrder.length]].deg;
+  let best=null;
+  corners(a).forEach(ca=>corners(b).forEach(cb=>{
+    const d=Math.hypot(ca.x-cb.x,ca.y-cb.y);
+    if(d>=26||!(same(ca.to,cb.from)||same(cb.to,ca.from)))return;
+    const sum=ca.deg+cb.deg, score=d+(sum===want?0:100);
+    if(!best||score<best.score)best={score,sum,dx:ca.x-cb.x,dy:ca.y-cb.y};
+  }));
+  return best;
+}
 function updateAngleDisplay(){
-  const [a,b]=cbRulers;
-  // Find corners of each ruler, check if any corners are very close
-  const corners45=getRulerCorners45(a);
-  const corners30=getRulerCorners30(b);
-  let minDist=999,bestA=null,bestB=null;
-  corners45.forEach(ca=>{
-    corners30.forEach(cb=>{
-      const d=Math.sqrt((ca.x-cb.x)**2+(ca.y-cb.y)**2);
-      if(d<minDist){minDist=d;bestA=ca;bestB=cb;}
-    });
-  });
-  if(minDist<30){
-    // Compute angle between the two edges meeting at junction
-    const angA=bestA.ang,angB=bestB.ang;
-    let diff=Math.abs(angA-angB)*180/Math.PI;
-    if(diff>180)diff=360-diff;
-    const rounded=Math.round(diff);
-    const tgt=CB_TARGETS[cbTargetOrder[cbTargetIdx%cbTargetOrder.length]];
-    const el=$('angleDisplay');
-    el.textContent=rounded+'°';
-    if(Math.abs(rounded-tgt.deg)<=3&&!cbSolved){
-      el.className='angle-display correct-color';
-      cbSolved=true;
-      setTimeout(()=>{fireConfetti();addScore(10);showEl('comboNextBtn','inline-block');},400);
-    }else{
-      el.className='angle-display';
-    }
-  }else{
-    $('angleDisplay').textContent='－';$('angleDisplay').className='angle-display';
-  }
-}
-
-function getRulerCorners45(r){
-  // 45-45-90: corners at 90°, 45°, 45°; edges from 90° corner
-  const s=88;
-  const pts=[[0,0],[s,0],[0,s]];
-  const cx=(pts[0][0]+pts[1][0]+pts[2][0])/3,cy=(pts[0][1]+pts[1][1]+pts[2][1])/3;
-  return pts.map((p,i)=>{
-    const rx=p[0]-cx,ry=p[1]-cy;
-    const nx=rx*Math.cos(r.angle)-ry*Math.sin(r.angle)+r.x;
-    const ny=rx*Math.sin(r.angle)+ry*Math.cos(r.angle)+r.y;
-    // angle of bisector at each corner
-    const angs=[r.angle+Math.PI*3/4, r.angle-Math.PI/4, r.angle+Math.PI*5/4];
-    return{x:nx,y:ny,ang:angs[i],deg:[90,45,45][i]};
-  });
-}
-function getRulerCorners30(r){
-  const s=80,h=s*Math.tan(Math.PI/3);
-  const pts=[[0,0],[s,0],[0,h]];
-  const cx=(pts[0][0]+pts[1][0]+pts[2][0])/3,cy=(pts[0][1]+pts[1][1]+pts[2][1])/3;
-  return pts.map((p,i)=>{
-    const rx=p[0]-cx,ry=p[1]-cy;
-    const nx=rx*Math.cos(r.angle)-ry*Math.sin(r.angle)+r.x;
-    const ny=rx*Math.sin(r.angle)+ry*Math.cos(r.angle)+r.y;
-    const angs=[r.angle+Math.PI*2/3+Math.PI/2, r.angle-Math.PI/6+Math.PI/2, r.angle+Math.PI+Math.PI/3];
-    return{x:nx,y:ny,ang:angs[i],deg:[90,30,60][i]};
-  });
+  const el=$('angleDisplay'), j=findJoin();
+  el.className='angle-display';
+  el.textContent=j?j.sum+'°':'－';
+  const tgt=CB_TARGETS[cbTargetOrder[cbTargetIdx%cbTargetOrder.length]];
+  if(!j||j.sum!==tgt.deg)return;
+  el.className='angle-display correct-color';
+  if(cbSolved||cbDrag)return;      // はなした ときに 正解にする
+  cbSolved=true;
+  setTimeout(()=>{fireConfetti();addScore(10);showEl('comboNextBtn','inline-block');},400);
 }
 
 function nextCombo(){cbTargetIdx++;if(cbTargetIdx>=cbTargetOrder.length){shuffleCB();cbTargetIdx=0;}loadCombo();}
 
 // Combo drag
 function onCbDown(e){
-  if($('comboStage').style.display==='none')return;
+  if($('comboStage').style.display==='none'||e.button===2)return;
   const ptr=getPtr(e);
   const cv=$('comboCanvas'),r=cv.getBoundingClientRect();
   const lx=(ptr.x-r.left)*(cv.width/r.width),ly=(ptr.y-r.top)*(cv.height/r.height);
@@ -1722,28 +1671,31 @@ function onCbDown(e){
   if(best>=0&&bestD<90){
     const rl=cbRulers[best];
     cbDrag={idx:best,type:rl.type,sx:ptr.x,sy:ptr.y,ox:rl.x,oy:rl.y,angle:rl.angle,glow:false,
-            startMX:ptr.x,startMY:ptr.y,rotating:false};
+            startMX:ptr.x,startMY:ptr.y,moved:false};
     e.preventDefault();
   }
 }
 function onCbMove(e){
   if(!cbDrag)return;e.preventDefault();
   const ptr=getPtr(e);
-  // right-click drag or long-press = rotate (detected by button===2 stored on down)
-  if(cbDrag.rotating){
-    const da=(ptr.x-cbDrag.startMX)*0.02;
-    cbDrag.angle=cbDrag.origAngle+da;
-    cbRulers[cbDrag.idx].angle=cbDrag.angle;
-  }else{
-    const dx=ptr.x-cbDrag.startMX,dy=ptr.y-cbDrag.startMY;
-    cbDrag.sx=ptr.x;cbDrag.sy=ptr.y;
-    const cv=$('comboCanvas'),r=cv.getBoundingClientRect();
-    const newX=cbDrag.ox+dx*(cv.width/r.width),newY=cbDrag.oy+dy*(cv.height/r.height);
-    cbRulers[cbDrag.idx].x=newX;cbRulers[cbDrag.idx].y=newY;
-  }
-  renderCombo();renderDragOverlay();
+  const dx=ptr.x-cbDrag.startMX,dy=ptr.y-cbDrag.startMY;
+  if(!cbDrag.moved&&Math.hypot(dx,dy)<6)return;      // 小さな ゆれは タップ
+  cbDrag.moved=true;
+  const cv=$('comboCanvas'),r=cv.getBoundingClientRect(),rl=cbRulers[cbDrag.idx];
+  rl.x=Math.max(30,Math.min(cv.width-30,cbDrag.ox+dx*(cv.width/r.width)));
+  rl.y=Math.max(30,Math.min(cv.height-30,cbDrag.oy+dy*(cv.height/r.height)));
+  renderCombo();
 }
-function onCbUp(e){if(!cbDrag)return;cbDrag=null;renderCombo();renderDragOverlay();}
+function onCbUp(e){
+  if(!cbDrag)return;
+  const {idx,moved}=cbDrag;cbDrag=null;
+  if(!moved)cbRulers[idx].angle+=Math.PI/12;         // タップで 15° まわる
+  else{                                              // かどが そろっていたら ぴたっと よせる
+    const j=findJoin();
+    if(j){const k=idx===0?-1:1;cbRulers[idx].x+=j.dx*k;cbRulers[idx].y+=j.dy*k;}
+  }
+  renderCombo();
+}
 
 // Right-click on puzzle canvas to rotate ruler while dragging
 document.addEventListener('contextmenu',e=>{
