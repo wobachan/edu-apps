@@ -51,6 +51,7 @@ body{font-family:var(--font);background:linear-gradient(160deg,var(--bg1),var(--
 /* ===== SOUND BTN ===== */
 #sound-btn{position:fixed;top:1rem;right:1rem;z-index:100;background:rgba(255,255,255,.82);border:2px solid rgba(255,255,255,.6);border-radius:50%;width:48px;height:48px;font-size:1.4rem;cursor:pointer;box-shadow:0 3px 10px rgba(40,100,180,.2);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
 #touch-btn{position:fixed;top:1rem;right:4rem;z-index:100;background:rgba(255,255,255,.82);border:2px solid rgba(255,255,255,.6);border-radius:50px;height:48px;padding:0 .8rem;font-size:.82rem;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(40,100,180,.2);display:none;align-items:center;justify-content:center;gap:.3rem;backdrop-filter:blur(4px);white-space:nowrap;color:var(--txt);}
+@media (max-width:640px){#screen-level .screen-heading{margin-top:3.6rem;}}   /* 右上のボタンと 重ならないように */
 #touch-btn.active{background:linear-gradient(135deg,#4ECDC4,#35b0a8);color:#fff;border-color:transparent;}
 
 /* ===== COMMON ===== */
@@ -2069,7 +2070,7 @@ const ST2_YOMI=[
 {type:"yomi",kanji:"四月一日",kana:"わたぬき",question:"WATANUKI",correct:"わたぬき",choices:["わたぬき","しがつついたち","よつがついちにち","わたぬ"],pref:"宮崎県",desc:"珍しい名字です。旧暦四月一日ごろに綿入れの着物から綿を抜く習慣に由来するといわれています。宮崎県（日南市など）にわずかにみられます。"},
 {type:"yomi",kanji:"九",kana:"いちじく",question:"ICHIJIKU",correct:"いちじく",choices:["いちじく","きゅう","ここの","く"],pref:"近畿地方",desc:"「一文字で、字が、九」だから「いちじく」と読む、圧倒的な難読名字です。近畿地方にわずかに存在します。"},
 {type:"yomi",kanji:"八月一日",kana:"ほづみ",question:"HOZUMI",correct:"ほづみ",choices:["ほづみ","はちがつついたち","やづみ"],pref:"群馬県、栃木県",desc:"旧暦8月1日に稲穂を摘んで神に供えたのが由来です。北関東（群馬・栃木）にごくわずかに存在します。超難読名字です。"},
-{type:"yomi",kanji:"五月七日",kana:"つゆり",question:"TSUYURI",correct:"つゆり",choices:["つゆり","ごがつなのか","さつきなのか","つゆいり"],pref:"愛知県",desc:"栗花落（つゆり）と同じ由来で、旧暦5月7日頃の梅雨入りを意味する極めずらしい名字です。"},
+{type:"yomi",kanji:"五月七日",kana:"つゆり",question:"TSUYURI",correct:"つゆり",choices:["つゆり","ごがつなのか","さつきなのか","つゆいり"],pref:"愛知県",desc:"栗花落（つゆり）と同じ由来で、旧暦5月7日頃の梅雨入りを意味する極めてめずらしい名字です。"},
 {type:"yomi",kanji:"一二三",kana:"ひふみ",question:"HIFUMI",correct:"ひふみ",choices:["ひふみ","いちにさん","ひとふたみ","ひふ"],pref:"滋賀県など",desc:"将棋の棋士やスポーツ選手の名前で有名ですが、名字としての「一二三」さんも滋賀県などに実在します。"},
 {type:"yomi",kanji:"武持",kana:"たけもち",question:"TAKEMOCHI",correct:"たけもち",choices:["たけもち","ぶもち","たけじ","たけもちい"],pref:"三重県",desc:"全国に数十人しかいない極めて珍しい名字です。東海地方を中心にごくわずかに点在しています。"},
 {type:"yomi",kanji:"毒島",kana:"ぶすじま",question:"BUSUJIMA",correct:"ぶすじま",choices:["ぶすじま","ぶすずいま","ぶすしま","ぶすずま"],pref:"群馬県など",desc:"全国に数千人いらっしゃる実在の名字です。有名なドラマの登場人物の名字でもあります。由来は地形であるという説が主流です。"},
@@ -2088,7 +2089,7 @@ const ST2_TSU=[
 {type:"tsudzuri",kanji:"四月一日",kana:"わたぬき",question:"わたぬき",correct:"WATANUKI",choices:["WATANUKI","WATANUKIH","WATANUKIY"],pref:"宮崎県",desc:"珍しい名字です。旧暦四月一日ごろに綿入れの着物から綿を抜く習慣に由来するといわれています。宮崎県（日南市など）にわずかにみられます。"},
 {type:"tsudzuri",kanji:"九",kana:"いちじく",question:"いちじく",correct:"ICHIJIKU",choices:["ICHIJIKU","ITIJIKU","ICHIJIKUU","ITIZIKU"],pref:"近畿地方",desc:"「一文字で、字が、九」だから「いちじく」と読む、圧倒的な難読名字です。近畿地方にわずかに存在します。"},
 {type:"tsudzuri",kanji:"八月一日",kana:"ほづみ",question:"ほづみ",correct:"HOZUMI",choices:["HOZUMI","HODUMI","HOSUMI","HOZAMI"],pref:"群馬県、栃木県",desc:"旧暦8月1日に稲穂を摘んで神に供えたのが由来です。北関東（群馬・栃木）にごくわずかに存在します。超難読名字です。"},
-{type:"tsudzuri",kanji:"五月七日",kana:"つゆり",question:"つゆり",correct:"TSUYURI",choices:["TSUYURI","TUYURI","TSUYULI","SUYURI"],pref:"愛知県",desc:"栗花落（つゆり）と同じ由来で、旧暦5月7日頃の梅雨入りを意味する極めずらしい名字です。"},
+{type:"tsudzuri",kanji:"五月七日",kana:"つゆり",question:"つゆり",correct:"TSUYURI",choices:["TSUYURI","TUYURI","TSUYULI","SUYURI"],pref:"愛知県",desc:"栗花落（つゆり）と同じ由来で、旧暦5月7日頃の梅雨入りを意味する極めてめずらしい名字です。"},
 {type:"tsudzuri",kanji:"一二三",kana:"ひふみ",question:"ひふみ",correct:"HIFUMI",choices:["HIFUMI","HIHUMI","HIFUMY","HIFUMII"],pref:"滋賀県など",desc:"将棋の棋士やスポーツ選手の名前で有名ですが、名字としての「一二三」さんも滋賀県などに実在します。"},
 {type:"tsudzuri",kanji:"武持",kana:"たけもち",question:"たけもち",correct:"TAKEMOCHI",choices:["TAKEMOCHI","TAKEMOTI","TAKEMOCCHI","TAKEMOTCHI"],pref:"三重県",desc:"全国に数十人しかいない極めて珍しい名字です。東海地方を中心にごくわずかに点在しています。"},
 {type:"tsudzuri",kanji:"毒島",kana:"ぶすじま",question:"ぶすじま",correct:"BUSUJIMA",choices:["BUSUJIMA","BUSUZIMA","BUSUGIMA","BUSUSHIMA"],pref:"群馬県など",desc:"全国に数千人いらっしゃる実在の名字です。有名なドラマの登場人物の名字でもあります。由来は地形であるという説が主流です。"},
@@ -2132,7 +2133,7 @@ const ST4_MULTI=[
 ];
 const ST5_WRONG=[
 {type:"wrong",kanji:"東京",kana:"とうきょう",question:"とうきょう",wrongs:["TOUKYO"],options:["TOKYO","TŌKYŌ","TOUKYOU","TOUKYO"],pref:"東京都",desc:"日本の首都です。新ルールでは「TŌKYŌ」や「TOUKYOU」と書きますが、従来のヘボン式「TOKYO」も広く定着しています。"},
-{type:"wrong",kanji:"抹茶",kana:"まっちゃ",question:"まっちゃ",wrongs:["MACHA"],options:["MATCHA","MACCHA","MACHA"],pref:"",desc:"お茶の葉をすりつぶした粉末、またはそれを使った飲み物やスイーツです。外国では旧ヘボン式表記（パスポート表記）の「CHの前の促音（っ）はTにする」というルールで表した「MATCHA」」で親しまれています。"},
+{type:"wrong",kanji:"抹茶",kana:"まっちゃ",question:"まっちゃ",wrongs:["MACHA"],options:["MATCHA","MACCHA","MACHA"],pref:"",desc:"お茶の葉をすりつぶした粉末、またはそれを使った飲み物やスイーツです。外国では旧ヘボン式表記（パスポート表記）の「CHの前の促音（っ）はTにする」というルールで表した「MATCHA」で親しまれています。"},
 {type:"wrong",kanji:"柔道",kana:"じゅうどう",question:"じゅうどう",wrongs:["JUUDO"],options:["JUDO","JŪDŌ","JUUDOU","JUUDO"],pref:"",desc:"日本生まれの伝統的な武道・スポーツです。新ルールではのばす音を省略せずに表記しますが、外国では従来のヘボン式表記「JUDO」で親しまれています。"},
 {type:"wrong",kanji:"日光",kana:"にっこう",question:"にっこう",wrongs:["NIKO"],options:["NIKKŌ","NIKKOU","NIKO"],pref:"栃木県",desc:"世界遺産「東照宮」がある栃木県の観光地です。新ルールでは、基本的には、のばす音を省略せずに表記します。"},
 {type:"wrong",kanji:"王",kana:"おう",question:"おう",wrongs:["OO"],options:["OH","Ō","OU","OO","O"],pref:"",desc:"かつて大活躍した野球選手の名字です。世界の人々に「オウ」と正しく発音してもらうために、Oの後にHを入れて表したところ、他の選手にも受け入れられ、広まりました。"},
