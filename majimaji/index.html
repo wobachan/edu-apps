@@ -422,8 +422,9 @@ const KANA={};
 const KATA2HIRA=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
 const VOWELS='aiueo';
 
+const JOSHI_WA=new Set(['こっちは']);   // さいごの「は」が 助詞の ことば（助詞の は・へ・を は wa・e・o と 書く）
 function decomposeOps(kanaWord, isLong){
-  const w=KATA2HIRA(kanaWord); const ops=[]; let out='';
+  const w=JOSHI_WA.has(kanaWord)?kanaWord.replace(/は$/,'わ'):KATA2HIRA(kanaWord); const ops=[]; let out='';
   const push=(ch,m)=>{ ops.push({ch,m}); out+=ch; };
   const lastV=()=>{ for(let i=out.length-1;i>=0;i--) if(VOWELS.includes(out[i])) return out[i]; return ''; };
   const units=[];
