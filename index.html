@@ -528,6 +528,10 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 </div>
 <p class="shibori-none" id="shiboriNone" role="status" hidden>まだ ありません</p>
 
+<!-- おすすめ：下のカードのうち data-osusume="1・2・3…" を付けたものの写しを、番号の順に出す（写すのは下のスクリプト） -->
+<h2 class="section-title shibori-off">⭐ おすすめ</h2>
+<section class="game-section shibori-off" id="osusume"><div class="grid"></div></section>
+
 <!-- 「新着順に並び替え」のとき、全部のカードをここへ移す（ふだんは空で、出さない） -->
 <h2 class="section-title shibori-off">🆕 <ruby>新着順<rt>しんちゃくじゅん</rt></ruby></h2>
 <section class="game-section shibori-off" id="shinchaku"><div class="grid"></div></section>
@@ -641,7 +645,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             </a>
 
         <!-- 九九チョコ -->
-            <a class="card" data-kyoka="算数" data-nen="2" data-new="2026-08-10" href="kuku-choco/">
+            <a class="card" data-kyoka="算数" data-nen="2" data-new="2026-08-10" data-osusume="1" href="kuku-choco/">
 
                 <img src="kuku-choco.png" class="game-image" alt="">
 
@@ -845,7 +849,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
     </a>
 
        <!-- 都道府県とり合戦 -->
-            <a class="card" data-kyoka="社会" data-nen="4" data-new="2026-12-25" href="ken-tori/">
+            <a class="card" data-kyoka="社会" data-nen="4" data-new="2026-12-25" data-osusume="3" href="ken-tori/">
 
                 <img src="ken-tori.png" class="game-image" alt="">
 
@@ -967,7 +971,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             </a>
 
 
-        <a class="card" data-kyoka="社会" data-nen="6" data-new="2026-12-25" data-yt-video="bRtl4URAjKU" href="https://www.youtube.com/shorts/bRtl4URAjKU">
+        <a class="card" data-osusume="2" data-kyoka="社会" data-nen="6" data-new="2026-12-25" data-yt-video="bRtl4URAjKU" href="https://www.youtube.com/shorts/bRtl4URAjKU">
 
                 <div class="sq-thumb"><i style="background-image:url('https://i.ytimg.com/vi/bRtl4URAjKU/mqdefault.jpg')"></i><span><img src="https://i.ytimg.com/vi/bRtl4URAjKU/mqdefault.jpg" alt=""></span></div>
 
@@ -1410,6 +1414,19 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 </div>
 
 <script>
+/* おすすめ：data-osusume の付いたカードを写して、一番上に並べる（NEW!・動画の動きより先に写しておく） */
+(function(){
+    var grid=document.querySelector('#osusume .grid');
+    [].slice.call(document.querySelectorAll('.card[data-osusume]')).sort(function(a,b){
+        return a.getAttribute('data-osusume')-b.getAttribute('data-osusume');
+    }).forEach(function(c){
+        var d=c.cloneNode(true), h=d.querySelector('h4');
+        if(h){ var n=document.createElement('h3'); n.innerHTML=h.innerHTML; h.parentNode.replaceChild(n,h); }   /* 見出しの段をとばさない */
+        grid.appendChild(d);
+    });
+})();
+</script>
+<script>
 /* data-new="公開日" のカードに、公開日から3週間（21日）だけ NEW! を付ける（7日までは赤、8〜21日は黄） */
 (function(){
     var today=new Date(); today.setHours(0,0,0,0);
@@ -1441,7 +1458,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
     var sortBtn=document.getElementById('shiboriSort'), sorted=false;
     var newGrid=document.querySelector('#shinchaku .grid');
-    var home=[].slice.call(document.querySelectorAll('.card')).map(function(c){ return {card:c, grid:c.parentNode}; });   /* 元の場所と順番 */
+    var home=[].slice.call(document.querySelectorAll('.card')).filter(function(c){ return !c.closest('#osusume'); }).map(function(c){ return {card:c, grid:c.parentNode}; });   /* 元の場所と順番 */
 
     function arrange(){
         var list=home.slice();
@@ -1477,6 +1494,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         /* 見出し（学習アプリ・動画）と、その下のまとまりを順に見て、カードがなくなったら見出しごと消す */
         document.querySelectorAll('.section-title, .game-section').forEach(function(el){
             if(el.classList.contains('section-title')){ closeTitle(); title=el; titleHas=false; return; }
+            if(el.id==='osusume'){ titleHas=!on; el.classList.toggle('shibori-off',!!on); if(!on) title.classList.remove('shibori-off'); return; }   /* おすすめは、しぼっていないときだけ */
             var has=false;
             el.querySelectorAll('.card').forEach(function(c){
                 var ok=hit(c,'kyoka')&&hit(c,'nen')&&isNew(c);
