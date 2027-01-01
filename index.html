@@ -473,9 +473,22 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 .shibori-none{ text-align:center; font-size:20px; font-weight:bold; margin:40px 0; }
 .shibori-none[hidden], .shibori-off{ display:none !important; }
 @media (max-width:600px){
-    .shibori{ padding:14px; }
-    .shibori .shibori-row .shibori-name{ width:100%; }
-    .shibori button{ min-width:52px; padding:6px 10px; }
+    /* スマホ：上の行＝教科・１か月・新着順、下の行＝学年 の2行（高さ2cmくらい）に収める */
+    .shibori{ padding:6px; margin-bottom:16px; }
+    .shibori-top{ flex-wrap:nowrap; gap:4px; margin-bottom:5px; }
+    .shibori-row{ flex-wrap:nowrap; gap:4px; }
+    .shibori-row[data-key="kyoka"]{ flex:5 1 auto; }
+    .shibori-row[data-key="kokai"]{ flex:2 1 auto; }
+    .shibori .shibori-row .shibori-name, .shibori .sp-hide{ display:none; }   /* 「公開」のぜんぶは出さない（もう一度押すと外れる） */
+    .shibori button{ flex:1 1 auto; min-width:0; min-height:42px; padding:0 2px; border-width:1px; border-radius:8px; font-size:13px; line-height:1.1; white-space:nowrap; }
+    .shibori button rt{ font-size:7px; }
+    .shibori .shibori-sort rt{ font-size:6px; }
+}
+@media (max-width:365px){
+    .shibori-top, .shibori-row{ gap:3px; }
+    .shibori button{ padding:0 1px; font-size:12px; }
+    .shibori button rt{ font-size:6px; }
+    .shibori .shibori-sort rt{ font-size:5px; }
 }
 
 </style>
@@ -512,9 +525,9 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
     </div>
     <div class="shibori-row" role="group" aria-label="公開した日でしぼる" data-key="kokai">
         <span class="shibori-name"><ruby>公開<rt>こうかい</rt></ruby></span>
-        <button type="button" data-v="" aria-pressed="true">ぜんぶ</button>
-        <button type="button" data-v="1" aria-pressed="false">１か<ruby>月<rt>げつ</rt></ruby><ruby>以内<rt>いない</rt></ruby></button>
-        <button type="button" class="shibori-sort" id="shiboriSort" aria-pressed="false"><ruby>新着順<rt>しんちゃくじゅん</rt></ruby>に<ruby>並<rt>なら</rt></ruby>び<ruby>替<rt>か</rt></ruby>え</button>
+        <button type="button" class="sp-hide" data-v="" aria-pressed="true">ぜんぶ</button>
+        <button type="button" data-v="1" aria-pressed="false">１か<ruby>月<rt>げつ</rt></ruby><span class="sp-hide"><ruby>以内<rt>いない</rt></ruby></span></button>
+        <button type="button" class="shibori-sort" id="shiboriSort" aria-pressed="false"><ruby>新着順<rt>しんちゃくじゅん</rt></ruby><span class="sp-hide">に<ruby>並<rt>なら</rt></ruby>び<ruby>替<rt>か</rt></ruby>え</span></button>
     </div>
     </div>
     <div class="shibori-row" role="group" aria-label="学年でしぼる" data-key="nen">
@@ -1550,7 +1563,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             b.addEventListener('click',function(){
                 var i=now[key].indexOf(v);
                 if(!v) now[key]=[];                       /* ぜんぶ */
-                else if(key==='kokai') now[key]=[v];      /* 公開は1つだけ */
+                else if(key==='kokai') now[key]=i>=0?[]:[v];      /* 公開は1つだけ。もう一度押したら外す */
                 else if(i>=0) now[key].splice(i,1);       /* もう一度押したら外す */
                 else now[key]=now[key].concat(v).sort();
                 show();
