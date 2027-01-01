@@ -3114,7 +3114,8 @@ function tutDraw(){
   }
   if(T.step==='select'){
     const res=P.numLeft+P.numRight-10;
-    if(T.idx===0) tutText([`${P.numLeft}＋${P.numRight}は「10」と「${res}」に わけられるよ`,'その 2たいを えらぼう！'],'#ffe066');
+    if(G.enemies.some(e=>e.selected&&e.alive)) tutText(['もう１たい　えらぼう！'],'#ffe066');
+    else if(T.idx===0) tutText([`${P.numLeft}＋${P.numRight}は「10」と「${res}」に わけられるよ`,'その 2たいを えらぼう！'],'#ffe066');
     else tutText(['こんども「10」と「のこり」を えらぼう'],'#ffe066');
     // つぎに えらぶ モンスターを ゆびで さす（10 → のこり の じゅん。どちらからでも えらべる）
     const sel=G.enemies.filter(e=>e.selected&&e.alive);
@@ -3329,7 +3330,7 @@ function drawSelectUI(){
   // 指示テキスト
   let mainTxt='';
   if(P.tut){
-    if(selCount>0&&selCount<_requiredCount) mainTxt='もう１たい　えらぼう！';
+    // チュートリアルの 文字は tutDraw が だす（かさならないように ここでは ださない）
   } else if(selCount===0){
     if(_requiredCount>=2)      mainTxt='モンスターを　２たい　えらぼう！';
     else                       mainTxt='モンスターを　１たい　えらぼう！';
