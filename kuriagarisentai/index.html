@@ -3031,7 +3031,7 @@ function tutDrawRing(x,y,r){
 }
 function tutText(lines,col){
   const y0=(L&&L.cardY&&L.cardH ? Math.min(L.cardY+L.cardH+40,(L.safeB||H)-70) : H-90);
-  const fs=Math.round(Math.max(15,Math.min(W*0.05,22)));
+  const fs=Math.floor(Math.min(Math.max(15,Math.min(W*0.05,22)),W*0.96/Math.max(...lines.map(t=>t.length)))); // ほそい画面でも はみださない
   spr(`tt|${lines.join('/')}|${col||''}|${y0}`,0,y0-16,W,lines.length*(fs+8)+40,()=>{
   cx.save();
   cx.textAlign='center';cx.textBaseline='top';
@@ -3064,7 +3064,7 @@ function tutDraw(){
   }
   if(T.step==='gsel'){
     const nsel=T.gsrc.filter(i=>P.bubbles[i].selected).length;
-    tutText(['○を タップすると えらべるよ',`${T.gsrc.length}こ えらぼう！（${nsel}/${T.gsrc.length}）`]);
+    tutText(['いちどに なんこも えらんで うごかせるよ！',`○を タップして ${T.gsrc.length}こ えらぼう（${nsel}/${T.gsrc.length}）`]);
     T.gsrc.forEach(i=>{ const b=P.bubbles[i]; if(!b.selected) tutDrawRing(b.x,b.y,b.rx*1.5); });
     const ni=tutNextUnsel();
     if(ni!=null){ const b=P.bubbles[ni]; tutDrawFinger(b.x,b.y,true); }
