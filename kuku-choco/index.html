@@ -1081,7 +1081,7 @@ function quizModal(pl,v){
   });
 }
 // quick version when learn display OFF
-async function moldQuick(pl,v){ sfxSnap(); await sleep(120); }
+async function moldQuick(pl,v){ sfxSnap(); await sleep(120); closeOverlay(); }   // ルーレットの画面を閉じてから おく
 
 /* ---------------- rainbow choose ---------------- */
 function chooseValue(pl){
