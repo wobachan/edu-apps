@@ -860,6 +860,7 @@ function startStage(i, practice){
   renderPile(); drawLasso();
   counterEl.innerHTML = `<span class="empty-note">${s.unit}づめが おわったら、ここに ならべるよ</span>`;
   updateMade(); renderActions();
+  bubble.style.minHeight = "";
   say(`${s.name}が とれたよ！`);
   showIntro();
   fitShop();
@@ -941,7 +942,7 @@ function fitShop(){
   }
   drawLasso();
 }
-addEventListener("resize", ()=>{ if(st) fitShop(); });
+addEventListener("resize", ()=>{ if(st){ if(st.phase==="group") holdBubble(); fitShop(); } });
 
 function pickItem(el){
   if(!st || st.phase!=="group" || st.busy || !el || el.classList.contains("grouped")) return;
@@ -950,15 +951,27 @@ function pickItem(el){
   st.cur.push(el); el.classList.add("sel"); sPop(st.cur.length);
   if(st.cur.length===s.per) formGroup(); else sayCur();
 }
-function sayCur(){
+/* かこんで いる あいだ、ふき出しの 高さを いちばん 高い 文に そろえる（行の数が かわって カゴが うごくと、なぞりが はずれるため） */
+function beginText(){ const s = S(); return `${s.unit}を ${st.n}こ ならべたよ。${s.name}を ${cnt(s.per,s)}ずつ なぞって、<ruby>丸<rt>まる</rt></ruby>で かこもう`; }
+function curText(n){
   const s = S();
-  say(st.cur.length ? `${cnt(st.cur.length,s)} えらんだ。あと ${cnt(s.per-st.cur.length,s)}で <ruby>丸<rt>まる</rt></ruby>が できるよ` : `${s.name}を ${cnt(s.per,s)}ずつ えらんで、<ruby>丸<rt>まる</rt></ruby>で かこもう`);
+  return n ? `${cnt(n,s)} えらんだ。あと ${cnt(s.per-n,s)}で <ruby>丸<rt>まる</rt></ruby>が できるよ` : `${s.name}を ${cnt(s.per,s)}ずつ えらんで、<ruby>丸<rt>まる</rt></ruby>で かこもう`;
+}
+function groupText(k){ return `${cnt(S().per,S())}の <ruby>丸<rt>まる</rt></ruby>が ${k}こ できた！`; }
+function holdBubble(){
+  const now = bubble.innerHTML; let h = 0;
+  bubble.style.minHeight = "";
+  for(const t of [beginText(), curText(0), curText(1), groupText(st.n)]){ bubble.innerHTML = t; h = Math.max(h, bubble.offsetHeight); }
+  bubble.innerHTML = now; bubble.style.boxSizing = "border-box"; bubble.style.minHeight = h + "px";
+}
+function sayCur(){
+  say(curText(st.cur.length));
 }
 function formGroup(){
   const s = S(), g = {items:st.cur, packed:false}; st.cur = [];
   g.items.forEach(b=>{ b.classList.remove("sel"); b.classList.add("grouped"); b.disabled = true; });
   st.groups.push(g); drawLasso(); updatePileLeft(); sFull();
-  say(`${cnt(s.per,s)}の <ruby>丸<rt>まる</rt></ruby>が ${st.groups.length}こ できた！`);
+  say(groupText(st.groups.length));
   if(tut.step===1) setTimeout(()=>tutStep(2), 300);
   if(grouped()===s.total) setTimeout(allGrouped, 600);
   renderActions();
@@ -1065,9 +1078,9 @@ function begin(){
   const area = $("packArea"); area.innerHTML = "";
   for(let k=0;k<st.n;k++){ const p = makePack(k); area.appendChild(p.el); st.packs.push(p); }
   tone(330,.12,"sine",.12);
-  say(`${s.unit}を ${st.n}こ ならべたよ。${s.name}を ${cnt(s.per,s)}ずつ なぞって、<ruby>丸<rt>まる</rt></ruby>で かこもう`);
+  say(beginText());
   if(!tutorialDone){ tut.started = true; setTimeout(()=>tutStep(1), 400); }
-  renderActions(); fitShop();
+  holdBubble(); renderActions(); fitShop();
 }
 function allGrouped(){
   const s = S(); st.phase = "packing"; st.busy = true; tutHide(); renderActions();
