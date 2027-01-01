@@ -170,6 +170,8 @@ h1{
     margin-bottom:12px;                   /* 下余白 */
 }
 
+video.game-image{ pointer-events:none; }   /* サムネの動画を押しても、カードのリンクが開くように */
+
 /* 正方形の動画のサムネ（YouTubeの黒い帯を隠す） */
 .sq-thumb{
     position:relative;
@@ -550,7 +552,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             <!-- ごうぴい -->
             <a class="card" data-kyoka="算数" data-nen="1" data-new="2026-06-23" href="gopijupi/">
 
-                <img src="gopijupi.png" class="game-image" alt="">
+                <img src="gopijupi.png" data-movie="movie/gopijupi.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　１<ruby>年<rt>ねん</rt></ruby>　かず　いくつといくつ</div>
 
@@ -564,7 +566,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             <!-- かずつなぎ -->
             <a class="card" data-kyoka="算数" data-nen="1" data-new="2026-06-23" href="kazutsunagi/">
 
-                <img src="kazutsunagi.png" class="game-image" alt="">
+                <img src="kazutsunagi.png" data-movie="movie/kazutsunagi.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　１<ruby>年<rt>ねん</rt></ruby>　かず　いくつといくつ・たしざん</div>
 
@@ -579,7 +581,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
              <!-- まじんの　いびき -->
             <a class="card" data-kyoka="算数" data-nen="1" data-new="2026-08-18" href="ibiki/">
 
-                <img src="ibiki.png" class="game-image" alt="">
+                <img src="ibiki.png" data-movie="movie/ibiki.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　１<ruby>年<rt>ねん</rt></ruby>　かず　いくつといくつ・たしざん</div>
 
@@ -594,7 +596,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             <!-- ぴったんこボックス -->
             <a class="card" data-kyoka="算数" data-nen="1" data-new="2026-11-02" href="pittanko-box/">
 
-                <img src="pittanko-box.png" class="game-image" alt="">
+                <img src="pittanko-box.png" data-movie="movie/pittanko-box.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　１<ruby>年<rt>ねん</rt></ruby>　かず　いくつといくつ・たしざん</div>
 
@@ -607,7 +609,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             <!-- ぐらぐらバナナ -->
             <a class="card" data-kyoka="算数" data-nen="1" data-new="2026-06-24" href="guragura-banana/">
 
-                <img src="guragura-banana.png" class="game-image" alt="">
+                <img src="guragura-banana.png" data-movie="movie/guragura-banana.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　１<ruby>年<rt>ねん</rt></ruby>　かず　いくつといくつ</div>
 
@@ -620,7 +622,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
        <!-- くりあがりせんたい　１０つくるンジャー -->
             <a class="card" data-kyoka="算数" data-nen="1" data-new="2026-07-05" href="kuriagarisentai/">
 
-                <img src="kuriagarisentai.png" class="game-image" alt="">
+                <img src="kuriagarisentai.png" data-movie="movie/kuriagarisentai.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　１<ruby>年<rt>ねん</rt></ruby>　かず　たしざん（２）</div>
 
@@ -634,7 +636,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- ししおどし時計 -->
             <a class="card" data-kyoka="算数" data-nen="1 2 3" data-new="2026-12-26" href="shishiodoshi-tokei/">
 
-                <img src="shishiodoshi-tokei.png" class="game-image" alt="">
+                <img src="shishiodoshi-tokei.png" data-movie="movie/shishiodoshi-tokei.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　１〜３<ruby>年<rt>ねん</rt></ruby>　<ruby>時計<rt>とけい</rt></ruby>・<ruby>時間<rt>じかん</rt></ruby></div>
 
@@ -647,7 +649,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- 九九チョコ -->
             <a class="card" data-kyoka="算数" data-nen="2" data-new="2026-08-10" data-osusume="3" href="kuku-choco/">
 
-                <img src="kuku-choco.png" class="game-image" alt="">
+                <img src="kuku-choco.png" data-movie="movie/kuku-choco.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　２<ruby>年<rt>ねん</rt></ruby>　かけ<ruby>算<rt>ざん</rt></ruby></div>
 
@@ -661,7 +663,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- 穴 -->
             <a class="card" data-kyoka="算数" data-nen="3" data-new="2026-10-13" href="ana/">
 
-                <img src="ana.png" class="game-image" alt="">
+                <img src="ana.png" data-movie="movie/ana.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　３<ruby>年<rt>ねん</rt></ruby>　わり<ruby>算<rt>ざん</rt></ruby>・かけ<ruby>算<rt>ざん</rt></ruby></div>
 
@@ -673,7 +675,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
             <a class="card" data-kyoka="算数" data-nen="3" data-new="2026-11-02" href="zutsuwake-nouen/">
 
-                <img src="zutsuwake-nouen.png" class="game-image" alt="">
+                <img src="zutsuwake-nouen.png" data-movie="movie/zutsuwake-nouen.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　３<ruby>年<rt>ねん</rt></ruby>　わり<ruby>算<rt>ざん</rt></ruby></div>
 
@@ -687,7 +689,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- 倍数・約数おたすけ表 -->
             <a class="card" data-kyoka="算数" data-nen="5" data-new="2026-12-06" href="baisu-otasuke/">
 
-                <img src="baisu-otasuke.png" class="game-image" alt="">
+                <img src="baisu-otasuke.png" data-movie="movie/baisu-otasuke.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　５<ruby>年<rt>ねん</rt></ruby>　<ruby>倍数<rt>ばいすう</rt></ruby>・<ruby>約数<rt>やくすう</rt></ruby></div>
 
@@ -701,7 +703,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- 算数おかし屋　分数堂 -->
             <a class="card" data-kyoka="算数" data-nen="3 4 5" data-new="2026-10-13" href="bunsudo/">
 
-                <img src="bunsudo.png" class="game-image" alt="">
+                <img src="bunsudo.png" data-movie="movie/bunsudo.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　３〜５<ruby>年<rt>ねん</rt></ruby>　<ruby>分数<rt>ぶんすう</rt></ruby>・<ruby>約分<rt>やくぶん</rt></ruby></div>
 
@@ -715,7 +717,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- 分数メーカー -->
             <a class="card" data-kyoka="算数" data-nen="3 4 5 6" data-new="2026-10-14" href="bunsu-maker/">
 
-                <img src="bunsu-maker.png" class="game-image" alt="">
+                <img src="bunsu-maker.png" data-movie="movie/bunsu-maker.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　３〜６<ruby>年<rt>ねん</rt></ruby>　<ruby>分数<rt>ぶんすう</rt></ruby>・<ruby>通分<rt>つうぶん</rt></ruby></div>
 
@@ -728,7 +730,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- 割合すごろく -->
             <a class="card" data-osusume="1" data-kyoka="算数" data-nen="5 6" data-new="2026-12-31" href="wariai-sugoroku/">
 
-                <img src="wariai-sugoroku.png" class="game-image" alt="">
+                <img src="wariai-sugoroku.png" data-movie="movie/wariai-sugoroku.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　５〜６<ruby>年<rt>ねん</rt></ruby>　<ruby>割合<rt>わりあい</rt></ruby>・<ruby>百分率<rt>ひゃくぶんりつ</rt></ruby>・<ruby>歩合<rt>ぶあい</rt></ruby></div>
 
@@ -740,7 +742,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
             <a class="card" data-kyoka="算数" data-nen="6" data-new="2026-10-15" href="hi-maker/">
 
-                <img src="hi-maker.png" class="game-image" alt="">
+                <img src="hi-maker.png" data-movie="movie/hi-maker.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　６<ruby>年<rt>ねん</rt></ruby>　<ruby>等<rt>ひと</rt></ruby>しい<ruby>比<rt>ひ</rt></ruby></div>
 
@@ -752,7 +754,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
 
             <a class="card" data-kyoka="算数" data-nen="2 3 4 5" data-new="2026-11-02" href="toubun-toaster/">
 
-                <img src="toubun-toaster.png" class="game-image" alt="">
+                <img src="toubun-toaster.png" data-movie="movie/toubun-toaster.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　２〜５<ruby>年<rt>ねん</rt></ruby>　<ruby>分数<rt>ぶんすう</rt></ruby></div>
 
@@ -765,7 +767,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- 巨大福笑い -->
             <a class="card" data-osusume="2" data-kyoka="算数" data-nen="3 4 5" data-new="2026-12-18" href="kyodai-fukuwarai/">
 
-                <img src="kyodai-fukuwarai.png" class="game-image" alt="">
+                <img src="kyodai-fukuwarai.png" data-movie="movie/kyodai-fukuwarai.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　３〜５<ruby>年<rt>ねん</rt></ruby>　<ruby>分数<rt>ぶんすう</rt></ruby>・<ruby>小数<rt>しょうすう</rt></ruby>・<ruby>長<rt>なが</rt></ruby>さ</div>
 
@@ -778,7 +780,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         <!-- 三角パズル　タイムアタック -->
             <a class="card" data-kyoka="算数" data-nen="1 2 3 4 5" data-new="2026-12-06" href="sankaku-puzzle/">
 
-                <img src="sankaku-puzzle.png" class="game-image" alt="">
+                <img src="sankaku-puzzle.png" data-movie="movie/sankaku-puzzle.mp4" class="game-image" alt="">
 
                 <div class="tag">さんすう　１〜５<ruby>年<rt>ねん</rt></ruby>　<ruby>図形<rt>ずけい</rt></ruby></div>
 
@@ -806,7 +808,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
          <!-- マジマジ！ローマ字マシーン -->
             <a class="card" data-kyoka="国語" data-nen="3 4 5 6" data-new="2026-07-27" href="majimaji/">
 
-                <img src="majimaji.png" class="game-image" alt="">
+                <img src="majimaji.png" data-movie="movie/majimaji.mp4" class="game-image" alt="">
 
                 <div class="tag"><ruby>国語<rt>こくご</rt></ruby>　ローマ<ruby>字<rt>じ</rt></ruby></div>
 
@@ -820,7 +822,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
          <!-- シャボンdeヘボン式（に近い新ルール） -->
             <a class="card" data-kyoka="国語 英語" data-nen="4 5 6" data-new="2026-07-27" href="shabon/">
 
-                <img src="shabon.png" class="game-image" alt="">
+                <img src="shabon.png" data-movie="movie/shabon.mp4" class="game-image" alt="">
 
                 <div class="tag"><ruby>国語<rt>こくご</rt></ruby>・<ruby>英語<rt>えいご</rt></ruby>　ローマ<ruby>字<rt>じ</rt></ruby></div>
 
@@ -836,7 +838,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
             <!-- アルファベットゲット -->
             <a class="card" data-kyoka="英語" data-nen="3 4 5 6" data-new="2026-06-25" href="alphabet-get/">
 
-                <img src="alphabet-get.png" class="game-image" alt="">
+                <img src="alphabet-get.png" data-movie="movie/alphabet-get.mp4" class="game-image" alt="">
 
                 <div class="tag"><ruby>英語<rt>えいご</rt></ruby>　アルファベット</div>
 
@@ -851,7 +853,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
        <!-- 都道府県とり合戦 -->
             <a class="card" data-kyoka="社会" data-nen="4" data-new="2026-12-25" data-osusume="5" href="ken-tori/">
 
-                <img src="ken-tori.png" class="game-image" alt="">
+                <img src="ken-tori.png" data-movie="movie/ken-tori.mp4" class="game-image" alt="">
 
                 <div class="tag"><ruby>社会<rt>しゃかい</rt></ruby>　４<ruby>年<rt>ねん</rt></ruby>　<ruby>都道府県<rt>とどうふけん</rt></ruby></div>
 
@@ -865,7 +867,7 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
        <!-- テディベア敬語 -->
             <a class="card" data-kyoka="国語" data-nen="5 6" data-new="2026-07-09" href="keigo/">
 
-                <img src="keigo.png" class="game-image" alt="">
+                <img src="keigo.png" data-movie="movie/keigo.mp4" class="game-image" alt="">
 
                 <div class="tag"><ruby>国語<rt>こくご</rt></ruby>　５・６<ruby>年生<rt>ねんせい</rt></ruby>　<ruby>敬語<rt>けいご</rt></ruby>（けいご）</div>
 
@@ -1424,6 +1426,37 @@ rt{font-size:.5em;line-height:1;letter-spacing:-.02em;font-weight:normal}
         if(h){ var n=document.createElement('h3'); n.innerHTML=h.innerHTML; h.parentNode.replaceChild(n,h); }   /* 見出しの段をとばさない */
         grid.appendChild(d);
     });
+})();
+</script>
+<script>
+/* サムネの動画：img に data-movie="動画" を付けたカードは、画面に入っている間だけ動画を流す（音なし・くり返し）。
+   動画を流せないとき・「動きを減らす」設定・データ節約のときは、今までどおり絵のまま */
+(function(){
+    var net=navigator.connection, calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)');
+    if(!('IntersectionObserver' in window) || (calm&&calm.matches) || (net&&net.saveData)) return;
+    function make(img){
+        var v=document.createElement('video');
+        v.className='game-image';
+        v.muted=true; v.loop=true; v.playsInline=true; v.preload='auto';
+        v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('aria-hidden','true'); v.tabIndex=-1;
+        v.hidden=true; v.style.display='none';
+        v.addEventListener('playing',function(){ img.style.display='none'; v.hidden=false; v.style.display=''; },{once:true});   /* 流れ始めてから絵と入れかえる */
+        v.addEventListener('error',function(){ img.style.display=''; v.remove(); img._ng=true; });
+        v.src=img.getAttribute('data-movie');
+        img.parentNode.insertBefore(v,img.nextSibling);
+        return v;
+    }
+    var io=new IntersectionObserver(function(list){
+        list.forEach(function(e){
+            var img=e.target.querySelector('img[data-movie]');
+            if(!img || img._ng) return;
+            if(e.isIntersecting){
+                if(!img._v) img._v=make(img);
+                var p=img._v.play(); if(p&&p.catch) p.catch(function(){});
+            }else if(img._v) img._v.pause();
+        });
+    },{threshold:.25});
+    document.querySelectorAll('.card').forEach(function(c){ if(c.querySelector('img[data-movie]')) io.observe(c); });
 })();
 </script>
 <script>
