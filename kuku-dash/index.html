@@ -321,6 +321,13 @@ h1{transform:none;text-shadow:none;width:min(860px,94vw);margin:clamp(40px,6vh,6
 @media(max-width:430px){.hu{font-size:18px}}
 .ht .tx{display:block;white-space:nowrap}
 .hl .nw{display:inline-block;white-space:nowrap}.hl .s2 i{font-style:normal;color:rgba(160,200,255,.28)}.hl .s2{margin-right:0}
+#townB{border-color:rgba(39,230,255,.6);animation:tatehika 6s ease-in-out infinite}
+@keyframes tatehika{0%,72%,100%{border-color:rgba(39,230,255,.6);background-color:rgba(5,10,24,.72);box-shadow:none}84%{border-color:#8ff4ff;background-color:rgba(0,150,180,.6);box-shadow:0 0 18px rgba(0,229,255,.85)}}
+@media(prefers-reduced-motion:reduce){#townB{animation:none}}
+#town #tV{min-height:58px;padding:6px 20px;font-size:21px}#town .btn[data-go]{min-height:58px;padding:6px 34px;font-size:22px}
+@media(max-width:560px){#town #tV{min-height:54px;padding:5px 10px;font-size:18px}}
+@media(max-height:480px){#town #tV,#town .btn[data-go]{min-height:48px;font-size:18px}}
+.dan{transition:opacity .25s,transform .25s}.dan.wt{opacity:.3}.dan.go{transform:scale(1.1)}
 </style>
 </head>
 <body>
@@ -1399,15 +1406,24 @@ function runPose(p){
   const a=RUN[i],b=RUN[i+1],u=ease((p-a[0])/(b[0]-a[0]))*.5+(p-a[0])/(b[0]-a[0])*.5,R=Math.PI/180;
   return[lerp(a[1],b[1],u)*R,lerp(a[2],b[2],u)*R];
 }
+const UPMS=1050;   // 「ュ」が走る時間（ミリ秒）
+let YURUN=null;   // {d,t0} 走っている間だけ入る
+const stairH=x=>x<548?0:x<582?22:x<616?44:x<650?66:x<712?88:-999;   // 題名の階段の高さ（-999 は、もう地面がない）
+function runUp(d){const r=$(".logo").getBoundingClientRect();
+  if(YURUN||CALM||r.bottom<30)return pickDan(d);   // 走っている間にもう一度押す／題名が見えていないときは、すぐ進む
+  YURUN={d,t0:performance.now()};for(const b of $("#dans").children)b.classList.add(+b.dataset.d===d?"go":"wt");
+}
 function logoRun(t){
+  const uu=YURUN?clamp((t-YURUN.t0)/UPMS,0,1):0;if(uu>=1)return pickDan(YURUN.d);
+  const DX=275*(.3*uu+.7*uu*uu),fly=clamp((DX-195)/80,0,1),UPY=clamp((DX-33)/150,0,1)*88+62*Math.sin(fly*Math.PI/2);   // 進んだ横の長さ・高さ
   const W=$("#lgW").children,L=[$("#lgL").children,$("#lgF").children],T=CALM?.44:t/430;
   HIP.forEach((h,i)=>{
-    const q=T+i*.23,bob=-3.5-4.5*Math.cos((q-.41)*2*TAU),mx=(h[0][0]+h[1][0])/2,my=(h[0][1]+h[1][1])/2;   // 浮く間がいちばん高い
-    W[i].setAttribute("transform",`translate(0 ${bob.toFixed(2)}) rotate(7 ${mx} ${my})`);
+    const me=i===3&&YURUN,dx=me?DX:0,up=me?UPY:0,q=T+i*.23+(me?uu*UPMS*(1/270-1/430):0),bob=-3.5-4.5*Math.cos((q-.41)*2*TAU),mx=(h[0][0]+h[1][0])/2,my=(h[0][1]+h[1][1])/2;   // 浮く間がいちばん高い
+    W[i].setAttribute("transform",`translate(${dx.toFixed(2)} ${(bob-up).toFixed(2)}) rotate(${(7+(me?7*Math.min(1,uu*4):0)).toFixed(1)} ${mx} ${my})`);
     h.forEach(([x0,y0],n)=>{
-      const[a,k]=runPose((q+n*.5)%1),x=lerp(x0,mx,.3),y=y0+bob,l=(84-y0)*.54,b=a-k,
-        kx=x+l*Math.sin(a),ky=y+l*Math.cos(a),ax=kx+l*Math.sin(b),ay=Math.min(84,ky+l*Math.cos(b)),
-        tx=ax+7*Math.cos(b),ty=Math.min(85,ay-7*Math.sin(b));
+      const[a,k]=runPose((q+n*.5)%1),x=lerp(x0,mx,.3)+dx,y=y0+bob-up,l=(84-y0)*.54,b=a-k,
+        kx=x+l*Math.sin(a),ky=y+l*Math.cos(a),ax=kx+l*Math.sin(b),ay=Math.min(84-(me?stairH(ax):0),ky+l*Math.cos(b)),
+        tx=ax+7*Math.cos(b),ty=Math.min(85-(me?stairH(ax):0),ay-7*Math.sin(b));
       L[n][i].setAttribute("d","M"+[[x,y],[kx,ky],[ax,ay],[tx,ty]].map(p=>p.map(v=>v.toFixed(1)).join(" ")).join("L"));
     });
   });
@@ -1452,120 +1468,100 @@ function drawRace(t){ // 見本：自分は シルバーの前、ゴールドの
 }
 /* ================= 建物 ================= */
 // 段ごとに 上り階段・柱・下り階段。高さは どの段も同じ物差し（1＝u）。階段は①で骨組み、②で窓に明かりがつく
-let TN={t0:0,cells:[],v3:false,yaw:.5,pit:.6,hand:0,drag:null,moved:false};
-const tvLabel=()=>$("#tV").innerHTML=TN.v3?"<ruby>横<rt>よこ</rt></ruby>から":"ななめ<ruby>上<rt>うえ</rt></ruby>から";
-function townOpen(){paint(2);show("town");tvLabel();TN.t0=performance.now();TN.cells=[];TN.drag=null}
+let TN={t0:0,cells:[],to:false,m:0,lt:0,g0:0,ph:0,mp:null,sel:"",hk:"",faces:[],yaw:0,pit:0,hand:0,drag:null,moved:false};
+const tvLabel=()=>$("#tV").innerHTML=TN.to?'<ruby>横<rt>よこ</rt></ruby>にならべて':'<ruby>縦<rt>たて</rt></ruby>にならべて';
+function townOpen(){paint(2);show("town");tvLabel();TN.m=TN.to?1:0;TN.g0=TN.lt=TN.t0=performance.now();TN.cells=[];TN.drag=null;TN.mp=null;TN.sel=TN.hk=""}
 function drawTown(t){
   const c=$("#tC"),x=c.getContext("2d"),w=W,h=H,k=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(w*k)||c.height!==Math.round(h*k))fit(c,x,w,h);
-  x.clearRect(0,0,w,h);if(TN.v3)return drawTown3(t,x,w,h);const keep=[CC,DAN],e=(t-TN.t0)/1000,rows=w>h*1.15?1:2,n=8/rows,pad=Math.max(10,w*.025),cw=(w-pad*2)/n,top=78,bot=84,rh=(h-top-bot)/rows;
-  // 上の列は2〜5の段なので低くてすむ。高さの合計で分ける
-  const mx=rows===1?[81]:[45,81],sum=mx.reduce((a,b)=>a+b,0),ex=74,u=Math.min((h-top-bot-ex*rows)/sum,cw/(rows===1?40:34));
-  const room=(h-top-bot-ex*rows-sum*u)/rows;TN.cells=[];let y=top;
-  for(let r=0;r<rows;r++){
-    y+=ex-46+room+mx[r]*u;const G0=y;
-    glow(x,c=>{c.moveTo(pad,G0);c.lineTo(w-pad,G0)},"#7fb4ff",2,.7);
-    const tops=[];   // ボールちゃんが跳ねていく足場 [まん中のx, 高さ]
-    for(let i=0;i<n;i++){
-      const d=2+r*n+i,X=pad+cw*i,g=cw*.06,a=cw-g*2,pw=a*.2,sw=(a-pw)/2/9,done=cleared(d),q=j=>ease((e-.07*(d-2)-.12*j)/.5);
-      TN.cells.push({d,x:X,w:cw,y:G0,h:d*9*u+34});
-      const stair=(x0,dir,p1)=>{
-        const on=done>=p1,full=done>p1,z=on?q(p1):1,sh=j=>d*j*u*z,px=j=>x0+(dir>0?j-1:9-j)*sw;
-        const path=c=>{c.moveTo(dir>0?x0:x0+sw*9,G0);for(let j=1;j<10;j++){const l=dir>0?px(j):px(j)+sw,m=dir>0?px(j)+sw:px(j);c.lineTo(l,G0-sh(j));c.lineTo(m,G0-sh(j))}c.lineTo(dir>0?x0+sw*9:x0,G0)};
-        if(!on){x.save();x.setLineDash([2,4]);x.strokeStyle=rgba(THEME[d][0],.3);x.lineWidth=1;x.beginPath();path(x);x.stroke();x.restore();tops.push(...[3,6,9].map(j=>[px(j)+sw/2,0]));return}
-        x.fillStyle=rgba(THEME[d][0],full?.3:.1);x.beginPath();path(x);x.fill();
-        if(full)for(let j=1;j<10;j++)for(let m=0;m<j;m++){const ww=sw*.46,hh=Math.min(d*u*.42,sw*.9),tw=Math.sin(t/900+j*3+m*7+d)>-.75;x.fillStyle=rgba(tw?"#fff3b0":THEME[d][0],tw?.85:.3);x.fillRect(px(j)+(sw-ww)/2,G0-sh(m+.5)-hh/2,ww,hh*z)}
-        glow(x,path,THEME[d][0],1.6,full?1:.75,full?.6:.2);tops.push(...[3,6,9].map(j=>[px(j)+sw/2,d*j*u]));
-      };
-      const x0=X+g,xp=x0+sw*9;stair(x0,1,1);
-      const pon=done>4,ph=d*9*u,zz=pon?q(5):1;
-      if(pon){
-        x.fillStyle=rgba(THEME[d][1],.34);x.fillRect(xp,G0-ph*zz,pw,ph*zz);
-        for(let j=1;j<9;j++)glow(x,c=>{c.moveTo(xp,G0-d*j*u*zz);c.lineTo(xp+pw,G0-d*j*u*zz)},THEME[d][1],1,.6,0);
-        glow(x,c=>c.rect(xp,G0-ph*zz,pw,ph*zz),THEME[d][1],1.8,1,.5);
-      }else{x.save();x.setLineDash([2,4]);x.strokeStyle=rgba(THEME[d][1],.3);x.strokeRect(xp,G0-ph,pw,ph);x.restore()}
-      tops.push([xp+pw/2,pon?ph:0]);
-      stair(xp+pw,-1,3);tops.sort((a,b)=>a[0]-b[0]);
-      if(palLv(d)>1)pal(x,X+cw/2,G0-(pon?ph*zz:0),clamp(cw*.1,7,13),d,{t,hop:Math.abs(Math.sin(t/300+d))*5,mood:"happy"});   // 仲間は柱の上に
-      x.font=`700 ${clamp(cw*.26,20,30)}px ${NF}`;x.textAlign="center";x.textBaseline="top";x.fillStyle=done?THEME[d][0]:rgba(THEME[d][0],.45);x.fillText(d,X+cw/2,G0+7);
-      for(let p=1;p<6;p++){const m=medOf(d,p);x.beginPath();x.arc(X+cw/2+(p-3)*Math.min(11,cw*.13),G0+42,3.2,0,TAU);x.fillStyle=m?MC[m]:done>=p?"rgba(200,225,255,.5)":"rgba(160,200,255,.16)";x.fill()}
-    }
-    tops.sort((a,b)=>a[0]-b[0]);
-    // ボールちゃん：左から右へ、建てたものの上を跳ねていく（2列なら順に）
-    const M=tops.length,S=.42,T=(e-1)/S%((M+2)*rows),s=T-r*(M+2);
-    if(e>1&&s>=0&&s<M+1){
-      const i=Math.floor(s),f=s-i,P=j=>j<1?[-20,0]:j>M?[w+20,0]:tops[j-1],A=P(i),B=P(i+1),R=clamp(cw*.12,9,15);CC=THEME[clamp(2+r*n+Math.floor((lerp(A[0],B[0],f)-pad)/cw),2,9)][0];
-      const pk=Math.max(A[1],B[1])+16,by=f<.5?lerp(pk,A[1],(1-f*2)**2):lerp(pk,B[1],(f*2-1)**2);blob(x,lerp(A[0],B[0],f),G0-by,R,1,1,{t,mood:"happy",spin:s*2});
-    }
-    y=G0+46;
-  }
-  CC=keep[0];setFeet(DAN=keep[1]);
+  x.clearRect(0,0,w,h);drawTown3(t,x,w,h);
 }
 // 立体の建物。1＝同じ物差し（柱と階段のいちばん上は 9×段の数）
-const T3={s:3.1,pw:10,D:15,gx:84,gz:62};
+const YUBI=new Path2D("M9 16.800V4.500a2 2 0 0 1 4 0V11V10.300a1.800 1.800 0 0 1 3.600 0V12V11.300a1.750 1.750 0 0 1 3.500 0V13.200V12.900a1.700 1.700 0 0 1 3.400 0V18c0 4.200-2.600 7.200-6.600 7.200h-2.200c-2.400 0-3.800-1-5-2.800L4.500 16.700c-.9-1.400.9-3 2.200-1.900Z");   // 人さし指をのばした手（指先は 11,3）
+const T3={s:3.1,pw:10,D:15,gx:80,gz:25,ms:2300};   // gx 横一列のときの間かく／gz ならんだときの間かく／ms ならびかわる時間
+const inPoly=(q,X,Y)=>{let r=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const a=q[i],b=q[j];if((a[1]>Y)!==(b[1]>Y)&&X<(b[0]-a[0])*(Y-a[1])/(b[1]-a[1])+a[0])r=!r}return r};
 function drawTown3(t,x,w,h){
-  const keep=[CC,DAN],e=(t-TN.t0)/1000,tall=h>w*1.1,cols=tall?2:4,rows=8/cols,{s:SW,pw:PW,D:DP,gx,gz}=T3;
-  const yaw=TN.yaw-(tall?.2:0)+(TN.hand?0:Math.sin(t/2600)*.14),pit=Math.min(1.35,TN.pit+(tall?.2:0)),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),F=620;
+  const keep=[CC,DAN],tall=h>w*1.1,{s:SW,pw:PW,D:DP,gx,gz}=T3;
+  TN.m=clamp(TN.m+(TN.to?1:-1)*Math.min(200,Math.max(0,t-TN.lt))/T3.ms,0,1);TN.fd=t-TN.lt;TN.lt=t;
+  // まず前後に分かれ（mz）、それから横へすべって1列になる（mx）。建物どうしはぶつからない
+  const M=TN.m,cam=ease(M),mz=ease(clamp(M/.55,0,1)),still=M===(TN.to?1:0),e=still?(t-TN.t0)/1000:0,gr=(t-TN.g0)/1000;
+  if(!TN.hk)TN.ph+=Math.min(60,TN.fd||0);if(!TN.hand){TN.yaw=lerp(tall?.42:.36,tall?.52:.62,cam)+Math.sin(TN.ph/2600)*.1;TN.pit=lerp(.46,tall?.62:.5,cam)}   // さわるまでは、ゆっくりゆれる
+  const yaw=TN.yaw,pit=TN.pit,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),F=1e6;   // 平行投影：目はずっと遠く
   const eye=[sy*cp*F,sp*F+28,cy*cp*F],ty=28;
-  // カメラから見た位置（遠いほど小さい）
-  const raw=(X,Y,Z)=>{const a=X*cy-Z*sy,b=X*sy+Z*cy,v=Y-ty,up=v*cp-b*sp,dp=F-(b*cp+v*sp),k=F/dp;return[a*k,-up*k,k]};
-  const B=[];for(let d=2;d<10;d++){const i=d-2;B.push({d,X:(i%cols-(cols-1)/2)*gx,Z:((rows-1)/2-(i/cols|0))*gz})}   // 低い段を手前、高い段を奥に
+  // カメラから見た位置。遠くても小さくしない（同じ数＝同じ高さに見せるため）
+  const raw=(X,Y,Z)=>{const a=X*cy-Z*sy,b=X*sy+Z*cy,v=Y-ty,up=v*cp-b*sp;return[a,-up,1]};
+  const B=[];for(let d=2;d<10;d++){const i=d-2,mx=ease(clamp((M-.46-.02*i)/.4,0,1));B.push({d,X:(tall?i%4-1.5:i-3.5)*gx*(1-mx),Z:lerp(tall?(i<4?60:-60):0,(3.5-i)*gz,mz),g:tall&&i<4?1:0})}   // 手前から 2の段、3の段…9の段
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const HW=SW*9+PW/2;
-  for(const b of B)for(const X of[-HW,HW])for(const Z of[-DP/2,DP/2])for(const Y of[0,b.d*9+14]){const p=raw(b.X+(Y?0:X),Y,b.Z+(Y?0:Z));x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
-  const top=76,bot=112,S=Math.min((w-28)/(x1-x0),(h-top-bot)/(y1-y0)),ox=w/2-(x0+x1)/2*S,oy=top+(h-top-bot)/2-(y0+y1)/2*S,P=(X,Y,Z)=>{const p=raw(X,Y,Z);return[ox+p[0]*S,oy+p[1]*S,p[2]*S]};
+  for(const b of B)for(const X of[-HW-6-14*mz,HW+6+14*mz])for(const Z of[-DP/2,DP/2])for(const Y of[0,b.d*9+10]){const p=raw(b.X+(Y?0:X),Y,b.Z+(Y?0:Z));x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+  const low=h<480,top=76,bot=low?104:156,S=Math.min((w-28)/(x1-x0),(h-top-bot)/(y1-y0)),ox=w/2-(x0+x1)/2*S,oy=top+(h-top-bot)/2-(y0+y1)/2*S,P=(X,Y,Z)=>{const p=raw(X,Y,Z);return[ox+p[0]*S,oy+p[1]*S,p[2]*S]};
   const poly=q=>{x.beginPath();q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()};
   const front=q=>(q[1][0]-q[0][0])*(q[2][1]-q[0][1])-(q[1][1]-q[0][1])*(q[2][0]-q[0][0])>0;
   // 地面
   x.fillStyle="rgba(3,5,13,.5)";x.fillRect(0,0,w,h);
-  const GX=cols*gx/2+4,GZ=rows*gz/2+4;poly([P(-GX,0,-GZ),P(GX,0,-GZ),P(GX,0,GZ),P(-GX,0,GZ)]);x.fillStyle="rgba(8,18,44,.82)";x.fill();x.strokeStyle="rgba(0,229,255,.75)";x.lineWidth=1.6;x.stroke();
-  x.beginPath();for(let i=1;i<cols*2;i++){const X=-GX+i*GX/cols,a=P(X,0,-GZ),b=P(X,0,GZ);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}for(let i=1;i<rows*2;i++){const Z=-GZ+i*GZ/rows,a=P(-GX,0,Z),b=P(GX,0,Z);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}x.strokeStyle="rgba(0,229,255,.16)";x.lineWidth=1;x.stroke();
+  const BW=HW+5,BD=DP/2+4,GX=Math.max(...B.map(b=>Math.abs(b.X)))+BW+lerp(4,20,mz),GZ=Math.max(...B.map(b=>Math.abs(b.Z)))+BD+lerp(16,6,mz);poly([P(-GX,-3,-GZ),P(GX,-3,-GZ),P(GX,-3,GZ),P(-GX,-3,GZ)]);x.fillStyle="rgba(8,18,44,.82)";x.fill();x.strokeStyle="rgba(0,229,255,.55)";x.lineWidth=1.4;x.stroke();
+  // 土台：建物をのせて動く
+  const slab=b=>{const X0=b.X-BW,X1=b.X+BW,Z0=b.Z-BD,Z1=b.Z+BD,col=THEME[b.d][0],c4=[[X0,Z1],[X1,Z1],[X1,Z0],[X0,Z0]],top=c4.map(c=>P(c[0],0,c[1]));x.lineJoin="round";
+    c4.forEach((u,i)=>{const v=c4[(i+1)%4],q=[P(u[0],-3,u[1]),P(u[0],0,u[1]),P(v[0],0,v[1]),P(v[0],-3,v[1])];if(!front(q))return;poly(q);x.fillStyle=mix(col,.3);x.fill();x.strokeStyle=rgba(col,.7);x.lineWidth=1;x.stroke()});
+    TN.faces.push({k:"",q:top});poly(top);x.fillStyle=mix(col,.12);x.fill();x.strokeStyle=rgba(col,.8);x.lineWidth=1.2;x.stroke();return top};
   // 1つの箱。mode 0 まだ（点線）／1 骨組み／2 明かり／3 柱
-  let sd=0;const near=cy>=0?1:-1;
+  
+  TN.faces=[];let ck=0;   // ck：-1 左の階段／0 柱／1 右の階段
+  const face=(q,a,d,n)=>{const k=`${d},${ck},${n}`;TN.faces.push({k,d,v:d*n,q,a});if(k===TN.hk){poly(q);x.fillStyle="rgba(255,255,255,.5)";x.fill();x.strokeStyle="#fff";x.lineWidth=2;x.stroke()}};
+  const reg=(X,Z,H,d,n,q,u,v)=>{   // 柱は、段の数ごとに9つに分ける
+    if(ck)return face(q,P(X,H,Z),d,n);if(!u)return face(q,P(X,H,Z),d,9);
+    for(let m=1;m<10;m++){const lo=H*(m-1)/9,hi=H*m/9,l=P(u[0],hi,u[1]),r=P(v[0],hi,v[1]);face([P(u[0],lo,u[1]),l,r,P(v[0],lo,v[1])],[(l[0]+r[0])/2,(l[1]+r[1])/2],d,m)}
+  };
   const box=(X,Z,W2,D2,H,col,mode,d,n,z)=>{
     const a=X-W2/2,b=X+W2/2,c=Z-D2/2,f=Z+D2/2,top4=[P(a,H,f),P(b,H,f),P(b,H,c),P(a,H,c)];
     const sides=[[[a,f],[b,f],1],[[b,f],[b,c],0],[[b,c],[a,c],1],[[a,c],[a,f],0]];
-    if(!mode){x.setLineDash([2,4]);x.strokeStyle=rgba(col,.45);x.lineWidth=1;
-      if(sd){const zz=Z+near*D2/2,o=sd<0?a:b,i=sd<0?b:a,q=[P(o,H-d,zz),P(o,H,zz),P(i,H,zz)];x.beginPath();q.forEach((p,k)=>k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(n===1){x.moveTo(...P(o,0,zz).slice(0,2));x.lineTo(...P(X-sd*SW*8.5,0,zz).slice(0,2))}x.stroke()}   // 階段は手前の形だけ
-      else for(const[u,v]of sides){poly([P(u[0],0,u[1]),P(v[0],0,v[1]),P(v[0],H,v[1]),P(u[0],H,u[1])]);x.stroke()}x.setLineDash([]);return}
+    if(!mode){x.lineJoin="round";x.lineWidth=1;const fc=(q,z)=>{poly(q);x.fillStyle=mix(col,z);x.fill();x.setLineDash([2,3]);x.strokeStyle=rgba(col,.34);x.stroke()};
+      for(const[u,v,wide]of sides){const q=[P(u[0],0,u[1]),P(u[0],H,u[1]),P(v[0],H,v[1]),P(v[0],0,v[1])];if(front(q)){fc(q,wide?.13:.09);x.setLineDash([]);reg(X,Z,H,d,n,q,u,v)}}fc(top4,.2);x.setLineDash([]);reg(X,Z,H,d,n,top4);x.setLineDash([]);return}
     x.lineJoin="round";
     for(const[u,v,wide]of sides){
       const q=[P(u[0],0,u[1]),P(u[0],H,u[1]),P(v[0],H,v[1]),P(v[0],0,v[1])];if(!front(q))continue;
       poly(q);x.fillStyle=mix(col,mode===1?.13:wide?.42:.27);x.fill();x.strokeStyle=rgba(col,mode===1?.85:.9);x.lineWidth=mode===1?1:.8;x.stroke();
       if(mode===3){x.beginPath();for(let m=1;m<9;m++){const Y=d*m*z,g=P(u[0],Y,u[1]),k=P(v[0],Y,v[1]);x.moveTo(g[0],g[1]);x.lineTo(k[0],k[1])}x.strokeStyle=rgba(col,.8);x.lineWidth=1;x.stroke()}
       if(mode===2&&wide){x.beginPath();const wx=(u[0]+v[0])/2,hw=W2*.24,hh=Math.min(d*.24,1.5);for(let m=0;m<n;m++){const Y=d*(m+.5)*z,g=P(wx-hw,Y-hh,u[1]),k=P(wx+hw,Y-hh,u[1]),o=P(wx+hw,Y+hh,u[1]),r=P(wx-hw,Y+hh,u[1]);x.moveTo(g[0],g[1]);x.lineTo(k[0],k[1]);x.lineTo(o[0],o[1]);x.lineTo(r[0],r[1]);x.closePath()}x.fillStyle=`rgba(255,240,165,${.72+.2*Math.sin(t/700+n*2+d)})`;x.fill()}
+      reg(X,Z,H,d,n,q,u,v);
     }
-    poly(top4);x.fillStyle=mode===1?mix(col,.24):col;x.fill();x.strokeStyle=mode===1?col:"rgba(255,255,255,.75)";x.lineWidth=1;x.stroke();
+    poly(top4);x.fillStyle=mode===1?mix(col,.24):col;x.fill();x.strokeStyle=mode===1?col:"rgba(255,255,255,.75)";x.lineWidth=1;x.stroke();reg(X,Z,H,d,n,top4);
   };
   // ボールちゃんの通り道
   const way=[];for(const b of B){const n=cleared(b.d),p=(X,Y)=>way.push([b.X+X,Y,b.Z,b.d]);for(const j of[3,6,9])p(-PW/2-SW*(9.5-j),n>0?b.d*j:0);p(0,n>4?b.d*9:0);for(const j of[9,6,3])p(PW/2+SW*(9.5-j),n>2?b.d*j:0)}
-  let ball=null;if(e>1.2){const T=(e-1.2)/.42%way.length,i=Math.floor(T),f=T-i,A=way[i],C=way[(i+1)%way.length],pk=Math.max(A[1],C[1])+13,Y=f<.5?lerp(pk,A[1],(1-f*2)**2):lerp(pk,C[1],(f*2-1)**2);ball={p:[lerp(A[0],C[0],f),Y,lerp(A[2],C[2],f)],of:[A[3],C[3]],spin:T*2}}
+  let ball=null;if(e>.3+T3.ms/1000){const T=(e-.3-T3.ms/1000)/.42%way.length,i=Math.floor(T),f=T-i,A=way[i],C=way[(i+1)%way.length],pk=Math.max(A[1],C[1])+13,Y=f<.5?lerp(pk,A[1],(1-f*2)**2):lerp(pk,C[1],(f*2-1)**2);ball={p:[lerp(A[0],C[0],f),Y,lerp(A[2],C[2],f)],of:[A[3],C[3]],spin:T*2}}
   const drawBall=()=>{const p=P(...ball.p);CC=THEME[ball.of[0]][0];blob(x,p[0],p[1],clamp(5.4*p[2],8,17),1,1,{t,mood:"happy",spin:ball.spin});ball=null};
   // 段の数とメダル：手前がわの地面に
-  const fz=Math.cos(yaw)>=0?1:-1;
+  const fz=Math.cos(yaw)>=0?1:-1,sgX=sy>=0?1:-1;
   const label=b=>{
-    const p=P(b.X,0,b.Z+fz*(DP/2+9)),d=b.d,z=clamp(9*p[2],15,30);x.font=`700 ${z}px ${NF}`;x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";x.lineWidth=5;x.strokeStyle="#03050d";x.strokeText(d,p[0],p[1]);x.fillStyle=cleared(d)?THEME[d][0]:rgba(THEME[d][0],.55);x.fillText(d,p[0],p[1]);
+    const p=P(b.X+sgX*(BW+9)*mz,-3,b.Z+fz*(DP/2+11)*(1-mz)),d=b.d,z=clamp(9*p[2],lerp(23,15,mz),30);p[1]+=z*(.75*(1-sp)*(1-mz*.6)+.3*(1-mz));x.font=`700 ${z}px ${NF}`;x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";x.lineWidth=5;x.strokeStyle="#03050d";x.strokeText(d,p[0],p[1]);x.fillStyle=cleared(d)?THEME[d][0]:rgba(THEME[d][0],.55);x.fillText(d,p[0],p[1]);
     for(let k=1;k<6;k++){const m=medOf(d,k);x.beginPath();x.arc(p[0]+(k-3)*z*.36,p[1]+z*.72,z*.12,0,TAU);x.fillStyle=m?MC[m]:cleared(d)>=k?"rgba(200,225,255,.55)":"rgba(160,200,255,.18)";x.fill()}
   };
   TN.cells=[];
   // 奥から手前へかく
-  const ord=[...B].sort((a,b)=>Math.abs(b.Z-eye[2])-Math.abs(a.Z-eye[2])||Math.abs(b.X-eye[0])-Math.abs(a.X-eye[0]));
+  const sx=sy>=0?1:-1,sz=cy>=0?1:-1,ord=[...B].sort((a,b)=>mz<1?(a.g-b.g)*sz||(a.X-b.X)*sx:(a.Z-b.Z)*sz);   // 横のときは左右、縦のときは前後で決まる
   ord.forEach((b,oi)=>{
-    const d=b.d,n=cleared(d),q=j=>.02+.98*ease((e-.06*(d-2)-.12*j)/.5),L=[];
+    const d=b.d,n=cleared(d),q=j=>.02+.98*ease((gr-.06*(d-2)-.12*j)/.5),L=[],pl=slab(b);
     for(let j=1;j<10;j++){
       const u=-PW/2-SW*(9.5-j),z1=q(1),z3=q(3);
       L.push([u,SW,DP,n>0?d*j*z1:d*j,THEME[d][0],n>1?2:n>0?1:0,j,z1]);L.push([-u,SW,DP,n>2?d*j*z3:d*j,THEME[d][0],n>3?2:n>2?1:0,j,z3]);
     }
     const z5=q(5);L.push([0,PW,DP+5,n>4?d*9*z5:d*9,THEME[d][1],n>4?3:0,9,z5]);
     L.sort((a,c)=>Math.abs(c[0]+b.X-eye[0])-Math.abs(a[0]+b.X-eye[0]));
-    for(const[u,W2,D2,H,col,mode,j,z]of L){sd=Math.sign(u);box(b.X+u,b.Z,W2,D2,H,col,mode,d,j,z)}
-    label(b);
+    for(const[u,W2,D2,H,col,mode,j,z]of L){ck=Math.sign(u);box(b.X+u,b.Z,W2,D2,H,col,mode,d,j,z)}
     const tp=P(b.X,n>4?d*9*z5:0,b.Z);
     if(palLv(d)>1)pal(x,tp[0],tp[1],clamp(4.6*tp[2],7,14),d,{t,hop:Math.abs(Math.sin(t/300+d))*5,mood:"happy"});
     if(ball&&ball.of.every(k=>ord.findIndex(o=>o.d===k)<=oi))drawBall();
-    const c=[[-HW,-DP/2],[HW,-DP/2],[-HW,DP/2],[HW,DP/2]].map(([X,Z])=>P(b.X+X,0,b.Z+Z)),l=Math.min(...c.map(p=>p[0])),r=Math.max(...c.map(p=>p[0])),y=Math.max(...c.map(p=>p[1]));
-    TN.cells.unshift({d,x:l,w:r-l,y:y-20,h:y-20-P(b.X,d*9,b.Z)[1]});   // 手前を先に調べる
+    const sil=z=>[[-HW,0],[-PW/2-SW,d*9],[PW/2+SW,d*9],[HW,0]].map(([X,Y])=>P(b.X+X,Y,b.Z+z)),lp=P(b.X+sgX*(BW+9)*mz,0,b.Z+fz*(DP/2+11)*(1-mz)),r=17;
+    TN.cells.unshift({d,pg:[sil(DP/2),sil(-DP/2),pl,[[lp[0]-r,lp[1]-r],[lp[0]+r,lp[1]-r],[lp[0]+r,lp[1]+r],[lp[0]-r,lp[1]+r]]]});   // 手前を先に調べる
   });
+  const hv=!still||TN.drag&&TN.drag.go?null:TN.mp?TN.faces.filter(f=>inPoly(f.q,...TN.mp)).pop():TN.sel?TN.faces.filter(f=>f.k===TN.sel).pop():null;TN.hk=hv?hv.k:"";x.canvas.style.cursor=TN.hk?"pointer":"";
+  ord.forEach(label);   // 数字は建物にかくれないよう、最後に
+  if(TN.hk){const z=clamp(w*.045,30,44);x.font=`700 ${z}px ${NF}`;const tw=x.measureText(hv.v).width+z*.7,X=clamp(hv.a[0],tw/2+6,w-tw/2-6),Y=Math.max(hv.a[1]-z*1.15,z*.7+6),T=THEME[hv.d][0];   // 高さの数
+    x.beginPath();x.roundRect(X-tw/2,Y-z*.62,tw,z*1.24,8);x.fillStyle="rgba(3,5,13,.94)";x.fill();x.strokeStyle=T;x.lineWidth=2.5;x.stroke();x.textAlign="center";x.textBaseline="middle";x.fillStyle="#fff";x.fillText(hv.v,X,Y+z*.05)}
   // 指で回せるしるし（回したら消える）
-  if(!TN.hand&&e>.8){const a=Math.min(1,(e-.8)*2)*.85,X=w/2,Y=h-92,q=Math.sin(t/420)*12;x.save();x.globalAlpha=a;x.strokeStyle="#fff";x.fillStyle="#fff";x.lineWidth=2.4;x.lineCap="round";x.beginPath();for(const s of[-1,1]){x.moveTo(X+s*22,Y);x.lineTo(X+s*40,Y);x.moveTo(X+s*33,Y-7);x.lineTo(X+s*40,Y);x.lineTo(X+s*33,Y+7)}x.stroke();x.beginPath();x.arc(X+q,Y,7,0,TAU);x.fill();x.restore()}
+  if(!TN.hand&&still){const g=low?.72:1,X=w/2,Y=h-(low?78:112),q=Math.sin(t/520),hx=X+q*17*g,z=2.05*g;x.save();x.lineCap=x.lineJoin="round";
+    for(const s of[-1,1]){const on=clamp(q*s*1.6,0,1),b=X+s*(50+on*5)*g,c=X+s*(84+on*5)*g,r=12*g;x.globalAlpha=.6+.4*on;x.beginPath();x.moveTo(b,Y);x.lineTo(c,Y);x.moveTo(c-s*r,Y-r);x.lineTo(c,Y);x.lineTo(c-s*r,Y+r);x.strokeStyle="rgba(0,229,255,.35)";x.lineWidth=10*g;x.stroke();x.strokeStyle="#eafcff";x.lineWidth=4*g;x.stroke()}
+    x.globalAlpha=1;const ty=Y-15*g;x.beginPath();x.arc(hx,ty,(9+(t/40%14))*g,0,TAU);x.strokeStyle=rgba("#00e5ff",.7*(1-t/40%14/14));x.lineWidth=2;x.stroke();   // 指先の波
+    x.translate(hx-11*z,ty-3*z);x.scale(z,z);x.fillStyle="rgba(4,24,40,.96)";x.fill(YUBI);x.strokeStyle="rgba(0,229,255,.4)";x.lineWidth=3.4;x.stroke(YUBI);x.strokeStyle="#eafcff";x.lineWidth=1.25;x.stroke(YUBI);x.restore()}
   CC=keep[0];setFeet(DAN=keep[1]);
 }
 function drawName(t){ // はずむ → 歩く
@@ -1846,6 +1842,7 @@ const ICON={
 const ring=(d,R,c)=>`<polygon class="${c}" points="${SH[d].map(([x,y])=>`${(50+x*R).toFixed(1)},${(50-y*R).toFixed(1)}`).join(" ")}" fill="${c==="r1"?"rgba(3,5,13,.72)":"none"}" stroke="currentColor" stroke-width="${c==="r1"?2.4:1}" stroke-linejoin="round"/>`;
 const stars=n=>"★".repeat(n)+`<span>${"★".repeat(3-n)}</span>`;
 function show(n){
+  YURUN=null;
   if(n!=="duel"&&DUEL)duelClose();
   for(const s of["home","help","pick","rec","res","town"])$("#"+s).hidden=s!==n;
   $("#hud").hidden=$("#pad").hidden=n!=="play";$("#recB").hidden=$("#townB").hidden=$("#helpB").hidden=n!=="home";
@@ -1908,7 +1905,7 @@ function records(){
   $("#recT").innerHTML=(recG===1?"":`<tr><th></th>${ps.map(p=>`<th colspan="2">${"①②"[(p-1)%2]} ${STH[p]}</th>`).join("")}</tr>`)+`<tr><th></th>${ps.map(()=>`<th>タイム</th><th>テストなら</th>`).join("")}</tr>`+
     [2,3,4,5,6,7,8,9].map(d=>`<tr><th>${d}の<ruby>段<rt>だん</rt></ruby></th>${ps.map(p=>`<td>${c(DB.rec[recKey(d,p,DB.lv)])}</td>`).join("")}</tr>`).join("");
 }
-$("#dans").onclick=e=>{const b=e.target.closest(".dan");if(b){sfx.tap();pickDan(+b.dataset.d)}};
+$("#dans").onclick=e=>{const b=e.target.closest(".dan");if(b){sfx.tap();runUp(+b.dataset.d)}};
 document.querySelectorAll("[data-go=home]").forEach(b=>b.onclick=()=>{sfx.tap();home()});
 const LOCKC='<svg class="lc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M8 11V7a4 4 0 0 1 8 0v4M5 11h14v9H5Z"/></svg>';
 const LOCKO='<svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path class="sh" d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M5 11h14v9H5Z"/></svg>';
@@ -1919,13 +1916,17 @@ function helpTab(n){
 document.querySelector(".hs").onclick=e=>{const b=e.target.closest("button");if(b){sfx.tap();helpTab(+b.dataset.h)}};
 $("#helpB").onclick=()=>{sfx.tap();paint(3);helpTab(0);show("help")};
 $("#townB").onclick=()=>{sfx.tap();townOpen()};
-$("#tV").onclick=()=>{sfx.tap();TN.v3=!TN.v3;TN.t0=performance.now();TN.cells=[];tvLabel()};
-$("#tC").addEventListener("pointerdown",e=>{TN.moved=false;if(!TN.v3||TN.drag)return;TN.drag={id:e.pointerId,x:e.clientX,y:e.clientY,a:TN.yaw,b:TN.pit,go:0};try{e.target.setPointerCapture(e.pointerId)}catch(_){}});
+$("#tV").onclick=()=>{sfx.tap();TN.to=!TN.to;TN.lt=TN.t0=performance.now();TN.cells=[];tvLabel()};
+$("#tC").addEventListener("pointermove",e=>{if(e.pointerType==="mouse"){TN.mp=[e.clientX,e.clientY];TN.sel=""}});
+$("#tC").addEventListener("pointerleave",()=>{TN.mp=null});
+$("#tC").addEventListener("pointerdown",e=>{TN.pt=e.pointerType;if(TN.pt!=="mouse")TN.mp=null;TN.moved=false;if(TN.drag)return;TN.drag={id:e.pointerId,x:e.clientX,y:e.clientY,a:TN.yaw,b:TN.pit,go:0};try{e.target.setPointerCapture(e.pointerId)}catch(_){}});
 $("#tC").addEventListener("pointermove",e=>{const g=TN.drag;if(!g||g.id!==e.pointerId)return;const X=e.clientX-g.x,Y=e.clientY-g.y;if(!g.go&&Math.hypot(X,Y)<7)return;
-  if(!g.go){g.go=1;if(!TN.hand)g.a=TN.yaw+=Math.sin(performance.now()/2600)*.14;TN.hand=1}TN.moved=true;TN.yaw=g.a-X*.009;TN.pit=clamp(g.b+Y*.006,.16,1.35)});
+  if(!g.go){g.go=1;g.a=TN.yaw;g.b=TN.pit;TN.hand=1}TN.moved=true;TN.yaw=g.a-X*.009;TN.pit=clamp(g.b+Y*.006,0,1.5)});
 for(const k of["pointerup","pointercancel"])$("#tC").addEventListener(k,e=>{if(TN.drag&&TN.drag.id===e.pointerId)TN.drag=null});
-addEventListener("keydown",e=>{if($("#town").hidden||!TN.v3)return;const k={ArrowLeft:[.12,0],ArrowRight:[-.12,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];if(!k)return;e.preventDefault();TN.hand=1;TN.yaw+=k[0];TN.pit=clamp(TN.pit+k[1],.16,1.35)});
-$("#tC").onclick=e=>{if(TN.moved){TN.moved=false;return}const c=TN.cells.find(c=>e.clientX>=c.x&&e.clientX<c.x+c.w&&e.clientY<=c.y+46&&e.clientY>c.y-c.h);if(c){sfx.tap();pickDan(c.d)}};
+addEventListener("keydown",e=>{if($("#town").hidden)return;const k={ArrowLeft:[.12,0],ArrowRight:[-.12,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];if(!k)return;e.preventDefault();TN.hand=1;TN.yaw+=k[0];TN.pit=clamp(TN.pit+k[1],0,1.5)});
+$("#tC").onclick=e=>{if(TN.moved){TN.moved=false;return}
+  if(TN.pt!=="mouse"&&!TN.cells.some(c=>inPoly(c.pg[3],e.clientX,e.clientY))){const f=TN.faces.filter(f=>inPoly(f.q,e.clientX,e.clientY)).pop();if(!f||f.k!==TN.sel||!f.k){TN.sel=f?f.k:"";if(TN.sel)sfx.tap();return}}
+  const c=TN.cells.find(c=>c.pg?c.pg.some(q=>inPoly(q,e.clientX,e.clientY)):e.clientX>=c.x&&e.clientX<c.x+c.w&&e.clientY<=c.y+46&&e.clientY>c.y-c.h);if(c){sfx.tap();pickDan(c.d)}};
 $("#recB").onclick=()=>{sfx.tap();hDan=0;records()};
 $("#back").onclick=()=>{const d=G.d;sfx.tap();pickDan(d)};
 $("#eye").onclick=()=>{$("#mult").hidden=!$("#mult").hidden;if(G&&!$("#mult").hidden)G[G.phase==="ask"||G.phase==="sink"?"hint":"hintN"]=true;$("#eye").blur()};
