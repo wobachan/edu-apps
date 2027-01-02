@@ -30,6 +30,7 @@ body.blue{--me:var(--blue)}
 #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .pf{fill:var(--land);stroke:#7f6c4c;stroke-width:1.1;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:fill .3s}
 .pf.o0{fill:#e2624c;stroke:#fff}.pf.o1{fill:#3e70c4;stroke:#fff}
+.biwa,#homep .biwa{fill:#6fbfe6;stroke:#2f7fae;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
 .pf.off{fill:#c3d3cd;stroke:#a9bfb9}
 .pf.dim{opacity:.28}
 .pf.sel{fill:#ffd95a;stroke:#2a2320;stroke-width:3.5}
@@ -188,6 +189,12 @@ body.zukan #side,body.zukan #bar{--me:#2f7d6d}
 @media (max-width:760px){#title .main{position:sticky;bottom:0;z-index:2;background:var(--paper);margin:6px -10px 0;padding:8px 10px 12px;border-top:2px solid #2a232022}#title .main .p{font-size:25px;gap:7px;padding:6px 4px}#title .main .z{font-size:17px}#title .seg[data-k=bd]{gap:5px}#title .seg[data-k=bd] button{padding:1px}#title .seg[data-k=bd] button:nth-child(n+4){font-size:13px;line-height:1.6}}
 #vs .gb{position:absolute;left:50%;top:50%;width:auto;height:min(38vh,38vw);transform:translate(-50%,-50%);transition:transform 2.1s cubic-bezier(.12,.6,.2,1);filter:drop-shadow(0 5px 0 #0005);z-index:2}
 #vs.kj p{bottom:auto;top:4%}#vs.fr,#vs.fb{background:var(--ink)}#vs>svg:first-child>g{transition:opacity .3s}#vs.fr>svg:first-child>.b,#vs.fb>svg:first-child>.r{opacity:.3}
+#yubi{position:fixed;left:0;top:0;width:60px;height:72px;z-index:60;pointer-events:none;opacity:0;transition:transform .5s ease-in-out,opacity .2s}#yubi.on{opacity:1}
+#yubi svg{width:100%;height:100%;display:block;overflow:visible;transform-origin:34% 4%;filter:drop-shadow(0 3px 3px #0006)}#yubi i{position:absolute;left:34%;top:4%;width:54px;height:54px;margin:-27px;border:5px solid var(--me);border-radius:50%;box-shadow:0 0 0 2px #fff;opacity:0}
+#yubi b{position:absolute;left:82%;top:-10px;font-size:34px;line-height:1;color:var(--me);-webkit-text-stroke:6px #fff;paint-order:stroke;display:none}#yubi.m b{display:block}
+#yubi.tap svg{animation:yt .45s}#yubi.tap i{animation:yr .55s}@keyframes yt{45%{transform:translateY(5px) scale(.84)}}@keyframes yr{0%,30%{transform:scale(.3);opacity:0}45%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+@media(max-width:760px){#yubi{width:48px;height:58px}#yubi b{font-size:27px}}
+#ban{position:fixed;left:50%;top:42%;z-index:6;pointer-events:none;white-space:nowrap;font-weight:700;font-size:clamp(25px,6.2vw,64px);line-height:1.5;color:#fff;background:var(--me);border:4px solid #fff;outline:3px solid var(--ink);border-radius:10px;padding:.1em .6em;opacity:0}
 </style></head><body>
 <div id="app">
  <div id="bar">
@@ -211,6 +218,8 @@ body.zukan #side,body.zukan #bar{--me:#2f7d6d}
  </div>
 </div>
 <div class="scr" id="title"><div class="in"></div><svg id="tmap" aria-hidden="true"><defs><radialGradient id="tvg" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#17404f" stop-opacity="0"/><stop offset="1" stop-color="#17404f" stop-opacity=".5"/></radialGradient></defs><g id="cam"><path id="tg"/><path id="ta"/><g id="tm"></g><g id="tf" style="stroke:none"></g><g id="te" style="stroke:none"></g></g><rect id="tv" width="100%" height="100%" fill="url(#tvg)"/><g id="tc" style="stroke:none"></g></svg></div>
+<div id="ban" hidden aria-hidden="true"></div>
+<div id="yubi" aria-hidden="true"><i></i><svg viewBox="0 0 64 76"><path d="M19 62h33v13H19z" fill="var(--me)" stroke="#2a2320" stroke-width="3" stroke-linejoin="round"/><path d="M15 42V10a7 7 0 0 1 14 0v19q6-4 10 2 6-4 10 2 7-2 8 5v12q0 14-9 16H26Q20 65 16 59L5 46q-3-6 2-8 4-1 8 4z" fill="#ffd9a8" stroke="#2a2320" stroke-width="3" stroke-linejoin="round"/><path d="M29 29v11M39 31v9M49 33v8" stroke="#2a2320" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg><b>？</b></div>
 <div id="vs" hidden aria-hidden="true"></div>
 <div class="scr" id="homep" hidden></div>
 <div class="scr" id="rule" hidden><div class="in"></div></div>
@@ -926,6 +935,8 @@ const SE={
  open:()=>{taiko(0,.8);taiko(.18,.8);taiko(.4,.95,72);ki(.4);ki(.72,.16)}};
 /* 地図 */
 const svg=$('#map'),el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+// 琵琶湖：およその経度・緯度（手で入れた形）。滋賀県のヒントとして、はじめから描く
+const BIWA='M'+[[136.17,35.515],[136.12,35.475],[136.075,35.46],[136.035,35.4],[136.06,35.36],[136.095,35.33],[136.06,35.3],[136.015,35.285],[135.965,35.245],[135.955,35.2],[135.935,35.16],[135.92,35.11],[135.9,35.08],[135.885,35.045],[135.868,35.01],[135.905,34.985],[135.925,35.02],[135.935,35.075],[135.95,35.12],[135.985,35.145],[136.06,35.165],[136.085,35.2],[136.13,35.235],[136.185,35.255],[136.245,35.28],[136.28,35.325],[136.26,35.38],[136.215,35.4],[136.195,35.45],[136.14,35.45]].map(([o,a])=>{const m=v=>Math.log(Math.tan(Math.PI/4+v*Math.PI/360))*180/Math.PI;return((o-128.3)*60).toFixed(1)+' '+((m(45.75)-m(a))*60).toFixed(1)}).join('L')+'Z';
 let V,V0,ish=[0,0],node={},bd=[1,47],PTS={};
 const inB=c=>c>=bd[0]&&c<=bd[1];
 const lp=(c,o)=>c==47?[PF[47].l[0]+ish[0],PF[47].l[1]+ish[1]]:(c==46&&o==47)?[AMAMI[0]+ish[0],AMAMI[1]+ish[1]]:PF[c].l;
@@ -936,6 +947,7 @@ function drawMap(b){bd=BOARD[b];const mw=$('#mapw').getBoundingClientRect(),wide
  for(let c=1;c<48;c++){const P=PF[c];if(!oki&&c==47)continue;const g=el('g',{class:'pf'+(inB(c)?'':' off')},$('#gp'));g.dataset.c=c;
   if(P.d)el('path',{d:P.d},g);if(P.i&&oki)el('path',{d:P.i,transform:`translate(${ish})`},g);node[c]=g;
   const pts=[];for(const[d,s]of[[P.d,[0,0]],[oki?P.i:'',ish]])for(const m of(d||'').matchAll(/(-?[\d.]+) (-?[\d.]+)/g))pts.push([+m[1]+s[0],+m[2]+s[1]]);PTS[c]=pts}
+ if(inB(25))el('path',{class:'biwa',d:BIWA},$('#gp'));
  V0=b=='all'?[-10,-12,1255,1235]:b=='east'?[415,-12,830,985]:b=='west'?(wide?[-12,662,932,584]:[-12,650,685,715]):boxV(oki);V=[...V0];setV()}
 // 2地方の盤：その範囲の都道府県（と沖縄のわく）がちょうど入る大きさ
 function boxV(oki){const p=Object.keys(PTS).filter(c=>inB(+c)).flatMap(c=>PTS[c]);if(oki)p.push([4+ish[0],-4+ish[1]],[430+ish[0],320+ish[1]]);
@@ -1004,7 +1016,7 @@ function cardHTML(k,i,on){const P=PF[k.c],ken=cfg.lv==1&&!(G&&G.o[k.c]!==undefin
 
  let c='card'+(on?' on':''),pic='',tx='';
  if(k.t==0){c+=' big';tx=kn(k.c)}else if(k.t==1){c+=' shape'+(cfg.lv==1?' wk':'');pic=shape(k.c,'#2a2320',k.rot);tx=cfg.lv==1?ken+itm(P.it[k.x||0]):''}
- else{const it=P.it[k.t-2];pic=ic(it[0]);tx=ken+(it[2]?`<span class="no1">日本一</span> `:'')+rb(it[1])}
+ else{const it=P.it[k.t-2];pic=ic(it[0]);tx=ken+(it[2]?`<span class="no1">日本一</span> <span style="display:inline-block">${rb(it[1])}</span>`:rb(it[1]))}
  const ow=G&&cfg.lv==1&&!G.cs[k.c]?G.o[k.c]:undefined,me=G&&(G.st?G.st.p:G.p),tag=ow===undefined||G.busy&&!isCpu(me)?'':`<span class="tag" style="background:${me?'var(--blue)':'var(--red)'}">${rb(ow===me?'[城|しろ]':'うばう')}</span>`;
  return`<button class="${c}" data-i="${i}">${tag}${pic?`<span class="pic">${pic}</span>`:'<span class="pic">🚩</span>'}${tx?`<span class="tx">${tx}</span>`:''}</button>`}
 function paint(){if(!G)return;const p=G.st?G.st.p:G.p,my=!isCpu(p)&&!G.busy;
@@ -1032,12 +1044,16 @@ async function startTurn(){const id=gid;G.sel=-1;G.at=0;G.st=null;G.hl=null;G.an
  if(G.i%PER==0&&G.dealt!=G.i&&G.i){deal();G.dealt=G.i;SE.deal()}
  G.mk.forEach(k=>{if(k.t<2&&G.o[k.c]!==undefined)k.t=2+(k.x||0)}); // 場にあるうちに取られた都道府県は、名前・形の札を名産の札にかえる
  G.mk=G.mk.filter(k=>!dead(k));if(!G.mk.length)deal();if(!G.mk.length)return finish();
- G.busy=isCpu(G.p);paint();
+ G.busy=isCpu(G.p);paint();ban(G.p);
  if(!isCpu(G.p))return;
- await wait(900);if(id!=gid)return;
+ await wait(1300);if(id!=gid)return;
  const bi=cpuPick(1);
  G.sel=bi;paint();await wait(900);if(id!=gid)return;
  G.at=cpuGuess(G.mk[bi]);paint();await wait(800);if(id!=gid)return;resolve()}
+// 番の知らせ：真ん中に大きく出て、番の表示（#turn）へ縮みながら消える。じゃまをしないよう、出ている間もさわれる
+let banA;function ban(p){const e=$('#ban');if(banA)banA.cancel();e.innerHTML=cfg.vs=='cpu'?(p?'相手（コンピューター）の番！':'自分（赤）の番！'):(p?'🐲 青の番！':'🐯 赤の番！');e.hidden=false;
+ const t=$('#turn').getBoundingClientRect(),dx=t.left+t.width/2-innerWidth/2,dy=t.top+t.height/2-innerHeight*.42,o='translate(-50%,-50%) ';
+ banA=e.animate([{opacity:0,transform:o+'scale(.6)'},{opacity:1,transform:o+'scale(1.08)',offset:.1},{opacity:1,transform:o+'scale(1)',offset:.16},{opacity:1,transform:o+'scale(1)',offset:.66,easing:'ease-in'},{opacity:.5,transform:`translate(${dx}px,${dy}px) ${o}scale(.3)`,offset:.96},{opacity:0,transform:`translate(${dx}px,${dy}px) ${o}scale(.3)`}],{duration:1250});banA.onfinish=()=>e.hidden=true}
 // 自分が取ったときの得と、相手に取られたときの損を足して選ぶ（弱いほど気まぐれ）
 function cpuPick(p){const q=1-p,base=score(p).t-score(q).t,df=(k,w)=>{const o={...G.o},cs={...G.cs};if(o[k.c]===w)cs[k.c]=1;o[k.c]=w;return score(p,o,cs).t-score(q,o,cs).t-base};
  let bi=0,bs=-99;G.mk.forEach((k,i)=>{const v=df(k,p)-df(k,q)*[0,.4,.7][cfg.cpu]+Math.random()*[4,1.5,.3][cfg.cpu];if(v>bs){bs=v;bi=i}});return bi}
@@ -1097,6 +1113,31 @@ function finish(){mode='res';SE.end();const a=score(0),b=score(1),w=a.t==b.t?-1:
  <div class="zk"><button class="btn" id="again">もう一回</button><button class="btn" id="see" style="background:var(--ink)">地図を見る</button><button class="btn" id="rh" style="background:#2f7d6d">${rb('[表紙|ひょう.し]へ')}</button></div>`;
  $('#res').hidden=false;$('#again').onclick=newGame;$('#rh').onclick=title;$('#see').onclick=()=>{$('#res').hidden=true;$('#turn').textContent='';$('#hand').innerHTML='<button class="btn" id="bk">結果へ</button>';$('#hand').style.pointerEvents='';$('#tools').hidden=true;$('#bk').onclick=()=>$('#res').hidden=false};
  if($('#miss'))$('#miss').onclick=e=>{const x=e.target.closest('button');if(x)zukan(+x.dataset.c,true)}}
+/* 指の案内：次にさわる所を、指の絵が動いて教える。はじめの4手はすぐ、そのあとは4秒止まったときだけ出す。
+   地図の上では答えを教えないよう、正かいに関係なくでたらめに選んだ所を回る（？つき） */
+const YB={k:'',t:0,i:0,n:0,l:0,w:0};
+function yState(){const vis=e=>!$(e).hidden;
+ if(vis('#homep'))return $('#hok').disabled?'h':'k';
+ if(mode!='game'||!G||vis('#title')||vis('#rule')||vis('#res')||vis('#vs')||vis('#pop')||vis('#ban'))return'';
+ const p=G.st?G.st.p:G.p;if(isCpu(p))return'';
+ if(vis('#quiz'))return $('#quiz .ok')?'':'q';
+ return G.busy?'':G.at?'g':G.st||G.sel>=0?'m':'c'}
+function yAt(s,i){const mid=(e,x=.5,y=.5)=>{if(!e)return;const r=e.getBoundingClientRect();return[r.left+r.width*x,r.top+r.height*y]};
+ const cs=[...document.querySelectorAll('#hand .card')];
+ if(s=='c')return mid(cs[i%cs.length],.6,.55);if(s=='g')return mid($('#go'),.6,.6);if(s=='k')return mid($('#hok'),.6,.6);
+ if(s=='q'){const b=$('#quiz').querySelectorAll('.two button');return mid(b[i%b.length],.6,.6)}
+ if(s=='h')return mid(rnd([...document.querySelectorAll('#homep [data-c] path')]));
+ if(i%5==0)return mid($('#hand .card.on'),.6,.55);
+ const w=$('#mapw').getBoundingClientRect(),m=svg.getScreenCTM(),l=Object.keys(PF).filter(c=>inB(+c)).map(c=>{const[x,y]=lp(+c);return[x*m.a+m.e,y*m.d+m.f]}).filter(([x,y])=>x>w.left+30&&x<w.right-60&&y>w.top+60&&y<w.bottom-60&&Math.hypot(x-YB.x,y-YB.y)>50);
+ return l.length?rnd(l):undefined}
+setInterval(()=>{if(mode!='game'||!$('#rule').hidden)$('#ban').hidden=true;const e=$('#yubi'),s=yState(),now=performance.now(),k=s&&s+(G?[G.i,!!G.st,G.sel]:'');
+ if(k!=YB.k){Object.assign(YB,{k,t:now,i:0,l:0,w:s=='h'||s=='k'||G&&G.i<4?500:4000});e.className=''}
+ if(!s||now-YB.t<YB.w||now-YB.l<1150)return;
+ const q=yAt(s,YB.i);if(!q){YB.i++;return}YB.l=now;YB.i++;[YB.x,YB.y]=q;
+ if(!e.classList.contains('on'))e.style.transition='opacity .2s';else e.style.transition='';
+ e.style.transform=`translate(${q[0]-e.offsetWidth*.34}px,${q[1]-e.offsetHeight*.04}px)`;
+ e.className='on'+(s=='m'||s=='h'?' m':'');setTimeout(()=>{if(e.className)e.classList.add('tap')},520)},100);
+addEventListener('pointerdown',()=>{YB.t=performance.now();YB.w=4000;$('#yubi').className=''},true);
 /* ずかん */
 function zukan(c,back){hush();mode='zukan';gid++;document.body.classList.remove('blue');document.body.classList.add('zukan');drawMap('all');
  $('#title').hidden=$('#res').hidden=true;$('#tools').hidden=$('#hand').hidden=$('#go').hidden=$('#pop').hidden=$('#guide').hidden=$('#ord').hidden=true;$('#zd').hidden=false;
@@ -1165,7 +1206,7 @@ function turn(now){cam.raf=0;if(mode!='title')return;cam.raf=requestAnimationFra
  if(cam.t>cam.mv+1600)goTo(cam.c%47+1)}
 /* 自分の都道府県：地図でさわって選び、端末に保存する。表紙に旗が立ち、その札が対戦の最初の6枚に必ず入る */
 const flag=(c,k=1,l=PF[c].l)=>{const[x,y]=l;return`<g class="fl" transform="translate(${x} ${y}) scale(${k})" style="pointer-events:none"><path d="M0 0V-78" fill="none" style="stroke-width:7;stroke-linecap:round"/><path d="M3 -76H62L50 -56L62 -36H3Z" fill="#ffd23e"/><text x="27" y="-54" font-size="30" fill="#cf3f2b" style="animation:none;text-anchor:middle;dominant-baseline:central">★</text></g>`};
-function homePick(c0){let c=c0||cfg.home||0;const e=$('#homep');e.innerHTML=`<h2>${rb('自分の都道府県は、どこ？')}</h2><svg viewBox="-10 -12 1255 1235"><rect x="4" y="-4" width="426" height="324" rx="8"/>${Object.keys(PF).map(i=>`<g data-c="${i}"><path d="${PF[i].d+PF[i].i}" fill="${RC[reg(+i)]}"/></g>`).join('')}<g class="f"></g></svg><div class="bar"><button class="ar" data-m="-1" aria-label="前へ">◀</button><b></b><button class="ar" data-m="1" aria-label="次へ">▶</button><button class="btn" id="hok">ここにする</button><button class="btn off" id="hno">${cfg.home?'旗をはずす':'やめる'}</button></div>`;
+function homePick(c0){let c=c0||cfg.home||0;const e=$('#homep');e.innerHTML=`<h2>${rb('自分の都道府県は、どこ？')}</h2><svg viewBox="-10 -12 1255 1235"><rect x="4" y="-4" width="426" height="324" rx="8"/>${Object.keys(PF).map(i=>`<g data-c="${i}"><path d="${PF[i].d+PF[i].i}" fill="${RC[reg(+i)]}"/></g>`).join('')}<path class="biwa" d="${BIWA}"/><g class="f"></g></svg><div class="bar"><button class="ar" data-m="-1" aria-label="前へ">◀</button><b></b><button class="ar" data-m="1" aria-label="次へ">▶</button><button class="btn" id="hok">ここにする</button><button class="btn off" id="hno">${cfg.home?'旗をはずす':'やめる'}</button></div>`;
  const sv=e.querySelector('svg'),show=()=>{e.querySelectorAll('[data-c]').forEach(g=>g.classList.toggle('on',+g.dataset.c==c));e.querySelector('.f').innerHTML=c?flag(c,1.2):'';e.querySelector('b').innerHTML=c?kn(c):'地図をタッチ';$('#hok').disabled=!c;$('#hok').style.opacity=c?1:.4};
  sv.onclick=v=>{const g=v.target.closest('[data-c]');let t=g&&+g.dataset.c;
   if(!t){const m=sv.getScreenCTM().inverse(),x=v.clientX*m.a+m.e,y=v.clientY*m.d+m.f;let bd=70;for(let i=1;i<48;i++){const d=Math.hypot(PF[i].l[0]-x,PF[i].l[1]-y);if(d<bd){bd=d;t=i}}}
