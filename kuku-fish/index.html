@@ -477,7 +477,7 @@ function update(dt){
     f.zap=Math.max(0,(f.zap||0)-dt);
     if(f.sp===8)for(const p of foods){if(p.own===f&&p.ownT>0)continue;const dx=p.x-f.x,dy=p.y-f.y,d=Math.hypot(dx,dy);if(d<SUCK&&d>1&&Math.abs(adiff(Math.atan2(dy,dx),f.a))<.34){p.x-=dx/d*240*dt;p.y-=dy/d*240*dt}}
     if(f.want!=null&&!f.stop){const m=CFG.turn*f.s.turn*(1-Math.min(.35,u/500))*dt*(go?1.15:1);f.a+=clamp(adiff(f.want,f.a),-m,m)}
-    let v=f.stop?0:CFG.speed[opt.lv]*f.s.spd*(f.slow?.45:go?(f.fever?1.5:CFG.dash*(f.s.dash||1)):1)*(f.hu?1.06:1);
+    let v=f.stop?0:CFG.speed[opt.lv]*f.s.spd*(f.slow?.45:can?CFG.dash*(f.s.dash||1):1)*(f.hu?1.06:1);
     f.x+=Math.cos(f.a)*v*dt;f.y+=Math.sin(f.a)*v*dt;
     const r=Math.hypot(f.x,f.y),lim=CFG.R-f.w;if(r>lim){f.x*=lim/r;f.y*=lim/r}
     const T=f.tr;let l=T[T.length-1],d=Math.hypot(f.x-l.x,f.y-l.y);
@@ -955,7 +955,7 @@ function how(){
   const cell=i=>`<div class="hc">${isOpen(i)?`<img src="${pic(i)}" alt="${SP[i].name}">`:'<b>？</b>'}<span>だん${LOCK[i].n}つ<br>${LOCK[i].p}点</span></div>`;
   $('bHt').innerHTML=ru('[練|れん][習|しゅう]する');
   $('hwIn').innerHTML=`<h1>${ru('[遊|あそ]び[方|かた]')}</h1><div class="hp">${HOWP.map(q=>`<figure><canvas width="780" height="336" aria-hidden="true"></canvas><figcaption>${ru(q[0]+(eel(0)&&q[0].startsWith('ダッシュ')?'。[電|でん][気|き]は '+PSN.cool+'[秒|びょう]で たまる':''))}</figcaption></figure>`).join('')}</div>
-   <p class="hf">${ru('🌈 フィーバー[中|ちゅう]は、にじ[色|いろ]になって [速|はや]く [泳|およ]ぐ。ぶつかった [相|あい][手|て]が バラバラに！')}</p>
+   <p class="hf">${ru('🌈 フィーバー[中|ちゅう]は、にじ[色|いろ]になる。ぶつかった [相|あい][手|て]が バラバラに！')}</p>
    <div class="hw"><section><p class="hq">${ru('[秘|ひ][密|みつ]の [技|わざ]をもった [強|つよ]い [魚|さかな]を、ゲットできるかな')}</p><h2>${ru('クリアした だんの [数|かず]と [点|てん]、[両|りょう][方|ほう] そろうと [出|で]る [魚|さかな]')}</h2><div class="hr">${ORD.filter(i=>LOCK[i]).map(cell).join('')}</div></section></div>
    <p class="hn">${ru('ぶつかると、うまった ますも 3[分|ぶん]の1 へる。[練|れん][習|しゅう]では、クリアも [点|てん]も つかない。')}</p>`;
   document.querySelectorAll('.hp canvas').forEach((e,i)=>{const c=e.getContext('2d');c.scale(2,2);HOWP[i][1](c)});
