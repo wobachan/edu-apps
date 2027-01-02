@@ -563,7 +563,7 @@ const ugoku=o=>{const a=G.pl[o.b].d;return MZ()&&heruO(o)?a-Math.round(a*(100-o.
 function atoQ(o,me){
  const x=ugoku(o),i=o.from===null||(o.to!==null&&!o.give)?o.to:o.b,up=i===o.to,a=G.pl[i].d,c=Math.max(0,up?a+x:a-x);
  const t=o.give?'[残|のこ]りは':(o.to===null?'[減|へ]った':o.to===o.b?'[増|ふ]えた':'もらった')+' 後は';
- return {q:NAN3+(i!==me||(up&&i!==o.b)?who(i)+'の ':'')+t+' 何点かな？',c,cands:[x,up?a-x:a+x,up?a+o.p:a-o.p,up?a+a*o.p/100:a-x*2]};
+ return {q:NAN3+(i!==me||(up&&i!==o.b)?who(i)+'の ':'')+t+' 何点かな？',c,aite:i===o.b?G.pl[1-i].d*(100+(up?o.p:-o.p))/100:a+a*o.p/100,cands:[x,up?a-x:a+x,up?a+o.p:a-o.p,up?a+x*2:a-x*2]};
 }
 const NAN3='<span class="nan">[難易度|なん.い.ど] <i>★★★</i></span>';
 const raw=o=>G.pl[o.b].d*o.p/100;
@@ -1287,10 +1287,10 @@ function choose(s){
  if(G.busy)return;G.busy=true;
  const me=G.turn,target=dest(me,s);
  const stepf=()=>{
-  if(G.pl[me].pos<target){G.pl[me].pos++;sfx.step();drawPieces();later(stepf,170)}
+  if(G.pl[me].pos<target){G.pl[me].pos++;sfx.step();drawPieces();later(stepf,340)}
   else arrive(me)
  };
- later(stepf,150);
+ later(stepf,300);
 }
 // 着いた マスを 大きくして、読む 時間を とってから 中身へ
 function arrive(me){
@@ -1349,15 +1349,17 @@ function closeM(){noCoin();ov.classList.remove('on');md.innerHTML=''}
 
 /* 問題の こたえ候補（よくある まちがいを まぜる） */
 // 「だいたい 何点か」が 分かれば よいので、1点ちがいなど 近すぎる数は 入れない（正解とも、ほかの まちがいとも gap 以上 はなす）
-function distract(c,cands){
+// aite=もう一方の 隊の 点を もとにした 答え。必ず 入れる（正解と 同じ・1点ちがいの ときだけ 入れない）
+function distract(c,aite,cands){
  const gap=Math.max(3,Math.round(c*.1));
- const all=[c],far=x=>x>0&&all.every(y=>Math.abs(x-y)>=gap);
- for(const v of cands){const x=Math.round(v);if(far(x))all.push(x);if(all.length>=3)break}
+ const all=[c],m=Math.round(aite);if(m>0&&Math.abs(m-c)>=2)all.push(m);
+ const far=x=>x>0&&all.every(y=>Math.abs(x-y)>=gap);
+ for(const v of cands){if(all.length>=3)break;const x=Math.round(v);if(far(x))all.push(x)}
  let k=1;while(all.length<3){const x=c+(k%2?1:-1)*gap*Math.ceil(k/2)*2;if(far(x))all.push(x);k++}
  return shuffle(all);
 }
-function challenge(me,q,c,cands,zu,after){
- const ans=distract(c,cands);
+function challenge(me,q,c,aite,cands,zu,after){
+ const ans=distract(c,aite,cands);
  const el=document.getElementById('chal');
  md.classList.add('quiz');later(()=>el.scrollIntoView({block:'nearest',behavior:'smooth'}),60);
  el.innerHTML=`<div class="q">${q.startsWith(NAN3)?rb(NAN3):''}<span class="mon">${rb('[問題|もん.だい]！')}</span>${rb(q.replace(NAN3,''))}</div><div class="ans">${ans.map(v=>`<button data-v="${v}">${v}点</button>`).join('')}</div>
@@ -1491,8 +1493,8 @@ function runOps(me,ops,icon,head,done){
  if(!can){openM(intro+ops.map(relHTML).join('')+`<button class="big br nextb" id="go">${rb('[結果|けっ.か]を 見る')}</button>`,col);document.getElementById('go').onclick=()=>{sfx.tap();reveal(me,ops,icon,head,null,done)};return}
  const o=ops[0],c=Math.round(raw(o)),other=G.pl[1-o.b].d;
  openM(intro+`<div id="chal"></div>`,col);
- if(MZ()){const q=atoQ(o,me);return challenge(me,q.q,q.c,q.cands,atoZu(o,c),ok=>reveal(me,ops,icon,head,ok,done))}
- challenge(me,opQ(o,me),c,[other*o.p/100,o.p,G.pl[o.b].d*o.p/10,G.pl[o.b].d-c,c*2],opZu(o),ok=>reveal(me,ops,icon,head,ok,done));
+ if(MZ()){const q=atoQ(o,me);return challenge(me,q.q,q.c,q.aite,q.cands,atoZu(o,c),ok=>reveal(me,ops,icon,head,ok,done))}
+ challenge(me,opQ(o,me),c,other*o.p/100,[o.p,G.pl[o.b].d*o.p/10,G.pl[o.b].d-c,c*2],opZu(o),ok=>reveal(me,ops,icon,head,ok,done));
 }
 // 点数の変わり方の式：80＋16＝96（動く数は 図や式の同じ数と同じ色）
 const chgShiki=(b,v,a,iro='ik')=>`${b}${v?`<span class="${iro}">${v>0?'＋':'−'}${Math.abs(v)}</span>`:''}＝<b class="ato">${a}</b>`;
@@ -1628,7 +1630,7 @@ function doBox(me,done){
   const A=document.getElementById('bA'),B=document.getElementById('bB');
   (k==='a'?A:B).classList.add('pick');(k==='a'?B:A).classList.add('dim');A.disabled=B.disabled=true;
   if(G.calc&&!isCPU(me)){
-   challenge(me,'[埋|う]まっている [化石|か.せき]は 全部で 何点分？',bx.T,[bx.x*bx.p/100,bx.x+bx.p,bx.x*bx.p/10,bx.x*2],zu,ok=>fin(k,ok));
+   challenge(me,'[埋|う]まっている [化石|か.せき]は 全部で 何点分？',bx.T,0,[bx.x*bx.p/100,bx.x+bx.p,bx.x*bx.p/10,bx.x*2],zu,ok=>fin(k,ok));
   }
   else later(()=>fin(k,null),700);
  };
