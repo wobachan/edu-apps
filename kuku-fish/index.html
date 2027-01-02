@@ -455,10 +455,10 @@ function think(f,dt){
   f.want=want;
 }
 
-// 電気：自分の画面に見えている魚を止める。しっぽの数を1つ使い、つぎまでためる
+// 電気：自分の画面に見えている魚を止める。しっぽはへらない。つぎまで20秒ためる
 function shock(f){
   const i=Math.max(0,humans.indexOf(f)),v=views()[i]||[0,0,W,H],z=(cams[i]||{}).z||1,X=Math.min(v[2]/2/z,ZAP[0]),Y=Math.min(v[3]/2/z,ZAP[1]);
-  loseTail(f,15);f.psn=tut?1:PSN.cool;f.zap=.6;f.zapTo=[];
+  f.psn=tut?1:PSN.cool;f.zap=.6;f.zapTo=[];
   for(const o of fish){if(o===f||o.fever||o.imm||o.inv>0)continue;let p=null;for(let k=0;k<o.P.length;k+=5){const q=o.P[k];if(Math.abs(q.x-f.x)<X&&Math.abs(q.y-f.y)<Y){p=q;break}}
     if(!p)continue;const t=o.hu?PSN.hu:PSN.cpu;if(t>o.stop){o.stop=t;o.stopBy=null;o.stopE=1}o.dash=false;f.zapTo.push([p.x,p.y]);spark(p.x,p.y,'#ffe95a',16,220)}
   spark(f.x,f.y,'#ffe95a',40,420);S.zap();shake=Math.max(shake,.4);if(tut)tutEv(f,'dash')}
@@ -469,7 +469,7 @@ function update(dt){
     f.inv=Math.max(0,f.inv-dt);f.slow=Math.max(0,f.slow-dt);f.fever=Math.max(0,f.fever-dt);f.flash*=Math.pow(.02,dt);
     const u=units(f);f.w+=((10+Math.min(12,Math.sqrt(u)*.85))-f.w)*Math.min(1,dt*4);
     for(const b of f.beads)b.g=Math.min(1,b.g+dt*3.2);
-    if(f.sp===9){const on=f.dash;if(on&&!f.dOn&&!f.psn&&!f.stop&&f.beads.length)shock(f);f.dOn=on;f.dash=false} // デンキウナギは、ダッシュのかわりに電気
+    if(f.sp===9){const on=f.dash;if(on&&!f.dOn&&!f.psn&&!f.stop)shock(f);f.dOn=on} // デンキウナギは、たまっていれば、おしたときに電気も流れる（そのままダッシュ）
     const can=f.dash&&!f.slow&&!f.stop,go=(can||f.fever)&&!f.stop;
     if(can&&tut&&(f.dashT+=dt)>.6){f.dashT=0;tutEv(f,'dash')} // ダッシュはいつでもでき、しっぽはへらない
     if(f.psn>0&&(f.psn=Math.max(0,f.psn-dt))===0&&f.hu)spark(f.x,f.y,f.sp===9?'#ffe95a':'#c77dff',14,180);
@@ -730,14 +730,14 @@ const FIG=(()=>{
       dash:svg(140,tab(h)+`<circle class="bl" cx="${h==null?112:cx+14}" cy="54" r="14" fill="#ffd84d" stroke="#fff" stroke-width="2"/><g class="ps">${hand(h==null?112:cx+14,54)}</g>${h==null?hand(40,40):''}`),cap}},
     keys:{move:t=>arrows(t),dash:t=>svg(130,`<g class="ps"><rect class="k bl" x="${t.length>5?6:30}" y="33" width="${t.length>5?118:70}" height="32" rx="7"/><text class="kt" x="65" y="54.5">${t}</text></g>`)}
   }})();
-const eel=i=>opt['f'+i]===9,dw=i=>eel(i)?ru('[電|でん][気|き]'):'ダッシュ';
+const eel=i=>opt['f'+i]===9,dw=i=>eel(i)?'ダッシュ<br>'+ru('＋[電|でん][気|き]'):'ダッシュ';
 function figs(i,kind,kb){ // i＝0左（一人）・1右。kb＝キーボードの方法だけ（キーボードのない端末では指の方法）
   const two=opt.pl>1,mq=q=>window.matchMedia&&matchMedia(q).matches,tp=navigator.maxTouchPoints>0||usedTouch,fine=mq('(any-pointer:fine)')||!tp,o=[],add=(s,c)=>o.push(`<figure>${s}<figcaption>${ru(c)}</figcaption></figure>`),mv=kind==='move';
   if(!two&&fine&&!kb){add(FIG.mouse[kind],mv?'マウス':'マウスを おしたまま');add(FIG.pad[kind],mv?'タッチパッド':'パッドを おしたまま')}
   if(tp&&!(kb&&fine)){const t=two&&W<H?FIG.touchV(i):FIG.touch(two?i:null);add(t[kind],mv?t.cap+'[指|ゆび]で なぞる':two?'💨を おす':'💨を おす')}
   if(fine)add(mv?FIG.keys.move(two&&!i?['W','A','S','D']:['↑','←','↓','→']):FIG.keys.dash(two&&i?'Enter':'スペースキー'),'キー');
   if(fine&&(!two||i))add(FIG.ten[kind],'テンキー');
-  const h=`<div class="fg">${o.join('')}</div>`;return!mv&&eel(i)?h.replace(/おしたまま/g,'おす').replace(/💨/g,'⚡'):h;
+  const h=`<div class="fg">${o.join('')}</div>`;return!mv&&eel(i)?h.replace(/💨/g,'⚡'):h;
 }
 // プレイ中：左下にうすく出す。始めの10秒は全部の方法、その後は消えてボタンだけ。ボタンを押すとキーボードの方法だけ出る（もう一度押すと消える）
 const GSEC=10;let gm=[0,0],gAuto=false; // gm：0＝ボタンだけ 1＝全部 2＝キーボードだけ
@@ -759,7 +759,7 @@ const ZN=n=>String(n).replace(/\d/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE
 const TUT=[
   {t:()=>'[光|ひか]る わまで [泳|およ]ごう',fig:'move',n:3,w:1},
   {t:f=>ZN(f.dan)+'のだんの [数|かず]を [食|た]べよう',n:3,w:1.2},
-  {t:f=>f.sp===9?'[電|でん][気|き]を ながそう':'ダッシュしよう',s:f=>f.sp===9?'しっぽの [数|かず]が 1つ とれるよ':'いつでも できるよ',fig:'dash',n:2,w:1.2},
+  {t:()=>'ダッシュしよう',s:f=>f.sp===9?'[電|でん][気|き]も ながれるよ':'いつでも できるよ',fig:'dash',n:2,w:1.2},
   {t:()=>'わざと ぶつかってみよう',ok:f=>'バラバラ！ '+ZN(f.dan)+'に もどる',n:1,w:3},
   {t:()=>'のこり [１|ひと]つの [数|かず]は？',ok:()=>'フィーバー！ [他|ほか]の [魚|さかな]に ぶつかろう',n:1,w:6.5}
 ];
@@ -946,7 +946,7 @@ const HOWP=(()=>{
    ['ちがう [数|かず]は、しっぽが へる',c=>{picFish(c,{sp:me(),x:195,y:42,ks:[3,2],open:1});num(c,d()*3+1,267,42,3);batu(c,335,42);yaji(c,40,128,0);num(c,d()*2,92,130);picFish(c,{sp:me(),x:290,y:128,ks:[3]})}],
    ['[体|からだ]に ぶつかると、バラバラ',c=>{picFish(c,{sp:ot(),hu:false,x:182,y:22,a:-Math.PI/2,ks:[4,3,2]});picFish(c,{sp:me(),x:146,y:88,ks:[3,2]});don(c,163,88,24);yaji(c,232,88,0);picFish(c,{sp:me(),x:352,y:36,ks:[]});num(c,d()*3,290,92);num(c,d()*2,336,130,0)}],
    ['[頭|あたま]どうしは、[長|なが]い [方|ほう]が [勝|か]ち',c=>{picFish(c,{sp:me(),x:196,y:58,ks:[4,3,2]});picFish(c,{sp:ot(),hu:false,x:236,y:58,a:Math.PI,ks:[2,1]});don(c,216,58,20);kan(c,150,20);yaji(c,310,98,Math.PI/2);num(c,d()*2,278,136,2);num(c,d(),338,136,3)}],
-   [eel(0)?'[電|でん][気|き]を ながすと、しっぽが へる':'ダッシュは、いつでも できる',c=>{c.strokeStyle='#8fe0ff';c.lineWidth=4;c.lineCap='round';c.beginPath();for(const[x,y,l]of[[150,38,90],[190,20,70],[150,124,90],[200,142,70]]){c.moveTo(x,y);c.lineTo(x+l,y)}c.stroke();if(eel(0)){num(c,d(),26,92,2);num(c,d()*2,80,80)}picFish(c,{sp:me(),x:318,y:80,ks:[4,3]})}],
+   ['ダッシュは、いつでも できる',c=>{c.strokeStyle='#8fe0ff';c.lineWidth=4;c.lineCap='round';c.beginPath();for(const[x,y,l]of[[150,38,90],[190,20,70],[150,124,90],[200,142,70]]){c.moveTo(x,y);c.lineTo(x+l,y)}c.stroke();picFish(c,{sp:me(),x:318,y:80,ks:[4,3]})}],
    ['9つの ますを [全|ぜん][部|ぶ] うめると、クリア！ '+CFG.fever+'[秒|びょう][間|かん] フィーバー',c=>{for(let k=1;k<=9;k++){const x=15+(k-1)*40;c.beginPath();c.roundRect(x,16,37,37,8);c.fillStyle='#ffe27a';c.fill();c.font='800 21px "BIZ UDPGothic",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#1b1400';c.fillText(d()*k,x+18.5,36)}picFish(c,{sp:me(),x:268,y:112,ks:[3,3,2],fever:1});tx(c,'★',340,112,62,'#ffd23d')}],
    ['[食|た]べた [数|かず]を たして、[点|てん]になる。ぶつかると 3[分|ぶん]の1 へる',c=>{[2,3,4].forEach((k,i)=>{num(c,d()*k,36+i*70,40,i);if(i)tx(c,'+',1+i*70,40,30,'#fff')});yaji(c,232,40,0);tx(c,d()*9+'点',316,40,40,'#ffb04d');picFish(c,{sp:ot(),hu:false,x:166,y:96,a:-Math.PI/2,ks:[3,2]});picFish(c,{sp:me(),x:128,y:126,ks:[1]});don(c,146,126,20);yaji(c,232,122,0);tx(c,d()*6+'点',316,122,40,'#ff6b84')}],
    ['1つの だんで ためられるのは '+CAP+'[点|てん]まで',c=>{[[2,1],[3,.55],[4,0]].forEach(([n,v],i)=>{const x=22+i*122;c.beginPath();c.roundRect(x,26,104,104,20);c.fillStyle='#0a2b4a';c.fill();c.strokeStyle=v===1?'#ffb04d':'#4f9cc8';c.lineWidth=4;c.stroke();tx(c,n,x+52,70,54,'#fff');c.fillStyle='#04162b';c.fillRect(x+14,106,76,11);c.fillStyle='#ff9d3c';c.fillRect(x+14,106,76*v,11)});tx(c,CAP,74,148,26,'#ffb04d');yaji(c,134,78,0);yaji(c,256,78,0)}]
@@ -954,7 +954,7 @@ const HOWP=(()=>{
 function how(){
   const cell=i=>`<div class="hc">${isOpen(i)?`<img src="${pic(i)}" alt="${SP[i].name}">`:'<b>？</b>'}<span>だん${LOCK[i].n}つ<br>${LOCK[i].p}点</span></div>`;
   $('bHt').innerHTML=ru('[練|れん][習|しゅう]する');
-  $('hwIn').innerHTML=`<h1>${ru('[遊|あそ]び[方|かた]')}</h1><div class="hp">${HOWP.map(q=>`<figure><canvas width="780" height="336" aria-hidden="true"></canvas><figcaption>${ru(q[0])}</figcaption></figure>`).join('')}</div>
+  $('hwIn').innerHTML=`<h1>${ru('[遊|あそ]び[方|かた]')}</h1><div class="hp">${HOWP.map(q=>`<figure><canvas width="780" height="336" aria-hidden="true"></canvas><figcaption>${ru(q[0]+(eel(0)&&q[0].startsWith('ダッシュ')?'。[電|でん][気|き]は '+PSN.cool+'[秒|びょう]で たまる':''))}</figcaption></figure>`).join('')}</div>
    <p class="hf">${ru('🌈 フィーバー[中|ちゅう]は、にじ[色|いろ]になって [速|はや]く [泳|およ]ぐ。ぶつかった [相|あい][手|て]が バラバラに！')}</p>
    <div class="hw"><section><p class="hq">${ru('[秘|ひ][密|みつ]の [技|わざ]をもった [強|つよ]い [魚|さかな]を、ゲットできるかな')}</p><h2>${ru('クリアした だんの [数|かず]と [点|てん]、[両|りょう][方|ほう] そろうと [出|で]る [魚|さかな]')}</h2><div class="hr">${ORD.filter(i=>LOCK[i]).map(cell).join('')}</div></section></div>
    <p class="hn">${ru('ぶつかると、うまった ますも 3[分|ぶん]の1 へる。[練|れん][習|しゅう]では、クリアも [点|てん]も つかない。')}</p>`;
