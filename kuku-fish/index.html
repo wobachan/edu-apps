@@ -173,7 +173,7 @@ button.on{background:#c9f3ff;color:#04233c;border-color:#fff;box-shadow:0 0 16px
   <div class="cp"><span id="cpx">えさは<ruby>倍<rt>ばい</rt>数<rt>すう</rt></ruby></span></div>
   <h1 class="lg"><canvas id="logo" role="img" aria-label="九九フィッシュ"></canvas></h1>
   <div class="row"><b>プレイ<ruby>人<rt>にん</rt>数<rt>ずう</rt></ruby></b><div class="op" data-k="pl"><button data-v="1"><ruby>一<rt>ひと</rt>人<rt>り</rt></ruby></button><button data-v="2"><ruby>二<rt>ふた</rt>人<rt>り</rt></ruby></button></div></div>
-  <div class="row"><b><ruby>何<rt>なん</rt></ruby>のだん<br>（<ruby>何<rt>なん</rt></ruby>の<ruby>倍<rt>ばい</rt>数<rt>すう</rt></ruby>）</b><div class="op dan" data-k="d0"></div></div>
+  <div class="row"><b><ruby>何<rt>なん</rt></ruby>の<ruby>段<rt>だん</rt></ruby><br>（<ruby>何<rt>なん</rt></ruby>の<ruby>倍<rt>ばい</rt>数<rt>すう</rt></ruby>）</b><div class="op dan" data-k="d0"></div></div>
   <div class="sides">
   <div class="row" id="rF0"><b id="lbF"><ruby>魚<rt>さかな</rt></ruby></b><div class="op fish" data-k="f0"></div></div>
   <div class="row" id="rF1"><b id="lbG"><ruby>魚<rt>さかな</rt></ruby>（<ruby>右<rt>みぎ</rt></ruby>）</b><div class="op fish" data-k="f1"></div></div>
@@ -680,12 +680,12 @@ function hud(v,f){
   g.font=`800 ${sm?17:22}px ${FT}`;g.lineWidth=5;g.strokeStyle='#04162b';g.fillStyle='#ffb04d';g.strokeText(f.pt+'P',mx,y+(nar?60:124));g.fillText(f.pt+'P',mx,y+(nar?60:124));
   if(f.ptD&&time-f.ptT<2){const u=time-f.ptT,pw=g.measureText(f.pt+'P').width/2;g.textAlign='left';g.globalAlpha=Math.min(1,(2-u)*2);g.fillStyle='#ff6b84';g.font=`800 ${nar?15:sm?19:28}px ${FT}`;const X=mx+pw+(nar?5:12),Y=y+(nar?60:124)+Math.min(1,u*3)*6;g.strokeText('−'+f.ptD,X,Y);g.fillText('−'+f.ptD,X,Y);g.globalAlpha=1;g.textAlign='center'}
   // めあて
-  {const z=String(f.dan).replace(/\d/,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)),T=[z+'のだんの','答','え（'+z+'の','倍','数','）をゲットせよ'],R=['','こた','','ばい','すう',''],yy=y+(nar?118:36);g.font=`800 20px ${FT}`;
+  {const z=String(f.dan).replace(/\d/,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0)),T=[z+'の','段','の','答','え（'+z+'の','倍','数','）をゲットせよ'],R=['','だん','','こた','','ばい','すう',''],yy=y+(nar?118:36);g.font=`800 20px ${FT}`;
     const fz=Math.min(25,20*(w-(nar?44:humans.length<2&&w>=560?440:272))/g.measureText(T.join('')).width);
     g.font=`800 ${fz}px ${FT}`;g.textAlign='left';const ws=T.map(t=>g.measureText(t).width),all=ws.reduce((a,b)=>a+b,0),tx=x+w/2-all/2;
     g.fillStyle='#04162bf7';g.beginPath();g.roundRect(tx-12,yy-fz*1.15,all+24,fz*1.95,10);g.fill();g.strokeStyle='#ffe27a88';g.lineWidth=1.3;g.stroke();
     g.fillStyle='#ffe27a';let q=tx;T.forEach((t,i)=>{g.textAlign='left';g.font=`800 ${fz}px ${FT}`;g.fillText(t,q,yy+fz*.1);if(R[i]){g.textAlign='center';g.font=`700 ${fz*.42}px ${FT}`;g.fillText(R[i],q+ws[i]/2,yy-fz*.72)}q+=ws[i]})}
-  if(f.cl!=null&&time-f.cl<2.6){g.textAlign='center';g.font=`800 ${sm?26:38}px ${FT}`;g.lineWidth=8;g.strokeStyle='#04162b';g.fillStyle='#ffe27a';const t=ZN(f.dan)+'のだん クリア！',yy=y+h*.3;g.strokeText(t,x+w/2,yy);g.fillText(t,x+w/2,yy)}
+  if(f.cl!=null&&time-f.cl<2.6){g.textAlign='center';g.font=`800 ${sm?26:38}px ${FT}`;g.lineWidth=8;g.strokeStyle='#04162b';g.fillStyle='#ffe27a';const t=ZN(f.dan)+'の段 クリア！',yy=y+h*.3;g.strokeText(t,x+w/2,yy);g.fillText(t,x+w/2,yy);const rx=x+w/2-g.measureText(t).width/2+g.measureText(ZN(f.dan)+'の').width+g.measureText('段').width/2;g.font=`700 ${sm?11:16}px ${FT}`;g.lineWidth=5;g.strokeText('だん',rx,yy-(sm?19:28));g.fillText('だん',rx,yy-(sm?19:28))}
   // じゅんい
   const rk=[...fish].sort((a,b)=>total(b)-total(a)),me=rk.indexOf(f),show=rk.slice(0,sm?3:5);if(!show.includes(f))show[show.length-1]=f;
   g.font=`700 ${sm?13:15}px ${FT}`;const lh=sm?19:23,ry=y+(humans.length>1&&W>=H?74:20);const pr=sm?130:178;plate(x+4,ry-lh/2-3,pr+4,lh*show.length+6);
@@ -758,7 +758,7 @@ let tut=null;
 const ZN=n=>String(n).replace(/\d/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0));
 const TUT=[
   {t:()=>'[光|ひか]る わまで [泳|およ]ごう',fig:'move',n:3,w:1},
-  {t:f=>ZN(f.dan)+'のだんの [数|かず]を [食|た]べよう',n:3,w:1.2},
+  {t:f=>ZN(f.dan)+'の[段|だん]の [数|かず]を [食|た]べよう',n:3,w:1.2},
   {t:()=>'ダッシュしよう',s:f=>f.sp===9?'[電|でん][気|き]も ながれるよ':'いつでも できるよ',fig:'dash',n:2,w:1.2},
   {t:()=>'わざと ぶつかってみよう',ok:f=>'バラバラ！ '+ZN(f.dan)+'に もどる',n:1,w:3},
   {t:()=>'のこり [１|ひと]つの [数|かず]は？',ok:()=>'フィーバー！ [他|ほか]の [魚|さかな]に ぶつかろう',n:1,w:6.5}
@@ -918,8 +918,8 @@ function fishMap(i){if(i===9){const v=MAPSA.v;return`<svg viewBox="${v.join(' ')
   return`<svg viewBox="${v.join(' ')}" role="img" aria-label="すむ所の地図"><clipPath id="mc"><rect x="${v[0]}" y="${v[1]}" width="${v[2]}" height="${v[3]}"/></clipPath><g clip-path="url(#mc)"><rect x="${v[0]}" y="${v[1]}" width="${v[2]}" height="${v[3]}" fill="${i===6?'#a63a52':'#0b3a63'}"/>${i!==1&&MAPD.z[i]?`<path d="${MAPD.z[i]}" fill="#ff9d3c"/>`:''}<path d="${MAPD.land}" fill="#dfe8d2" stroke="#33566e" stroke-width="3" stroke-linejoin="round"/>${i===1?`<path d="${MAPD.z[1]}" fill="#ff9d3c"/>`:''}${b?`<path d="${MAPD.f[i]}" fill="none" stroke="#fff" stroke-width="${q*1.2}" stroke-dasharray="${q*3} ${q*2.4}"/><text x="${b[0]}" y="${b[1]}" font-size="${q*13}" fill="#ffe27a" text-anchor="middle" dominant-baseline="central">★</text>`:''}</g></svg>
   <div class="lg2">${i===6?`<i style="background:#a63a52"></i>${ru('[世|せ][界|かい][中|じゅう]の [深|ふか]い [海|うみ]')}`:`<i></i>${ru(i===1?'おもに すむ [川|かわ]':'[日|に][本|ほん]の まわりで すむ [海|うみ]')}`}${b?`<em>★</em>${ru('[生|う]まれる [海|うみ]')}`:''}</div>`}
 const ok=(a,b)=>a>=b?' ✔':'';
-const lockText=i=>{const L=LOCK[i],n=cleared();return`${ru('[両|りょう][方|ほう] そろうと [出|で]る')}<br>クリアした だん <b>${n}</b> / ${L.n}${ok(n,L.n)}<br>ためた ポイント <b>${got.p}</b> / ${L.p}${ok(got.p,L.p)}`};
-const lockBtn=(i,a)=>`<button class="lk" ${a}="${i}">？<small>だん${LOCK[i].n}つ<br>${LOCK[i].p}P</small></button>`;
+const lockText=i=>{const L=LOCK[i],n=cleared();return`${ru('[両|りょう][方|ほう] そろうと [出|で]る')}<br>クリアした <ruby>段<rt>だん</rt></ruby> <b>${n}</b> / ${L.n}${ok(n,L.n)}<br>ためた ポイント <b>${got.p}</b> / ${L.p}${ok(got.p,L.p)}`};
+const lockBtn=(i,a)=>`<button class="lk" ${a}="${i}">？<small><ruby>段<rt>だん</rt></ruby>${LOCK[i].n}つ<br>${LOCK[i].p}P</small></button>`;
 const PIC=[],pic=i=>PIC[i]||(PIC[i]=(()=>{const c=document.createElement('canvas');c.width=240;c.height=92;fishPic(c,i);return c.toDataURL()})());
 function fishBtns(){document.querySelectorAll('.fish').forEach(e=>e.innerHTML=ORD.map(i=>isOpen(i)?`<button data-v="${i}" aria-label="${SP[i].name}"><img src="${pic(i)}" alt=""></button>`:lockBtn(i,'data-lock')).join(''))}
 let toastT=0;function toast(h){const e=$('toast');e.innerHTML=h;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4500)}
@@ -949,14 +949,14 @@ const HOWP=(()=>{
    ['ダッシュは、いつでも できる',c=>{c.strokeStyle='#8fe0ff';c.lineWidth=4;c.lineCap='round';c.beginPath();for(const[x,y,l]of[[150,38,90],[190,20,70],[150,124,90],[200,142,70]]){c.moveTo(x,y);c.lineTo(x+l,y)}c.stroke();picFish(c,{sp:me(),x:318,y:80,ks:[4,3]})}],
    ['9つの ますを [全|ぜん][部|ぶ] うめると、クリア！ '+CFG.fever+'[秒|びょう][間|かん] フィーバー',c=>{for(let k=1;k<=9;k++){const x=15+(k-1)*40;c.beginPath();c.roundRect(x,16,37,37,8);c.fillStyle='#ffe27a';c.fill();c.font='800 21px "BIZ UDPGothic",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#1b1400';c.fillText(d()*k,x+18.5,36)}picFish(c,{sp:me(),x:268,y:112,ks:[3,3,2],fever:1});tx(c,'★',340,112,62,'#ffd23d')}],
    ['[食|た]べた [数|かず]を たして、ポイント（P）になる。ぶつかると 3[分|ぶん]の1 へる',c=>{[2,3,4].forEach((k,i)=>{num(c,d()*k,36+i*70,40,i);if(i)tx(c,'+',1+i*70,40,30,'#fff')});yaji(c,232,40,0);tx(c,d()*9+'P',316,40,40,'#ffb04d');picFish(c,{sp:ot(),hu:false,x:166,y:96,a:-Math.PI/2,ks:[3,2]});picFish(c,{sp:me(),x:128,y:126,ks:[1]});don(c,146,126,20);yaji(c,232,122,0);tx(c,d()*6+'P',316,122,40,'#ff6b84')}],
-   ['1つの だんで ためられるのは '+CAP+'Pまで',c=>{[[2,1],[3,.55],[4,0]].forEach(([n,v],i)=>{const x=22+i*122;c.beginPath();c.roundRect(x,26,104,104,20);c.fillStyle='#0a2b4a';c.fill();c.strokeStyle=v===1?'#ffb04d':'#4f9cc8';c.lineWidth=4;c.stroke();tx(c,n,x+52,70,54,'#fff');c.fillStyle='#04162b';c.fillRect(x+14,106,76,11);c.fillStyle='#ff9d3c';c.fillRect(x+14,106,76*v,11)});tx(c,CAP,74,148,26,'#ffb04d');yaji(c,134,78,0);yaji(c,256,78,0)}]
+   ['1つの [段|だん]で ためられるのは '+CAP+'Pまで',c=>{[[2,1],[3,.55],[4,0]].forEach(([n,v],i)=>{const x=22+i*122;c.beginPath();c.roundRect(x,26,104,104,20);c.fillStyle='#0a2b4a';c.fill();c.strokeStyle=v===1?'#ffb04d':'#4f9cc8';c.lineWidth=4;c.stroke();tx(c,n,x+52,70,54,'#fff');c.fillStyle='#04162b';c.fillRect(x+14,106,76,11);c.fillStyle='#ff9d3c';c.fillRect(x+14,106,76*v,11)});tx(c,CAP,74,148,26,'#ffb04d');yaji(c,134,78,0);yaji(c,256,78,0)}]
   ]})();
 function how(){
-  const cell=i=>`<div class="hc">${isOpen(i)?`<img src="${pic(i)}" alt="${SP[i].name}">`:'<b>？</b>'}<span>だん${LOCK[i].n}つ<br>${LOCK[i].p}P</span></div>`;
+  const cell=i=>`<div class="hc">${isOpen(i)?`<img src="${pic(i)}" alt="${SP[i].name}">`:'<b>？</b>'}<span><ruby>段<rt>だん</rt></ruby>${LOCK[i].n}つ<br>${LOCK[i].p}P</span></div>`;
   $('bHt').innerHTML=ru('[練|れん][習|しゅう]する');
   $('hwIn').innerHTML=`<h1>${ru('[遊|あそ]び[方|かた]')}</h1><div class="hp">${HOWP.map(q=>`<figure><canvas width="780" height="336" aria-hidden="true"></canvas><figcaption>${ru(q[0]+(eel(0)&&q[0].startsWith('ダッシュ')?'。[電|でん][気|き]は '+PSN.cool+'[秒|びょう]で たまる':''))}</figcaption></figure>`).join('')}</div>
    <p class="hf">${ru('🌈 フィーバー[中|ちゅう]は、にじ[色|いろ]になる。ぶつかった [相|あい][手|て]が バラバラに！')}</p>
-   <div class="hw"><section><p class="hq">${ru('[秘|ひ][密|みつ]の [技|わざ]をもった [強|つよ]い [魚|さかな]を、ゲットできるかな')}</p><h2>${ru('クリアした だんの [数|かず]と ポイント、[両|りょう][方|ほう] そろうと [出|で]る [魚|さかな]')}</h2><div class="hr">${ORD.filter(i=>LOCK[i]).map(cell).join('')}</div></section></div>
+   <div class="hw"><section><p class="hq">${ru('[秘|ひ][密|みつ]の [技|わざ]をもった [強|つよ]い [魚|さかな]を、ゲットできるかな')}</p><h2>${ru('クリアした [段|だん]の [数|かず]と ポイント、[両|りょう][方|ほう] そろうと [出|で]る [魚|さかな]')}</h2><div class="hr">${ORD.filter(i=>LOCK[i]).map(cell).join('')}</div></section></div>
    <p class="hn">${ru('ぶつかると、うまった ますも 3[分|ぶん]の1 へる。[練|れん][習|しゅう]では、クリアも ポイントも つかない。')}</p>`;
   document.querySelectorAll('.hp canvas').forEach((e,i)=>{const c=e.getContext('2d');c.scale(2,2);HOWP[i][1](c)});
   show('how');$('how').scrollTop=0;
@@ -985,7 +985,7 @@ function finish(){
     const bad=[...new Set(f.bad)].sort((a,b)=>a-b).slice(0,12);
     return`<div><div class="r">${rankOf(f)===1?'👑 ':''}${ru('[第|だい]'+rankOf(f)+'[位|い]')}</div><div class="n"><small>${ru('[長|なが]さ')}</small>${t}<i class="cm">cm</i></div><div>${ru('いちばん [長|なが]いとき')} <b>${m}cm</b></div>${opt.pl===1?`<div>${nw?ru('🎉 [新|しん]きろく'):'きろく '+best[key]+'cm'}</div>`:''}${bad.length?`<div class="bad">✕ <small>${ru('[食|た]べた ちがう [数|かず]')}</small> ${bad.map(n=>`<span>${n}</span>`).join('')}</div>`:''}</div>`};
   const gain=humans.reduce((a,f)=>a+addPt(f.dan,f.pt),0);const news=ORD.filter(i=>isOpen(i)&&!open0.includes(i));open0=ORD.filter(isOpen);
-  fishInfo(news.length?news[0]:opt.f0);$('resIn').innerHTML=`<div class="rt2${opt.pl===1?' solo':''}">${podium()}<div class="two">${humans.map(one).join('')}</div></div>`+newC.map(d=>`<div class="un">🎉 ${ZN(d)}のだん クリア！</div>`).join('')+news.map(i=>`<div class="un nw"><img src="${pic(i)}" alt="">${SP[i].name}が ${ru('[使|つか]える')}ように なった！</div>`).join('')+`<div class="pr">ためた ポイント <b>${got.p}P</b>（+${gain}）${(q=>q==null?'':'　<span class="nx">つぎの '+ru('[魚|さかな]')+' <b>だん'+LOCK[q].n+'つ＋'+LOCK[q].p+'P</b></span>')(ORD.find(i=>!isOpen(i)))}</div>`+(got.d[opt.d0]>=CAP?`<div class="pr fu">${ZN(opt.d0)}のだんの ポイントは まんぱい。${ru('[他|ほか]')}の だんで ためよう！</div>`:'');save();
+  fishInfo(news.length?news[0]:opt.f0);$('resIn').innerHTML=`<div class="rt2${opt.pl===1?' solo':''}">${podium()}<div class="two">${humans.map(one).join('')}</div></div>`+newC.map(d=>`<div class="un">🎉 ${ZN(d)}の<ruby>段<rt>だん</rt></ruby> クリア！</div>`).join('')+news.map(i=>`<div class="un nw"><img src="${pic(i)}" alt="">${SP[i].name}が ${ru('[使|つか]える')}ように なった！</div>`).join('')+`<div class="pr">ためた ポイント <b>${got.p}P</b>（+${gain}）${(q=>q==null?'':'　<span class="nx">つぎの '+ru('[魚|さかな]')+' <b><ruby>段<rt>だん</rt></ruby>'+LOCK[q].n+'つ＋'+LOCK[q].p+'P</b></span>')(ORD.find(i=>!isOpen(i)))}</div>`+(got.d[opt.d0]>=CAP?`<div class="pr fu">${ZN(opt.d0)}の<ruby>段<rt>だん</rt></ruby>の ポイントは まんぱい。${ru('[他|ほか]')}の <ruby>段<rt>だん</rt></ruby>で ためよう！</div>`:'');save();
   setTimeout(()=>{if(state==='res')show('res')},500);
 }
 /* メニュー */
