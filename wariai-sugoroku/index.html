@@ -202,7 +202,12 @@ button.sgst:active{transform:translateY(2px);box-shadow:inset 0 2px 1px rgba(255
 .face.f1 i{width:15px;height:15px;background:radial-gradient(circle at 35% 35%,#f55,#b00)}
 /* モーダル */
 #ov{position:fixed;inset:0;background:rgba(40,30,10,.55);display:none;align-items:center;justify-content:center;padding:10px;z-index:10}
-#ov.on{display:flex}
+#ov.on,#ruov.on{display:flex}
+#ruov{position:fixed;inset:0;background:rgba(40,30,10,.55);display:none;align-items:center;justify-content:center;padding:10px;z-index:30}
+#rumd{text-align:left;padding-top:10px;word-break:keep-all;overflow-wrap:anywhere}.rumd h2,.rukati,.ruto{text-align:center}.rukati{font-size:clamp(20px,3.4vw,27px);font-weight:900;color:#8e1538;line-height:1.8;margin:2px 0 8px}
+.rul{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:5px 14px}.rul>div{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:bold;line-height:1.6}
+.rul i{flex:none;width:44px;height:38px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:23px;border-radius:46% 40% 48% 42%/44% 48% 40% 46%;background:radial-gradient(ellipse at 32% 26%,rgba(255,255,255,.6),transparent 58%),var(--st,#d9d6cc);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.ruk{border-top:2px dashed #e3dcc0;margin-top:8px;padding-top:4px;font-size:17px;font-weight:bold;line-height:1.75}.ruk p{margin:2px 0}.ruto{position:sticky;bottom:-16px;margin:8px -18px -16px;padding:8px 0 12px;background:linear-gradient(transparent,#fffdf3 30%)}#rumd .nextb{margin:0 auto;width:fit-content;min-width:180px}
 .modal{background:#fffdf3;border-radius:22px;padding:16px 18px;width:min(720px,96vw);max-height:96dvh;overflow:auto;box-shadow:0 10px 0 rgba(0,0,0,.2);border:4px solid var(--c,#c98b4a);text-align:center;animation:pop .22s}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
 .modal .ev{font-size:54px;line-height:1.1}
@@ -394,6 +399,7 @@ button.sgst:active{transform:translateY(2px);box-shadow:inset 0 2px 1px rgba(255
 <body>
 <div id="app"></div>
 <div id="ov"><div class="modal" id="md"></div></div>
+<div id="ruov"><div class="modal rumd" id="rumd" role="dialog" aria-label="ルール"></div></div>
 <div id="toast"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="irT" color-interpolation-filters="sRGB"><feColorMatrix values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".03 .06 .12 .38 .88"/><feFuncG type="table" tableValues=".16 .38 .66 .86 .98"/><feFuncB type="table" tableValues=".06 .16 .3 .48 .9"/></feComponentTransfer></filter><filter id="irB" color-interpolation-filters="sRGB"><feColorMatrix values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".2 .42 .66 .84 .97"/><feFuncG type="table" tableValues=".03 .1 .26 .54 .92"/><feFuncB type="table" tableValues=".28 .56 .86 .98 1"/></feComponentTransfer></filter></svg>
 <script>
@@ -483,8 +489,9 @@ function titleSound(){
   AC.resume().then(()=>{KWAIT=false;ev.forEach(e=>removeEventListener(e,go,true));if(SND&&document.getElementById('tmenu'))koro()});
  }catch(e){}
 }
-let TIMERS=[];const later=(f,ms)=>{const id=setTimeout(f,ms);TIMERS.push(id);return id};
-const clearT=()=>{TIMERS.forEach(clearTimeout);TIMERS=[]};
+// TOME=ルールを 見ている 間（コンピューターの 番なども 止めて、とじたら 続きから）
+let TIMERS=[],TOME=false,MATI=[];const later=(f,ms)=>{const id=setTimeout(()=>TOME?MATI.push(f):f(),ms);TIMERS.push(id);return id};
+const clearT=()=>{TIMERS.forEach(clearTimeout);TIMERS=[];MATI=[]};
 function toast(s,ms=1300){const t=document.getElementById('toast');t.innerHTML=rb(s);t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',ms)}
 
 /* ---------- ％の書き方 ---------- */
@@ -1189,7 +1196,7 @@ function render(){
  const tot=G.pl[0].d+G.pl[1].d;
  app.innerHTML=`<div id="game"${G.tut?' class="tut"':''}>
  <div class="top"><span class="ttl">🦴 ${rb('[割合|わり.あい]すごろく')} <span style="font-size:14px;background:rgba(255,255,255,.2);padding:2px 8px;border-radius:10px;white-space:nowrap">${rb(G.tut?'遊び方':STAGES[SET.stage].s)}</span></span><span class="tsc" id="tsc"></span>
-  <button onclick="toggleSnd2(this)">${SND?'🔊':'🔇'}</button><button onclick="quit()">${rb('やめる')}</button></div>
+  <button id="rubtn" onclick="ruleOn()">📖 ルール</button><button onclick="toggleSnd2(this)">${SND?'🔊':'🔇'}</button><button onclick="quit()">${rb('やめる')}</button></div>
  <div class="main">
   <div class="boardwrap" style="max-width:min(760px,${G.boardMax})">${G.boardHTML}</div>
   <div class="side">
@@ -1202,6 +1209,27 @@ function render(){
  drawPieces();updPanels();
 }
 function toggleSnd2(b){SND=!SND;mute();LS.set('dongSnd',SND?'on':'off');b.textContent=SND?'🔊':'🔇'}
+/* プレイ中の ルール：今の 盤に ある マスだけを 短く 出す */
+const RUMASU={
+ up:['⛏️','自分の 点が [増|ふ]える（ゴミなら そのまま）'],down:['🪨','自分の 点が [減|へ]る'],take:['🔍','相手の 点の ○%を もらう'],give:['🎁','自分の 点の ○%を あげる'],
+ choice:['❓','2つから [得|とく]な 方を [選|えら]ぶ'],box:['🦴','[埋|う]まっている 全部の 点を 予想する'],rest:['⛺','一休み（点は そのまま）'],
+ chance:['⚡','点が 相手の 70%以下なら、たくさん もらえる。他の ときは ⛏️と 同じ'],crow:['🌧️','二人とも 点が [減|へ]る'],share:['🏛️','多い方の ○%と 同じ点を、少ない方が もらう'],
+ goal:['🏆','一番乗りは 20%、二番目は 10% [増|ふ]える']};
+function ruleOn(){
+ if(!G||TOME)return;sfx.tap();TOME=true;
+ const w=SET.stage===2,pr=s=>w?s.replace(/(\d)0%/g,'$1[割|わり]').replace('○%','○[割|わり]'):s,aru=Object.keys(RUMASU).filter(k=>G.board.some(c=>c.t===k)),m=document.getElementById('rumd');
+ m.innerHTML=`<h2>📖 ルール</h2><div class="rukati">${rb(G.mode==='coop'?'二人の 点を 合わせて、たくさん [増|ふ]やそう！':'二人とも ゴールした とき、点が 多い方が 勝ち！')}</div>
+  <div class="rul">${aru.map(k=>`<div><i class="c-${k}">${RUMASU[k][0]}</i><span>${rb(pr(RUMASU[k][1]))}</span></div>`).join('')}</div>
+  <div class="ruk"><p>${rb('👀 <b>だれの 点</b>の 何'+(w?'[割|わり]':'%')+'かを、よく 見よう。')}</p>${G.calc?`<p>${rb('✏️ [問題|もん.だい]の 答えは、四[捨|しゃ]五入して 一の[位|くらい]までの [概数|がい.すう]に する。')}</p>`:''}</div>
+  <div class="ruto"><button class="big br nextb" id="rutoji" onclick="ruleOff()">とじる</button></div>`;
+ document.getElementById('ruov').classList.add('on');m.scrollTop=0;document.getElementById('rutoji').focus({preventScroll:true});
+}
+function ruleOff(){
+ if(!TOME)return;sfx.tap();document.getElementById('ruov').classList.remove('on');TOME=false;
+ const Q=MATI;MATI=[];Q.forEach(f=>f());
+}
+document.getElementById('ruov').onclick=e=>{if(e.target.id==='ruov')ruleOff()};
+addEventListener('keydown',e=>{if(e.key==='Escape')ruleOff()});
 function quit(){if(G&&G.tut)return goTitle();if(confirm('やめて タイトルに もどりますか？'))goTitle()}
 function drawPieces(){
  document.querySelectorAll('.pc').forEach(e=>e.remove());
