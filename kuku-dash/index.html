@@ -233,7 +233,7 @@ h1{transform:none;text-shadow:none;width:min(860px,94vw);margin:clamp(40px,6vh,6
 #pick .panel{max-width:940px}
 #pick .stages{grid-template-areas:"a b c d e" "k k k k k";grid-template-columns:repeat(5,1fr);gap:12px 10px}
 .stage[data-s="1"]{grid-area:a}.stage[data-s="2"]{grid-area:b}.stage[data-s="3"]{grid-area:c}.stage[data-s="4"]{grid-area:d}.stage[data-s="5"]{grid-area:e}
-#lv1,#sm1{grid-area:k;justify-content:center}#pick .stages:after{content:"";grid-area:k;height:46px}
+#lv1,#sm1{grid-area:k;justify-content:center}#pick .stages:after{content:"";pointer-events:none;grid-area:k;height:46px}
 .stage .nm{font-size:clamp(17px,2.7vmin,22px);white-space:nowrap}.stage .how{font-size:15px;min-height:1.5em;opacity:.85}
 @media(max-width:800px){#pick .stages{grid-template-areas:"a b" "c d" "e e" "k k"!important;grid-template-columns:1fr 1fr;gap:9px}
   .stage{flex-direction:column;flex-wrap:nowrap;padding:8px 4px 6px;gap:1px;min-height:0}.stage svg{height:34px}.stage .bt{text-align:center;min-height:1.3em;font-size:14px}.stage .how{font-size:14px;min-height:0}
@@ -317,6 +317,10 @@ h1{transform:none;text-shadow:none;width:min(860px,94vw);margin:clamp(40px,6vh,6
 .wi{font-size:.95em;line-height:1;vertical-align:middle;margin-left:2px;color:#fff;text-shadow:0 0 12px var(--k),0 0 3px #03050d}.wi rt{font-size:.3em}
 #rCut{position:relative;z-index:1;font-size:20px;font-weight:700;line-height:1.5;text-shadow:0 0 6px #03050d,0 0 3px #03050d}#rCut:empty{display:none}#rCut .stars{font-size:20px!important;letter-spacing:1px}#rCut>span{display:inline-block}#rCut b{color:#ffe45c;font-size:1.35em}
 @media(max-width:430px){#rCut{font-size:15px;white-space:nowrap}#rCut .stars{font-size:15px!important;letter-spacing:0}#rVs small:not(.bt3):not(.jn){font-size:18px;white-space:nowrap;margin-left:0}}
+.hu{margin:0;padding:0 0 0 1.1em;text-align:left;list-style:disc;font-size:20px;font-weight:600;line-height:1.9}.hu li::marker{color:#ff4f8b}.hu b{color:#ffe45c;display:inline-block}
+@media(max-width:430px){.hu{font-size:18px}}
+.ht .tx{display:block;white-space:nowrap}
+.hl .nw{display:inline-block;white-space:nowrap}.hl .s2 i{font-style:normal;color:rgba(160,200,255,.28)}.hl .s2{margin-right:0}
 </style>
 </head>
 <body>
@@ -342,18 +346,18 @@ h1{transform:none;text-shadow:none;width:min(860px,94vw);margin:clamp(40px,6vh,6
     <div class="hs"><button data-h="0"><ruby>進<rt>すす</rt></ruby>め<ruby>方<rt>かた</rt></ruby></button><button data-h="1">ステージ</button><button data-h="2">ポイント</button><button data-h="3">メダル</button></div>
     <div class="hv">
       <div class="hnm"><canvas id="hN"></canvas><div><h3>ボールちゃん</h3><p>はずむと まんまる<br><ruby>歩<rt>ある</rt></ruby>くと <ruby>足<rt>あし</rt></ruby>が <ruby>出<rt>で</rt></ruby>る</p></div></div>
-<div class="hc"><div class="hp"><div class="hg"><i class="">1</i><i class="">2</i><i class="on">3</i><i class="">4</i><i class="">5</i><i class="on">6</i><i class="">7</i><i class="">8</i><i class="on">9</i><i class="">10</i><i class="">11</i><i class="nx">12</i><i class="">13</i><i class="">14</i><i class="">15</i><i class="">16</i><i class="">17</i><i class="">18</i><i class="">19</i><i class="">20</i></div></div><div><h3><ruby>階<rt>かい</rt></ruby><ruby>段<rt>だん</rt></ruby>①</h3><p>いくつずつ <ruby>増<rt>ふ</rt></ruby>える？ <ruby>次<rt>つぎ</rt></ruby>の<ruby>数<rt>かず</rt></ruby>を<ruby>押<rt>お</rt></ruby>そう</p></div></div><div class="hc"><div class="hp"><div class="hk"><p><b>3</b><b>6</b><b>9</b><b class="q">？</b></p><p><u>0</u><u class="a">1</u><u class="b">2</u><u>3</u><u>4</u></p></div></div><div><h3><ruby>階<rt>かい</rt></ruby><ruby>段<rt>だん</rt></ruby>②</h3><p><ruby>覚<rt>おぼ</rt></ruby>えた <ruby>答<rt>こた</rt></ruby>えを <ruby>打<rt>う</rt></ruby>とう</p></div></div><div class="hc"><div class="hp"><svg viewBox="0 -14 170 106" fill="none" stroke-linejoin="round"><path d="M12 88h146" stroke="currentColor" stroke-width="2"/><g stroke="currentColor" stroke-width="2"><rect x="96" y="70" width="30" height="18" fill="currentColor" fill-opacity="0.6"/><path d="M96 76h30M96 82h30" stroke="#03050d" stroke-width="1"/><rect x="96" y="52" width="30" height="18" fill="currentColor" fill-opacity="0.35"/><path d="M96 58h30M96 64h30" stroke="#03050d" stroke-width="1"/><rect x="96" y="34" width="30" height="18" fill="currentColor" fill-opacity="0.6"/><path d="M96 40h30M96 46h30" stroke="#03050d" stroke-width="1"/><rect x="96" y="16" width="30" height="18" fill="currentColor" fill-opacity="0.35"/><path d="M96 22h30M96 28h30" stroke="#03050d" stroke-width="1"/></g><path d="M90 15h42" stroke="#fff" stroke-width="3"/><text x="148" y="58" fill="#ffe23d" font-size="20" font-weight="700" text-anchor="middle">12</text><circle cx="40" cy="77" r="9" stroke="#fff" stroke-width="2.5" class="yb"/></svg></div><div><h3><ruby>柱<rt>はしら</rt></ruby>とび</h3><p>3の<ruby>段<rt>だん</rt></ruby>なら 3の<ruby>段<rt>だん</rt></ruby>の<ruby>答<rt>こた</rt></ruby>えへ <ruby>跳<rt>と</rt></ruby>ぼう</p></div></div>
-    <div class="ht"><div><canvas id="hA"></canvas><ruby>早<rt>はや</rt></ruby>い</div><div><canvas id="hB"></canvas><ruby>遅<rt>おそ</rt></ruby>い</div><div><span class="x">✕</span>タイムが <ruby>増<rt>ふ</rt></ruby>える</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg>ヒント</div></div>
+<div class="hc"><div class="hp"><div class="hg"><i class="">1</i><i class="">2</i><i class="on">3</i><i class="">4</i><i class="">5</i><i class="on">6</i><i class="">7</i><i class="">8</i><i class="on">9</i><i class="">10</i><i class="">11</i><i class="nx">12</i><i class="">13</i><i class="">14</i><i class="">15</i><i class="">16</i><i class="">17</i><i class="">18</i><i class="">19</i><i class="">20</i></div></div><div><h3><ruby>階<rt>かい</rt></ruby><ruby>段<rt>だん</rt></ruby>①</h3><p>いくつずつ <ruby>増<rt>ふ</rt></ruby>える？ <ruby>次<rt>つぎ</rt></ruby>の<ruby>数<rt>かず</rt></ruby>を<ruby>押<rt>お</rt></ruby>そう</p></div></div><div class="hc"><div class="hp"><div class="hk"><p><b>3</b><b>6</b><b>9</b><b class="q">？</b></p><p><u>0</u><u class="a">1</u><u class="b">2</u><u>3</u><u>4</u></p></div></div><div><h3><ruby>階<rt>かい</rt></ruby><ruby>段<rt>だん</rt></ruby>②</h3><p><ruby>覚<rt>おぼ</rt></ruby>えた <ruby>答<rt>こた</rt></ruby>えを <span style="display:inline-block"><ruby>打<rt>う</rt></ruby>とう</span></p></div></div><div class="hc"><div class="hp"><svg viewBox="0 -14 170 106" fill="none" stroke-linejoin="round"><path d="M12 88h146" stroke="currentColor" stroke-width="2"/><g stroke="currentColor" stroke-width="2"><rect x="96" y="70" width="30" height="18" fill="currentColor" fill-opacity="0.6"/><path d="M96 76h30M96 82h30" stroke="#03050d" stroke-width="1"/><rect x="96" y="52" width="30" height="18" fill="currentColor" fill-opacity="0.35"/><path d="M96 58h30M96 64h30" stroke="#03050d" stroke-width="1"/><rect x="96" y="34" width="30" height="18" fill="currentColor" fill-opacity="0.6"/><path d="M96 40h30M96 46h30" stroke="#03050d" stroke-width="1"/><rect x="96" y="16" width="30" height="18" fill="currentColor" fill-opacity="0.35"/><path d="M96 22h30M96 28h30" stroke="#03050d" stroke-width="1"/></g><path d="M90 15h42" stroke="#fff" stroke-width="3"/><text x="148" y="58" fill="#ffe23d" font-size="20" font-weight="700" text-anchor="middle">12</text><circle cx="40" cy="77" r="9" stroke="#fff" stroke-width="2.5" class="yb"/></svg></div><div><h3><ruby>柱<rt>はしら</rt></ruby>とび</h3><p><span style="display:inline-block">その<ruby>段<rt>だん</rt></ruby>の </span> <span style="display:inline-block"><ruby>数<rt>すう</rt></ruby><ruby>字<rt>じ</rt></ruby>を <ruby>選<rt>えら</rt></ruby>ぼう</span><span style="display:inline-block">（<ruby>三<rt>さん</rt></ruby><ruby>択<rt>たく</rt></ruby>）</span></p></div></div>
+    <div class="ht"><div><canvas id="hA"></canvas><ruby>早<rt>はや</rt></ruby>い</div><div><canvas id="hB"></canvas><ruby>遅<rt>おそ</rt></ruby>い</div><div><span class="x">✕</span><span class="tx">まちがえると</span><span class="tx">タイムが <ruby>増<rt>ふ</rt></ruby>える</span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg>ヒント</div></div>
     </div>
     <div class="hv" hidden>
-      <p class="hl"><b class="s2">★★</b>で <ruby>次<rt>つぎ</rt></ruby>が <ruby>開<rt>ひら</rt></ruby>く</p>
+      <p class="hl"><span class="nw"><b class="s2">★★<i>★</i></b>（まちがいが <ruby>少<rt>すく</rt></ruby>ない）</span><span class="nw">で <ruby>次<rt>つぎ</rt></ruby>が <ruby>開<rt>ひら</rt></ruby>く</span></p>
       <ol class="hg5" id="hSt"></ol>
       <p class="hn">2の<ruby>段<rt>だん</rt></ruby>も 9の<ruby>段<rt>だん</rt></ruby>も ステージ1から</p>
     </div>
     <div class="hv" hidden>
       <table class="h3"><tr><th rowspan="2" class="c"><b>★</b>の <ruby>数<rt>かず</rt></ruby></th><th colspan="2">まちがえた <ruby>問<rt>もん</rt></ruby><ruby>題<rt>だい</rt></ruby>の<ruby>数<rt>かず</rt></ruby></th></tr><tr><th><ruby>階<rt>かい</rt></ruby><ruby>段<rt>だん</rt></ruby></th><th><ruby>柱<rt>はしら</rt></ruby>とび</th></tr>
         <tr><td class="stars">★★★</td><td>0</td><td>0</td></tr><tr><td class="stars">★★<span>★</span></td><td>1</td><td>1〜3</td></tr><tr><td class="stars">★<span>★★</span></td><td>2〜</td><td>4〜</td></tr></table>
-      <div class="hq"><h3>タイム</h3><p><ruby>短<rt>みじか</rt></ruby>いほど よい</p><p><b class="x">✕</b> <ruby>階<rt>かい</rt></ruby><ruby>段<rt>だん</rt></ruby> <b>+2<ruby>秒<rt>びょう</rt></ruby></b></p><p><b class="x">✕</b> <ruby>柱<rt>はしら</rt></ruby>とび <b>もう<ruby>一<rt>いち</rt></ruby><ruby>度<rt>ど</rt></ruby> <ruby>出<rt>で</rt></ruby>る</b></p></div>
+      <div class="hq"><h3>タイム</h3><ul class="hu"><li><ruby>短<rt>みじか</rt></ruby>いほど よい</li><li><ruby>階<rt>かい</rt></ruby><ruby>段<rt>だん</rt></ruby>で まちがえると <b>+2<ruby>秒<rt>びょう</rt></ruby></b></li><li><ruby>柱<rt>はしら</rt></ruby>とびで まちがえると <b>もう<ruby>一<rt>いち</rt></ruby><ruby>度<rt>ど</rt></ruby> <ruby>出<rt>で</rt></ruby>る</b></li></ul></div>
     </div>
     <div class="hv" hidden>
       <div class="hq"><h3>ライバル</h3><p>3<ruby>人<rt>にん</rt></ruby>が <ruby>同<rt>どう</rt></ruby><ruby>時<rt>じ</rt></ruby>に スタート！</p><canvas id="hR"></canvas><p>シルバーに <ruby>勝<rt>か</rt></ruby>てば 🥈</p></div>
@@ -368,7 +372,7 @@ h1{transform:none;text-shadow:none;width:min(860px,94vw);margin:clamp(40px,6vh,6
   <div class="panel">
     <h2 id="pickT"></h2>
     <div class="opt" style="margin:0 0 12px"><span><ruby>相手<rt>あいて</rt></ruby></span><div class="seg" id="op1"></div></div><div class="opt" style="margin:0 0 12px"><span>右の人の<ruby>段<rt>だん</rt></ruby></span><div class="seg" id="op2"></div></div>
-    <div class="stages"><div id="stages"></div><div class="seg" id="lv1" role="group" aria-label="柱とびの むずかしさ"></div><div class="seg" id="sm1" role="group" aria-label="階段の 答え方"></div></div>
+    <div class="stages"><div id="stages"></div><div class="seg" id="sm1" role="group" aria-label="階段の 答え方"></div></div>
     <div class="btns"><button class="btn main" id="goB">スタート！</button><button class="btn" data-go="home">もどる</button></div>
   </div>
 </div>
@@ -378,7 +382,6 @@ h1{transform:none;text-shadow:none;width:min(860px,94vw);margin:clamp(40px,6vh,6
   <div class="panel">
     <h2><ruby>記録<rt>きろく</rt></ruby></h2>
     <h3><ruby>柱<rt>はしら</rt></ruby>とびのタイム</h3>
-    <div class="seg" id="lv2"></div>
     <div id="hDan"></div>
     <div class="hist big" id="hBox"></div>
     <h3><ruby>全<rt>ぜん</rt></ruby><ruby>部<rt>ぶ</rt></ruby>の<ruby>記<rt>き</rt></ruby><ruby>録<rt>ろく</rt></ruby></h3>
@@ -459,7 +462,12 @@ let OLD=false,DB={v:2,clear:{},rec:{},mute:false,lv:"auto",sm:"ten",op:"riv",riv
 const KID=(q=>q?{d:+q[0],s:+q[1],lv:q[2],sm:q[3],p:+q[4],mute:q[5]==="1"}:null)((/[?&]duel=([\w,]+)/.exec(location.search)||[])[1]?.split(","));   // 2人のときの片方の画面
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==="object")OLD=o.v!==2,DB={...DB,...o,clear:o.clear||{},rec:o.rec||{},riv:o.riv||{},hist:o.hist||{},v:2}}catch(e){}
 if(KID)Object.assign(DB,{lv:KID.lv,sm:KID.sm,mute:KID.mute,op:"one"});
-if(!LV.some(l=>l[0]===DB.lv))DB.lv="auto";
+if(!KID)for(let d=2;d<10;d++)for(const l of["hard","normal","easy"]){
+  const r=DB.rec[`${d}-1-${l}`],a=`${d}-1-auto`,h=DB.hist[`${d}-${l}`];
+  if(r){if(DB.rec[a])DB.rec[a].star=Math.max(DB.rec[a].star,r.star);else DB.rec[a]={...r}}
+  if(h&&h.length&&!(DB.hist[`${d}-auto`]||[]).length)DB.hist[`${d}-auto`]=[...h];
+}
+DB.lv="auto";
 if(!KID&&!["riv","two"].includes(DB.op))DB.op="riv";   // ひとりでも、いつもライバルがいる
 if(!KID&&!["row","ten"].includes(DB.sm))DB.sm="ten";
 const save=()=>{if(KID)return;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
@@ -966,7 +974,7 @@ function finish(){
   const f=v=>v==null?"－":v.toFixed(1)+"<small>秒</small>",tag=b=>b?"<em>しん<ruby>記録<rt>きろく</rt></ruby></em>":"";
   $("#rNum").innerHTML=`<div>タイム<b>${f(total(r,s))}</b>${tag(nw.avg)}</div><div><span>テストなら</span><b>${r.acc}<small>点</small></b>${tag(nw.acc)}</div>`;
   const u=[...new Map(G.missed.map(m=>[m.k,m])).values()];
-  $("#rMiss").innerHTML=(u.length?"<i>まちがえ→</i>":"")+u.map(m=>`<span>${d}×${m.k}＝${m.v}${s===1?"":`<em>+${CFG.PEN}秒</em>`}</span>`).join("");
+  $("#rMiss").innerHTML=(u.length?"<i>まちがい→</i>":"")+u.map(m=>`<span>${d}×${m.k}＝${m.v}${s===1?"":`<em>+${CFG.PEN}秒</em>`}</span>`).join("");
   const open=star>1||cleared(d)>=p||ALL;
   const nx=p<LAST?[d,p+1]:d<9?[d+1,1]:null;
   const nm=nx&&(nx[1]===1?`${nx[0]}の<ruby>段<rt>だん</rt></ruby>へ`:`${STN[nx[1]]}へ`);
@@ -1844,10 +1852,6 @@ function home(){
   $("#dans").innerHTML=[2,3,4,5,6,7,8,9].map(d=>`<button class="dan" data-d="${d}" style="--c:${THEME[d][0]};--d:${d}" aria-label="${d}の段"><svg viewBox="0 0 100 100">${ring(d,48,"r1")}${ring(d,cleared(d)>=LAST?54:41,"r2")}${cleared(d)>=LAST?ring(d,41,"r2")+ring(d,60,"r2"):""}</svg><strong>${d}</strong>${palLv(d)>1?`<span class="fb">${MD[palLv(d)]}</span>`:""}<span class="pips">${[1,2,3,4,5].map(s=>`<i class="${cleared(d)>=s?"on":""}"></i>`).join("")}</span></button>`).join("");
   menuDan=2;paint(2);show("home");
 }
-function seg(el,fn){
-  el.innerHTML=LV.map(([k,n])=>`<button data-l="${k}" aria-pressed="${DB.lv===k}">${n}</button>`).join("");
-  el.onclick=e=>{const k=e.target.dataset.l;if(k){DB.lv=k;save();sfx.tap();fn()}};
-}
 const SM=[["ten","テンキー"],["row","0〜9のボタン"]];
 function segSm(el,fn){
   el.innerHTML=SM.map(([k,n])=>`<button data-l="${k}" aria-pressed="${DB.sm===k}">${n}</button>`).join("");
@@ -1869,7 +1873,7 @@ function pickDan(d){
     return`<button class="stage" data-s="${s}" aria-pressed="${s===selS}" ${open?"":"disabled"}>${open?ICON[STEP[s].s]:ICON.L}<span class="nm">${STN[s]}</span><span class="how">${STH[s]}</span><span class="stars">${stars(r?r.star:0)}</span><span class="bt">${op==="riv"?MD[medOf(d,s)]+" ":""}${r?total(r,STEP[s].s).toFixed(1)+"秒":""}</span></button>`}).join("");
   $("#stages").onclick=e=>{const b=e.target.closest(".stage");if(b&&!b.disabled){selS=+b.dataset.s;sfx.tap();pickDan(d)}};
   $("#goB").onclick=()=>(op==="two"?duelStart:start)(d,selS);
-  seg($("#lv1"),()=>pickDan(d));segSm($("#sm1"),()=>pickDan(d));$("#lv1").hidden=selS!==LAST;$("#sm1").hidden=!!STEP[selS].hy||selS===LAST;   // 選んだステージの設定だけ出す
+  segSm($("#sm1"),()=>pickDan(d));$("#sm1").hidden=!!STEP[selS].hy||selS===LAST;   // 選んだステージの設定だけ出す
 }
 /* ----- 柱とびのタイムの履歴：1回＝1本。低いほど速い。点線は一番よい記録 ----- */
 function histDraw(el,d,lv,n,fresh){
@@ -1892,7 +1896,7 @@ function histTabs(){
 }
 let recG=2;   // 表に出すもの（2 上り／3 下り／1 柱とび）
 function records(){
-  show("rec");histTabs();seg($("#lv2"),records);
+  show("rec");histTabs();
   $("#sm2").innerHTML=[[2,UP],[3,DN],[1,UK]].map(([k,n])=>`<button data-l="${k}" aria-pressed="${recG===k}">${n}</button>`).join("");
   $("#sm2").onclick=e=>{const b=e.target.closest("button");if(b){recG=+b.dataset.l;sfx.tap();records()}};
   const ps=[1,2,3,4,5].filter(p=>STEP[p].s===recG),c=r=>r?`${total(r,recG).toFixed(1)}秒</td><td>${r.acc}点`:"－</td><td>－";
